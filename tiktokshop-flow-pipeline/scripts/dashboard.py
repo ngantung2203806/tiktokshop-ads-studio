@@ -18,11 +18,14 @@ from flow_plan import PIPELINE, require
 from studio_data import Store, VIDEO, calendar_bytes, package, picture, rows_of, script
 from studio_drive import Desktop, Google, sync
 from analytics48 import csv_export, csv_import, save_test, script_notes, update_results
+from quick_flow import QuickFlow
 
 STATIC = PIPELINE / "dashboard"
 ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
           "/analytics.js": ("analytics.js", "text/javascript"),
           "/analytics.css": ("analytics.css", "text/css"),
+          "/quick.js": ("quick.js", "text/javascript"),
+          "/quick.css": ("quick.css", "text/css"),
           "/app.js": ("app.js", "text/javascript")}
 
 
@@ -31,14 +34,19 @@ def selection(query):
 
 
 class StudioServer(ThreadingHTTPServer):
-    def __init__(self, root, port=0):
+    def __init__(self, root, port=0, downloads=None):
         self.store = Store(root)
         self.lock = Lock()
+        self.quick = QuickFlow(self.store, self.lock, downloads or Path.home() / "Downloads")
         self.google = None
         self.preview = None
         super().__init__(("127.0.0.1", port), Handler)
         self.host = f"127.0.0.1:{self.server_port}"
         self.url = "http://" + self.host
+
+    def server_close(self):
+        self.quick.stop.set()
+        super().server_close()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -119,6 +127,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(b"", "image/x-icon", status=204)
         if path == "/api/state":
             return self.send({**store.state(), "google": self.server.google is not None})
+        if path == "/api/quick":
+            return self.send(self.server.quick.view())
+        if path == "/api/quick/extension.zip":
+            from zipfile import ZipFile, ZIP_DEFLATED
+            with tempfile.TemporaryDirectory() as tmp:
+                dest = Path(tmp) / "Flow-Studio.zip"
+                with ZipFile(dest, "w", compression=ZIP_DEFLATED) as bundle:
+                    for name in ("manifest.json", "popup.html", "popup.js", "bridge.js", "composer.js"):
+                        bundle.write(PIPELINE / "extension" / name, name)
+                return self.stream(dest, "application/zip", dest.name)
         if path == "/api/calendar.ics":
             return self.send(calendar_bytes(store.read().values()), "text/calendar; charset=utf-8", "flow.ics")
         if path == "/api/experiment.txt":
@@ -157,12 +175,22 @@ class Handler(BaseHTTPRequestHandler):
                     out.write(buf)
                     size -= len(buf)
             with self.server.lock:
+                if "quick" in query:
+                    return self.send(self.server.quick.upload(query["quick"], file))
                 row = self.server.store.add_video(file, query["code"], query.get("title", ""),
                                                   query.get("ending", ""))
             return self.send(row)
 
     def post_route(self, path, data):
         server, store = self.server, self.server.store
+        if path == "/api/quick/start":
+            return server.quick.start(data)
+        if path == "/api/quick/bridge":
+            return server.quick.bridge(data)
+        if path == "/api/quick/cancel":
+            return server.quick.cancel(data["id"])
+        if path == "/api/quick/select":
+            return server.quick.select(data["id"], data["key"])
         if path == "/api/event":
             return store.event(data)
         if path == "/api/metrics":
@@ -204,7 +232,9 @@ def main():
     cli = argparse.ArgumentParser(description="Bảng điều khiển TikTok Shop trên máy")
     cli.add_argument("--data", type=Path, default=Path(os.getenv("FLOW_STUDIO_DATA") or PIPELINE / ".flow-dashboard"))
     cli.add_argument("--port", type=int, default=0)
+    cli.add_argument("--downloads", type=Path, help="Thư mục tải MP4 của Chrome")
     cli.add_argument("--no-open", action="store_true")
+    cli.add_argument("--quick", action="store_true", help="Mở thẳng mục Tạo nhanh")
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
     if args.check:
@@ -213,11 +243,12 @@ def main():
         require(all((STATIC / f).is_file() for f, _ in ASSETS.values()), "Thiếu giao diện.")
         require(shutil.which("ffmpeg") and shutil.which("ffprobe"), "Cần FFmpeg và FFprobe.")
         return
-    with StudioServer(args.data, args.port) as server:
-        print(server.url, flush=True)
+    with StudioServer(args.data, args.port, args.downloads) as server:
+        start_url = server.url + ("/#quick" if args.quick else "")
+        print(start_url, flush=True)
         print("Giữ cửa sổ này khi dùng Flow Studio. Nhấn Ctrl+C để dừng.")
         if not args.no_open:
-            webbrowser.open(server.url)
+            webbrowser.open(start_url)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

@@ -79,6 +79,13 @@ def validate_links(rows):
             sides.add(pair)
 
 
+def revision(stamp, previous):
+    """Advance a row even when two saves occur within one Windows clock tick."""
+    if previous:
+        stamp = max(stamp, datetime.fromisoformat(previous) + timedelta(microseconds=1))
+    return stamp.isoformat(timespec="microseconds")
+
+
 def update_results(store, edits, *, preview=False):
     rows = store.read()
     seen = set()
@@ -102,7 +109,7 @@ def update_results(store, edits, *, preview=False):
             if result == row.get("result48"):
                 continue
             row["result48"] = result
-        row["modified"] = stamp.isoformat(timespec="microseconds")
+        row["modified"] = revision(stamp, row["modified"])
         updates.append({"id": key, "title": row["title"], "result48": result})
     store.validate_calendar(rows)
     if not preview and updates:

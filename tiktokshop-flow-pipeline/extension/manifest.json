@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Flow Studio · Điền kịch bản",
+  "version": "4.0.0",
+  "description": "Điền một bản nháp từ Flow Studio trên máy vào dự án Google Flow đang mở. Bạn tự kiểm tra và bấm tạo.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": {"service_worker": "bridge.js"},
+  "action": {"default_popup": "popup.html", "default_title": "Điền bản nháp Flow Studio"}
+}

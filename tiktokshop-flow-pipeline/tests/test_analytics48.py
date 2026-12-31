@@ -91,6 +91,17 @@ class Performance(unittest.TestCase):
         self.assertEqual(self.summary()["totals"]["count"],0)
         self.assertEqual(self.summary()["posts"][original["id"]]["state"],"ready")
 
+    def test_clock_rollback_still_advances_revision(self):
+        first = self.post()
+        first["modified"] = "2099-01-01T00:00:00.000000+00:00"
+        self.store.write({first["id"]: first})
+        measured = self.measure(first)
+        self.assertGreater(measured["modified"], first["modified"])
+        changed = self.store.event(dict(measured, title="Bản mới"))
+        self.assertGreater(changed["modified"], measured["modified"])
+        with self.assertRaisesRegex(ValueError,"thay đổi"):
+            self.measure(measured)
+
     def test_duplicate_post_and_deletion(self):
         first = self.measure(self.post(link="https://www.tiktok.com/@shop/video/123?source=test"))
         duplicate = self.post(link="https://m.tiktok.com/@shop/video/123/")

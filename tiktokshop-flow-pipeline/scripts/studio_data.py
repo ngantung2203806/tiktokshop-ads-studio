@@ -17,7 +17,7 @@ from flow_plan import CONFIG_DIR, get_product, load_json, omni_price, plan, prod
 from flow_direct import stage
 from flow_finish import inspect
 from flow_savings import join, STORIES
-from analytics48 import VN, insights, validate_links, validate_result, validate_test
+from analytics48 import VN, insights, revision, validate_links, validate_result, validate_test
 
 PRODUCTS = [p for p in load_json(CONFIG_DIR / "products_registry.json")["products"]
             if not p["name"].startswith("[Mẫu]")]
@@ -29,8 +29,8 @@ ID = re.compile("[0-9a-f]{32}")
 VIDEO = re.compile("[0-9a-f]{64}")
 
 
-def now():
-    return datetime.now(timezone.utc).isoformat(timespec="microseconds")
+def now(previous=None):
+    return revision(datetime.now(timezone.utc), previous)
 
 
 def script(code, variant, mode):
@@ -190,12 +190,12 @@ class Store:
                     and not old["deleted"], "Lịch đã thay đổi. Hãy tải lại trang.")
         if values.get("deleted"):
             require(old, "Không có lịch này.")
-            row = {**old, "modified": now(), "deleted": True}
+            row = {**old, "modified": now(old["modified"]), "deleted": True}
         else:
             row = {k: values.get(k, "") for k in ("title", "at", "code", "mode", "variant", "video",
                                                   "status", "note", "link")}
             row.update(id=key, kind="event", deleted=False, actual=values.get("actual"),
-                       modified=now(), title=row["title"].strip())
+                       modified=now(old and old["modified"]), title=row["title"].strip())
             if old and "result48" in old:
                 require(all(row[k] == old[k] for k in ("code","variant","mode","video","status","at")),
                         "Xóa số liệu 48 giờ trước khi thay đổi bài gốc, thời gian hoặc kịch bản.")
@@ -294,6 +294,6 @@ class Store:
                 title = f"{test['code']} · Mở {side} · {test['hooks'][side]}"
                 record = self.register_video(rows, path, test["code"], title, warnings, meta)
                 test["outputs"][side] = record["id"]
-        test.update(modified=now(), video=video["id"])
+        test.update(modified=now(test["modified"]), video=video["id"])
         self.write(rows)
         return test

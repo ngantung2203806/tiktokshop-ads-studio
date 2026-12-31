@@ -1,5 +1,7 @@
 # TikTok Shop với ChatGPT và Google Flow
 
+**[Tạo nhanh · Giai đoạn 4](QUICK_FLOW.md)** hỗ trợ điền bản nháp bằng tiện ích Chrome, nhận MP4 từ Downloads, xử lý dấu sao nhìn thấy và xuất video 1080p trên máy. Mở `FlowDashboard.cmd` và chọn **Tạo nhanh** để bắt đầu.
+
 **[Hiệu quả 48 giờ · Giai đoạn 3](ANALYTICS_48H.md)** hỗ trợ nhập kết quả từng bài hoặc bằng CSV, so sánh theo sản phẩm, đề xuất kịch bản và xuất cặp MP4 thử nghiệm A/B trên máy. Mở `FlowDashboard.cmd` sau khi cài đặt.
 
 **[Flow Studio · Giai đoạn 2](DASHBOARD.md)** có bảng điều khiển tiếng Việt, kịch bản tiết kiệm 360p, thư viện video, lịch đăng và đồng bộ Google Drive. Cài thư viện theo hướng dẫn rồi mở `FlowDashboard.cmd`.

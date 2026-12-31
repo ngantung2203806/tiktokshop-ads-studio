@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s);
 const page = $('#page'), modal = $('dialog');
 const paths = {
+  quick:'M14 2L4 14h7l-1 8 10-12h-7z',
   home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   analytics:'M3 3v18h18 M7 16v-4 M12 16V7 M17 16V4',
   script:'M14 3H5v18h14V8z M14 3v5h5 M9 12h6 M9 16h4',
@@ -21,7 +22,7 @@ const paths = {
 const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const labels = {home:'Tổng quan',script:'Kịch bản',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
+const labels = {home:'Tổng quan',script:'Kịch bản',quick:'Tạo nhanh',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
 const names = {photo:'10s + 5s ảnh thật',extend:'10s + 5s Extend',full:'15s Flow · 360p',hd:'15s Flow · 720p'};
 const stats = {draft:'Bản nháp',planned:'Đã lên lịch',posted:'Đã đăng'};
 const variantNames = ['A','B','C','D','E'];
@@ -168,7 +169,8 @@ async function renderPlan() {
       ${!all?action('fromScript','Lên lịch','','primary'):''}</div></div>
       ${info.warnings.map(w=>sub(esc(w))).join('')}
       ${sel.mode==='photo'&&!all?`<div class="hint row">Có clip dọc 10 giây từ Flow? Ghép ảnh thật để xuất video 15 giây.
-       ${action('join','Ghép ảnh kết '+icon('arrow'))}</div>`:''}
+       <div class="actions">${action('quick','Tạo nhanh '+icon('quick'),'','primary')}
+       ${action('join','Ghép ảnh kết '+icon('arrow'))}</div></div>`:''}
       ${info.tasks.map((t,i)=>taskCard(t,i)).join('')}`;
   } catch(e) {if (id===request) detail.textContent=e.message;}
 }
@@ -350,6 +352,7 @@ function go(key) {
   else render();
 }
 function render() {
+  stopQuickView();
   const hash=location.hash.slice(1);
   current=Object.hasOwn(labels,hash)?hash:'home';
   $('h1').textContent=labels[current];
@@ -357,10 +360,11 @@ function render() {
   $('nav').innerHTML=Object.entries(labels).map(([k,v])=>
     `<a href="#${k}" ${current===k?'aria-current="page"':''}>${icon(k)}${v}</a>`).join('')+
     action('editor',icon('editor')+' Hậu kỳ AI '+icon('external'));
-  ({home,script:scriptPage,library,calendar,analytics,drive})[current]();
+  ({home,script:scriptPage,quick:quickPage,library,calendar,analytics,drive})[current]();
   window.scrollTo(0,0);
 }
 const actions = {
+  ...quickActions,
   ...analyticsActions,
   close:()=>modal.close(),
   editor:async()=>{await api('editor',{});say('Đang mở cửa sổ hậu kỳ AI…');},
