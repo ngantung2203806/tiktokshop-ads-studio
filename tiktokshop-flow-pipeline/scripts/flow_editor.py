@@ -47,7 +47,7 @@ class Editor:
                              fg=PAPER if accent else INK, activebackground="#c7e7e1",
                              activeforeground=INK, font=("Segoe UI", 10, "bold"))
 
-        bar = tk.Frame(root, bg=INK, padx=18, pady=11)
+        self.bar = bar = tk.Frame(root, bg=INK, padx=18, pady=11)
         bar.pack(fill="x")
         label(bar, "Hậu kỳ Flow", PAPER, INK, font=("Segoe UI", 15, "bold")).pack(side="left")
         label(bar, "   /   TikTok Shop", "#a0dcd3", INK).pack(side="left")
@@ -60,7 +60,10 @@ class Editor:
         headers = tk.Frame(left, bg=PANEL, width=self.w * 2, height=28)
         headers.pack()
         for i, title in enumerate(("GỐC   /   Khoanh logo", "XEM TRƯỚC")):
-            label(headers, title, TEAL if i else MUTED, font=("Segoe UI", 9, "bold")).place(x=i*self.w+2, y=0)
+            header = label(headers, title, TEAL if i else MUTED, font=("Segoe UI", 9, "bold"))
+            header.place(x=i*self.w+2, y=0)
+            if i:
+                self.preview_title = header
         self.canvas = tk.Canvas(left, width=self.w*2, height=self.h, highlightthickness=0,
                                 bg="#1e3640", cursor="crosshair")
         self.canvas.pack()
@@ -77,7 +80,7 @@ class Editor:
         self.timeline = ttk.Scale(row, from_=0, to=1, variable=self.time,
                                   command=self.refresh, state="disabled")
         self.timeline.pack(side="left", fill="x", expand=True)
-        side = tk.Frame(body, bg=PAPER, padx=18, pady=14)
+        self.side = side = tk.Frame(body, bg=PAPER, padx=18, pady=14)
         side.pack(side="left", anchor="n", padx=(16, 0), fill="y")
         self.info_text = label(side, "Chưa chọn video", INK, PAPER, wraplength=240,
                                font=("Segoe UI", 10, "bold"))
@@ -95,8 +98,9 @@ class Editor:
         self.size.pack(fill="x", pady=(4, 10))
         self.size.bind("<<ComboboxSelected>>", self.refresh)
         label(side, "Logo cố định", INK, PAPER, font=("Segoe UI", 10, "bold")).pack(fill="x")
-        label(side, "Kéo trên ảnh trái, chừa 2–3 px quanh logo. Kiểm tra đầu, giữa và cuối clip.",
-              MUTED, PAPER, wraplength=234).pack(fill="x", pady=(2, 6))
+        self.guide = label(side, "Kéo trên ảnh trái, chừa 2–3 px quanh logo. Kiểm tra đầu, giữa và cuối clip.",
+                           MUTED, PAPER, wraplength=234)
+        self.guide.pack(fill="x", pady=(2, 6))
         self.coords = label(side, "Giữ nguyên logo", TEAL, PAPER)
         self.coords.pack(fill="x")
         self.clear_btn = button(side, "Bỏ vùng chọn", self.clear)
@@ -192,11 +196,14 @@ class Editor:
                 messagebox.showinfo("Đã xuất MP4", f"Đã lưu tại\n{result}")
             return
         try:
-            self.photo = tk.PhotoImage(data=task.result())
+            self.display(task.result())
         except Exception as exc:
             self.status.config(text="Lỗi xem trước. Thử chọn thời điểm khác.")
             messagebox.showerror("Không xem trước được", str(exc))
             return
+
+    def display(self, image):
+        self.photo = tk.PhotoImage(data=image)
         self.canvas.delete("all")
         self.canvas.create_image(0, 0, anchor="nw", image=self.photo)
         self.canvas.create_line(self.w, 0, self.w, self.h, fill="#83949b")

@@ -4,6 +4,8 @@ Bạn cần một phiên ChatGPT có thể đọc kho GitHub, chạy Python, đi
 
 ## Câu lệnh mẫu
 
+Sau khi `finish` xác nhận video trong `RUN/results/`, mở [Flow Studio](FLOW_STUDIO.md) để duyệt vùng logo, xem thử một khung AI và xuất cả thư mục kèm báo cáo. Tệp gốc và sổ theo dõi credit không bị thay đổi.
+
 Để [tối ưu 360p, so sánh credit và xử lý logo cố định](FLOW_360P.md), thêm `--optimize-360p` vào lệnh `plan` của mã hàng. Sau khi `finish` xác nhận bản gốc, chạy `python tiktokshop-flow-pipeline/scripts/flow_finish.py` để xuất một bản riêng. Giữ nguyên tệp trong `RUN/results/` vì trạng thái lượt tạo kiểm tra lại nội dung tệp này.
 
 - “Đọc AGENTS.md trong ngantung2203806/tiktokshop-ads-studio. Soạn S05-D trên Google Flow, 360p. Dừng trước nút Tạo.”

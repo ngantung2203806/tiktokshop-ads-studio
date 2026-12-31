@@ -36,9 +36,9 @@ def inspect(path: Path) -> dict:
     return info
 
 
-def filters(info: dict, width: int, height: int, preset: str, logo=None) -> list[str]:
-    if not isinstance(preset, str) or preset not in PRESETS or (width, height) not in SIZES.values():
-        raise ValueError("Chọn balanced, fabric hoặc soft và đầu ra 720×1280 hoặc 1080×1920.")
+def source_filters(info: dict, preset: str, logo=None) -> list[str]:
+    if not isinstance(preset, str) or preset not in PRESETS:
+        raise ValueError("Chọn balanced, fabric hoặc soft.")
     chain = []
     if logo is not None:
         if (not isinstance(logo, (tuple, list)) or len(logo) != 4
@@ -49,9 +49,17 @@ def filters(info: dict, width: int, height: int, preset: str, logo=None) -> list
         if min(x, y, info["width"] - x - w, info["height"] - y - h) < 2 or min(w, h) < 4:
             raise ValueError("Vùng logo cần tối thiểu 4×4 px và cách mép khung gốc ít nhất 2 px.")
         chain.append(f"delogo=x={x}:y={y}:w={w}:h={h}")
-    denoise, amount = PRESETS[preset]
+    denoise, _ = PRESETS[preset]
     if denoise:
         chain.append(f"hqdn3d={denoise}")
+    return chain
+
+
+def filters(info: dict, width: int, height: int, preset: str, logo=None) -> list[str]:
+    if (width, height) not in SIZES.values():
+        raise ValueError("Chọn đầu ra 720×1280 hoặc 1080×1920.")
+    chain = source_filters(info, preset, logo)
+    amount = PRESETS[preset][1]
     chain.extend([f"scale={width}:{height}:flags=lanczos+accurate_rnd", "setsar=1",
                   f"unsharp=5:5:{amount}:5:5:0", "format=yuv420p"])
     return chain
@@ -66,10 +74,16 @@ def ffmpeg(*args, timeout=None) -> bytes:
     return proc.stdout
 
 
-def preview(src, info, preset, size, logo, at, view_width=360) -> bytes:
+def preview(src, info, preset, size, logo, at, view_width=360, *, engine="ffmpeg") -> bytes:
     """Return the same frame, original on the left, filtered on the right, as a PNG."""
     if not 0 <= at < info["duration_sec"]:
         raise ValueError("Thời điểm xem trước nằm ngoài clip.")
+    if engine == "ai":
+        from flow_ai import ai_preview
+        return ai_preview(src, info, source_filters(info, preset, logo), SIZES[size],
+                          PRESETS[preset][1], at, view_width)
+    if engine != "ffmpeg":
+        raise ValueError("Chọn ai hoặc ffmpeg.")
     view_height = view_width * 16 // 9
     screen = f"scale={view_width}:{view_height}:flags=bicubic,setsar=1"
     effects = ",".join(filters(info, *SIZES[size], preset, logo))
@@ -82,7 +96,8 @@ def preview(src, info, preset, size, logo, at, view_width=360) -> bytes:
     return data
 
 
-def render(src: Path, dest: Path, preset="balanced", size=1080, logo=None):
+def render(src: Path, dest: Path, preset="balanced", size=1080, logo=None, *,
+           engine="ffmpeg", progress=None, cancel=None):
     """Encode once and publish only a verified, complete file. Never replace a user's file."""
     src = src.resolve()
     info = inspect(src)
@@ -97,9 +112,18 @@ def render(src: Path, dest: Path, preset="balanced", size=1080, logo=None):
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".flow-") as folder:
         temp = Path(folder) / "out.mp4"
-        ffmpeg("-n", "-i", src, "-map", "0:v:0", "-map", "0:a:0?", "-vf", chain,
-               "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-vsync", "0",
-               *audio, "-movflags", "+faststart", temp)
+        encoding = ["-c:v", "libx264", "-crf", "17", "-preset", "medium", "-vsync", "0",
+                    *audio, "-movflags", "+faststart", temp]
+        if engine == "ai":
+            from flow_ai import encode
+            encode(src, info, source_filters(info, preset, logo), (w, h),
+                   PRESETS[preset][1], encoding, progress, cancel)
+        elif engine == "ffmpeg":
+            ffmpeg("-n", "-i", src, "-map", "0:v:0", "-map", "0:a:0?", "-vf", chain, *encoding)
+        else:
+            raise ValueError("Chọn ai hoặc ffmpeg.")
+        if cancel and cancel.is_set():
+            raise InterruptedError("Đã dừng trước khi lưu.")
         result = inspect(temp)
         if ((result["width"], result["height"]) != (w, h)
                 or result["has_audio"] != info["has_audio"]
@@ -108,7 +132,18 @@ def render(src: Path, dest: Path, preset="balanced", size=1080, logo=None):
                 or (info["frames"] and result["frames"] and info["frames"] != result["frames"])):
             raise ValueError("Kết quả sai kích thước, thời lượng, số khung hình hoặc âm thanh.")
         if os.name == "nt":
-            temp.rename(dest)  # Windows refuses to replace existing files.
+            # Moving out of a private temporary directory on Windows preserves its
+            # restricted ACL. Stage a new file next to the destination to inherit
+            # the export folder's permissions. Windows rename refuses overwrites.
+            stage = dest.parent / (temp.parent.name + ".partial")
+            writer = stage.open("xb")
+            try:
+                with writer, temp.open("rb") as reader:
+                    shutil.copyfileobj(reader, writer)
+                stage.rename(dest)
+            except BaseException:
+                stage.unlink(missing_ok=True)
+                raise
         else:
             try:
                 os.link(temp, dest)
@@ -131,6 +166,7 @@ def main(argv=None):
     parser.add_argument("--gui", action="store_true", help="Chọn vùng logo bằng chuột.")
     parser.add_argument("--preset", choices=PRESETS, default="balanced")
     parser.add_argument("--size", type=int, choices=SIZES, default=1080)
+    parser.add_argument("--engine", choices=("ffmpeg", "ai"), default="ffmpeg")
     parser.add_argument("--logo", type=int, nargs=4, metavar=("X", "Y", "W", "H"))
     parser.add_argument("--preview", type=float, metavar="SECONDS", help="Chỉ lưu ảnh so sánh PNG.")
     parser.add_argument("--out", type=Path)
@@ -143,20 +179,25 @@ def main(argv=None):
         if args.gui or src is None:
             if args.out or args.logo or args.preview is not None:
                 parser.error("Cần tệp nguồn và chế độ dòng lệnh cho --out, --logo hoặc --preview.")
-            from flow_editor import start
-            start(src, args.preset, args.size)
+            if args.engine == "ai":
+                from flow_studio import start
+                start(src, args.preset, args.size, "ai")
+            else:
+                from flow_editor import start
+                start(src, args.preset, args.size)
             return 0
         if args.preview is not None:
             dest = args.out or src.with_suffix(".compare.png")
             if dest.suffix.lower() != ".png":
                 raise ValueError("Ảnh so sánh cần đuôi .png.")
-            data = preview(src, inspect(src), args.preset, args.size, args.logo, args.preview)
+            data = preview(src, inspect(src), args.preset, args.size, args.logo, args.preview, engine=args.engine)
             dest.parent.mkdir(parents=True, exist_ok=True)
             with dest.open("xb") as out:
                 out.write(data)
         else:
-            dest = args.out or src.with_suffix(f".{args.preset}.{args.size}p.mp4")
-            render(src, dest, args.preset, args.size, args.logo)
+            tag = ".ai" if args.engine == "ai" else ""
+            dest = args.out or src.with_suffix(f"{tag}.{args.preset}.{args.size}p.mp4")
+            render(src, dest, args.preset, args.size, args.logo, engine=args.engine, progress=print)
         print(f"Đã lưu {dest.resolve()}")
         print("Khi đăng, nhớ khai báo nội dung do AI tạo.")
         return 0

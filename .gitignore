@@ -26,6 +26,9 @@ node_modules/
 
 # Heavy media binaries, raw renders, audio tracks & temp workspaces
 .flow-runs/
+tiktokshop-flow-pipeline/tools/realesrgan/
+*.flow-report/
+*.compare.png
 **/04_raw_assets/inventory.json
 *.mp4
 *.mov
