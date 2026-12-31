@@ -4,6 +4,8 @@ Từ một kịch bản S05, S09 hoặc S10 đến video 1080p trong thư viện
 
 ## Dùng ngay với MP4 có sẵn
 
+Để dùng ảnh từ máy, mở [Ảnh sản phẩm](DASHBOARD.md#ảnh-sản-phẩm) hoặc bấm **Đổi ảnh** trong **Tạo nhanh**. Lưu bộ ảnh rồi kiểm tra thứ tự trên màn hình trước khi chuẩn bị. Nếu đang theo dõi một lượt, hãy hoàn tất hoặc dừng lượt đó trước khi thay ảnh cho cùng kịch bản.
+
 1. Cài [Flow Studio trên máy](DASHBOARD.md), gồm Python, FFmpeg, FFprobe, NumPy và Pillow. Mở `FlowDashboard.cmd` trên Windows hoặc chạy `python scripts/dashboard.py` trong thư mục này.
 2. Chọn **Tạo nhanh**, sản phẩm và một kịch bản A–E. Kiểm tra ảnh, tùy chọn dấu sao và ảnh kết. Bấm **Chuẩn bị và theo dõi Downloads**.
 3. Chọn **Chọn MP4 có sẵn** và tải lên từ máy. Dùng đúng tệp gốc của sản phẩm đã chọn. Không cần tiện ích hay credit cho bước này.

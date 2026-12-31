@@ -37,19 +37,26 @@ function quickForm(){
       ${sub('Theo dõi tối đa 30 phút. Không tự tạo video hoặc mua credit. Chỉ xử lý video bạn có quyền chỉnh sửa.')}
     </section>${quickSetup()}</div></div>`;
   const form=$('#quickForm'), fields=form.elements;
-  let revision=0;
+  let revision=0, inputs;
   async function describe(){
     const tick=++revision, target=$('#qPlan');
     const choice={code:fields.code.value,variant:fields.variant.value,mode:'photo'};
+    sel=choice;
+    inputs=null;
+    target.innerHTML=sub('Đang kiểm tra ảnh…');
     const btn=form.querySelector('button');
     btn.disabled=true;
     try{
       const info=await api('plan?'+new URLSearchParams(choice));
       if (tick!==revision||!form.isConnected) return;
       const t=info.tasks[0];
-      target.innerHTML=`<div class="qSummary"><img src="/api/photo/${choice.code}" alt="">
+      inputs=t.inputs;
+      target.innerHTML=`<div class="qSummary">
         <div><b>${t.duration} giây · ${info.estimated_credits} credit dự kiến</b>
-        ${sub(esc(t.model)+' · '+t.inputs.length+' ảnh tham chiếu')}</div></div>
+        ${sub(esc(t.model)+' · '+t.inputs.length+' ảnh tham chiếu')}</div>
+        ${link('#images',icon('images')+' Đổi ảnh')}</div>
+        <div class="quickPhotos">${inputs.map((name,i)=>photoPreview(choice.code,name,
+          (i+1)+(i===t.outro.image_index?' · Ảnh kết':''))).join('')}</div>
         <details><summary>Xem tên ảnh và prompt sẽ gửi</summary><p>${t.inputs.map(esc).join(' → ')}</p><p class="prompt">${esc(t.prompt)}</p></details>`;
       btn.disabled=false;
     }catch(e){if(tick===revision) target.textContent=e.message;}
@@ -63,7 +70,8 @@ function quickForm(){
   fields.code.onchange();
   form.onsubmit=e=>submit(e,async data=>{
     const choice={code:data.code,variant:data.variant,mode:'photo'};
-    const job=await api('quick/start',{...choice,auto:!!data.auto,repair:!!data.repair,ending:!!data.ending});
+    if (!inputs) throw new Error('Chờ kiểm tra bộ ảnh.');
+    const job=await api('quick/start',{...choice,inputs,auto:!!data.auto,repair:!!data.repair,ending:!!data.ending});
     sel=choice;
     if(form.isConnected) quickPage(job);
   });
@@ -107,7 +115,7 @@ function quickDisplay(j){
     ${sub('Thời gian chờ gồm cả thao tác của bạn. Giá trên Flow là báo giá, không phải số dư đã trừ.')}</section>
     ${waiting?quickSetup():''}</div></div>`;
 }
-async function quickPage(first){
+async function quickPage(first,fromImages=false){
   stopQuickView();
   const epoch=quickEpoch;
   let prior='';
@@ -119,7 +127,8 @@ async function quickPage(first){
       if(signature!==prior){
         prior=signature;
         quickJob=job;
-        if(job.state==='idle') return quickForm();
+        if(job.state==='idle'||(fromImages&&!['waiting','processing'].includes(job.state)))return quickForm();
+        fromImages=false;
         if(job.state==='done'){
           await refresh();
           if(epoch!==quickEpoch) return;

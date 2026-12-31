@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from flow_finish import inspect, render
 from flow_plan import image_extension, require, sha256_file
-from studio_data import VARIANTS, script
+from studio_data import VARIANTS
 
 FLOW_NAME = re.compile(r"[\w -]+_[a-f0-9]{8}(?: \(\d+\))?\.mp4", re.I)
 MAX_BYTES = 500 * 1024**2
@@ -104,7 +104,10 @@ class QuickFlow:
             require(variant in VARIANTS and data["mode"] == "photo", "Chọn một kịch bản 10 giây + ảnh.")
             require(all(type(data[k]) is bool for k in ("auto", "repair", "ending")), "Kiểm tra tuỳ chọn.")
             start = self.clock()
-            task = script(code, variant, "photo")["tasks"][0]
+            task = self.store.plan(code, variant, "photo")["tasks"][0]
+            if "inputs" in data:
+                require(data["inputs"] == [Path(r["path"]).name for r in task["inputs"]],
+                        "Bộ ảnh đã thay đổi. Tải lại trang và kiểm tra thứ tự ảnh.")
             require(task["duration"] == 10 and task["resolution"] == "360p" and task["mode"] == "Ingredients"
                     and task["estimated_credits"] <= 10, "Sai cấu hình lượt tạo.")
             self.watching = self.folder.is_dir()

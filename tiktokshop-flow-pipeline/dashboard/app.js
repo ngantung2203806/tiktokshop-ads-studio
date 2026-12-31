@@ -2,6 +2,8 @@
 const $ = s => document.querySelector(s);
 const page = $('#page'), modal = $('dialog');
 const paths = {
+  images:'M3 4h18v16H3z M3 17l5-5 4 4 4-6 5 6 M10 8a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0',
+  upload:'M12 16V3m-5 5 5-5 5 5 M4 15v6h16v-6',
   quick:'M14 2L4 14h7l-1 8 10-12h-7z',
   home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   analytics:'M3 3v18h18 M7 16v-4 M12 16V7 M17 16V4',
@@ -22,7 +24,7 @@ const paths = {
 const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const labels = {home:'Tổng quan',script:'Kịch bản',quick:'Tạo nhanh',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
+const labels = {home:'Tổng quan',images:'Ảnh sản phẩm',script:'Kịch bản',quick:'Tạo nhanh',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
 const names = {photo:'10s + 5s ảnh thật',extend:'10s + 5s Extend',full:'15s Flow · 360p',hd:'15s Flow · 720p'};
 const stats = {draft:'Bản nháp',planned:'Đã lên lịch',posted:'Đã đăng'};
 const variantNames = ['A','B','C','D','E'];
@@ -52,7 +54,7 @@ const say = msg => {
 };
 async function api(route,data) {
   const res = await fetch('/api/'+route, data===undefined ? {} :
-    {method:'POST',headers:{'X-Flow':'studio','Content-Type':data instanceof File?'video/mp4':'application/json'},
+    {method:'POST',headers:{'X-Flow':'studio','Content-Type':data instanceof File?(data.type||'application/octet-stream'):'application/json'},
      body:data instanceof File?data:JSON.stringify(data)});
   const result = await res.json();
   if (!res.ok) throw new Error(result.error);
@@ -98,7 +100,7 @@ function home() {
   page.innerHTML=`<div class="metrics">${metrics.map(([i,h,v,t])=>`<section><div class="metric"><span class="symbol ${i}">${icon(i)}</span>${h}</div>
     <strong>${v}</strong><small>${t}</small></section>`).join('')}</div>
     <div class="two">
-      <section>${title('Bộ sản phẩm',action('products','Xem tất cả '+icon('arrow'),'','plain'))}
+      <section>${title('Bộ sản phẩm','<div class="actions">'+link('#images',icon('plus')+' Thêm ảnh','plain')+action('products','Xem tất cả '+icon('arrow'),'','plain')+'</div>')}
         <div class="products">${cards.join('')}</div>
       </section>
       <section class="calculator">${title('Dự toán credit',icon('credit'))}
@@ -164,7 +166,7 @@ async function renderPlan() {
     detail.innerHTML=`<div class="planHead">
       <div><h2>${all?5:1} video · ${info.estimated_credits} credit dự kiến</h2>
       ${sub('Kiểm tra giá trên Flow trước khi tạo. Bản nháp chưa được cấp ngân sách.')}</div>
-      <div class="actions">${action('save','Lưu kịch bản')}
+      <div class="actions">${link('#images',icon('images')+' Ảnh sản phẩm')}${action('save','Lưu kịch bản')}
       ${link('/api/package?'+query,icon('download')+' Gói Flow ZIP')}
       ${!all?action('fromScript','Lên lịch','','primary'):''}</div></div>
       ${info.warnings.map(w=>sub(esc(w))).join('')}
@@ -352,24 +354,32 @@ function go(key) {
   else render();
 }
 function render() {
-  stopQuickView();
   const hash=location.hash.slice(1);
+  if(current==='images'&&imageDraft?.()&&!discardPhotos()){
+    history.replaceState(null,'','#images');
+    return;
+  }
+  imageDraft=null;
+  stopQuickView();
+  const fromImages=current==='images';
   current=Object.hasOwn(labels,hash)?hash:'home';
   $('h1').textContent=labels[current];
   document.title=labels[current]+' · Flow Studio';
   $('nav').innerHTML=Object.entries(labels).map(([k,v])=>
     `<a href="#${k}" ${current===k?'aria-current="page"':''}>${icon(k)}${v}</a>`).join('')+
     action('editor',icon('editor')+' Hậu kỳ AI '+icon('external'));
-  ({home,script:scriptPage,quick:quickPage,library,calendar,analytics,drive})[current]();
+  ({home,images:imagesPage,script:scriptPage,quick:()=>quickPage(null,fromImages),library,calendar,analytics,drive})[current]();
   window.scrollTo(0,0);
 }
 const actions = {
+  ...imageActions,
   ...quickActions,
   ...analyticsActions,
   close:()=>modal.close(),
   editor:async()=>{await api('editor',{});say('Đang mở cửa sổ hậu kỳ AI…');},
   products:()=>popup('Danh mục sản phẩm',state.products.map(p=>
     `<div class="entry">${tag(p.code)}<b class="grow">${esc(p.name)}</b>
+      ${action('viewImages','Ảnh',p.code)}
       ${p.ready?action('product','Kịch bản',p.code):action('catalog','Video',p.code)}</div>`).join('')),
   catalog:code=>{modal.close();catalogFilter=code;go('library');},
   product:code=>{modal.close();sel={code,variant:'A',mode:'photo'};go('script');},

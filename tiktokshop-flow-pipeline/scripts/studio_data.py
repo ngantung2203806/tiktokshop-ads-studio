@@ -17,6 +17,7 @@ from flow_plan import CONFIG_DIR, get_product, load_json, omni_price, plan, prod
 from flow_direct import stage
 from flow_finish import inspect
 from flow_savings import join, STORIES
+from product_images import ProductImages
 from analytics48 import VN, insights, revision, validate_links, validate_result, validate_test
 
 PRODUCTS = [p for p in load_json(CONFIG_DIR / "products_registry.json")["products"]
@@ -108,6 +109,22 @@ class Store:
         self.media = self.root / "media"
         self.media.mkdir(parents=True, exist_ok=True)
         self.path = self.root / "studio.json"
+        self.images = ProductImages(self.root, CODES)
+
+    def plan(self, code, variant, mode):
+        batch = script(code, variant, mode)
+        self.images.apply(code, batch["tasks"])
+        return batch
+
+    def image_set(self, code, variant):
+        require(variant in VARIANTS, "Chọn một kịch bản A–E.")
+        task = script(code, variant, "photo")["tasks"][0] if code in STORIES else None
+        return self.images.view(code, variant, task)
+
+    def assign_images(self, code, variant, choices, previous):
+        require(variant in VARIANTS, "Chọn một kịch bản A–E.")
+        task = script(code, variant, "photo")["tasks"][0]
+        return self.images.assign(code, variant, task, choices, previous)
 
     def read(self):
         return load_json(self.path) if self.path.is_file() else {}
@@ -218,7 +235,7 @@ class Store:
         return row
 
     def save_script(self, code, variant, mode):
-        detail = rows_of(script(code, variant, mode))
+        detail = rows_of(self.plan(code, variant, mode))
         rows = self.read()
         key = uuid4().hex
         rows[key] = dict(id=key, kind="script", code=code, variant=variant, mode=mode, modified=now(),
@@ -234,7 +251,7 @@ class Store:
         if ending:
             from flow_quality import measure, sample
             require(ending in VARIANTS, "Chọn một kịch bản A–E để ghép ảnh.")
-            task = script(code, ending, "photo")["tasks"][0]
+            task = self.plan(code, ending, "photo")["tasks"][0]
             photo = Path(task["inputs"][task["outro"]["image_index"]]["path"])
             target = path.with_name("finished.mp4")
             info = join(path, photo, code, target)

@@ -15,7 +15,8 @@ from threading import Lock
 from urllib.parse import parse_qsl, urlsplit
 
 from flow_plan import PIPELINE, require
-from studio_data import Store, VIDEO, calendar_bytes, package, picture, rows_of, script
+from studio_data import Store, STORIES, VIDEO, calendar_bytes, package, picture, rows_of, script
+from product_images import MAX_BYTES as PHOTO_LIMIT
 from studio_drive import Desktop, Google, sync
 from analytics48 import csv_export, csv_import, save_test, script_notes, update_results
 from quick_flow import QuickFlow
@@ -26,6 +27,8 @@ ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
           "/analytics.css": ("analytics.css", "text/css"),
           "/quick.js": ("quick.js", "text/javascript"),
           "/quick.css": ("quick.css", "text/css"),
+          "/images.css": ("images.css", "text/css"),
+          "/images.js": ("images.js", "text/javascript"),
           "/app.js": ("app.js", "text/javascript")}
 
 
@@ -95,6 +98,13 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
             if parts.path == "/api/upload":
                 return self.upload(query, size)
+            if parts.path == "/api/images/upload":
+                require(0 < size <= PHOTO_LIMIT, "Chọn ảnh tối đa 12 MB.")
+                raw = self.rfile.read(size)
+                require(len(raw) == size, "Ảnh tải lên chưa đầy đủ.")
+                with server.lock:
+                    result = server.store.images.add(query["code"], query["name"], raw)
+                return self.send(result)
             limit = 2*1024**2 if parts.path == "/api/metrics/csv" else 32000
             require(0 < size <= limit, "Dữ liệu vượt giới hạn.")
             data = json.loads(self.rfile.read(size))
@@ -149,13 +159,18 @@ class Handler(BaseHTTPRequestHandler):
                              "mau-48h.csv" if template else "ket-qua-48h.csv")
         if path.startswith("/api/photo/"):
             return self.stream(picture(path.removeprefix("/api/photo/")), "image/png")
+        if path == "/api/images":
+            return self.send(store.image_set(query["code"], query["variant"]))
+        if path == "/api/images/preview":
+            code = query["code"]
+            return self.send(store.images.preview(code, query["name"], code in STORIES), "image/jpeg")
         if path.startswith("/api/video/"):
             key = path.removeprefix("/api/video/")
             require(VIDEO.fullmatch(key) and key in store.read(), "Video không có trong thư viện.")
             return self.stream(store.media / (key + ".mp4"), "video/mp4", f"Flow-{key[:10]}.mp4")
         if path in ("/api/plan", "/api/package"):
             args = selection(query)
-            plan = script(*args)
+            plan = store.plan(*args)
             if path == "/api/plan":
                 return self.send({**plan, "tasks": rows_of(plan)})
             with tempfile.TemporaryDirectory() as tmp:
@@ -183,6 +198,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def post_route(self, path, data):
         server, store = self.server, self.server.store
+        if path == "/api/images/assign":
+            job = server.quick.view()
+            require(job["state"] not in ("waiting", "processing") or
+                    (job["code"], job["variant"]) != (data["code"], data["variant"]),
+                    "Đang Tạo nhanh với bộ ảnh này. Hãy dừng hoặc chờ hoàn tất trước khi đổi ảnh.")
+            return store.assign_images(data["code"], data["variant"], data["choices"], data["previous"])
+        if path == "/api/images/remove":
+            return store.images.remove(data["code"], data["key"])
         if path == "/api/quick/start":
             return server.quick.start(data)
         if path == "/api/quick/bridge":
@@ -235,6 +258,7 @@ def main():
     cli.add_argument("--downloads", type=Path, help="Thư mục tải MP4 của Chrome")
     cli.add_argument("--no-open", action="store_true")
     cli.add_argument("--quick", action="store_true", help="Mở thẳng mục Tạo nhanh")
+    cli.add_argument("--images", action="store_true", help="Mở thẳng mục Ảnh sản phẩm")
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
     if args.check:
@@ -244,7 +268,7 @@ def main():
         require(shutil.which("ffmpeg") and shutil.which("ffprobe"), "Cần FFmpeg và FFprobe.")
         return
     with StudioServer(args.data, args.port, args.downloads) as server:
-        start_url = server.url + ("/#quick" if args.quick else "")
+        start_url = server.url + ("/#images" if args.images else "/#quick" if args.quick else "")
         print(start_url, flush=True)
         print("Giữ cửa sổ này khi dùng Flow Studio. Nhấn Ctrl+C để dừng.")
         if not args.no_open:

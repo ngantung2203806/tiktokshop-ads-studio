@@ -17,6 +17,15 @@ Bấm đúp `FlowDashboard.cmd` hoặc chạy `python scripts/dashboard.py`. Gi�
 
 Nếu chỉ dùng thư mục Drive có sẵn, bạn có thể cài `python -m pip install -r requirements-studio.txt "Pillow>=10,<14"`. Nút **Hậu kỳ AI** mở [trình xử lý hàng loạt](FLOW_STUDIO.md) với cấu hình GPU của giai đoạn 1. Tính năng ghép ảnh chạy bằng FFmpeg và Pillow, không cần GPU.
 
+## Ảnh sản phẩm
+
+1. Mở **Ảnh sản phẩm** trên thanh bên, hoặc chạy `FlowDashboard.cmd --images`. Chọn mã hàng và kịch bản. Kho ảnh hỗ trợ S01–S10. S05, S09 và S10 có sẵn kịch bản A–E để dùng với Flow.
+2. Kéo thả một hoặc nhiều ảnh tĩnh hoặc bấm **chọn từ máy**. Mỗi ảnh JPG, PNG hoặc WebP có thể nặng tối đa 12 MB, tối đa 24 megapixel và 12.000 px mỗi cạnh. Studio tự xoay ảnh theo hướng chụp, bỏ EXIF, loại ảnh trùng trong kho và giữ nguyên tệp trên máy bạn.
+3. Bấm ảnh để xem lớn. Studio điền ảnh mới vào các vị trí sản phẩm còn dùng ảnh gốc. Chọn ảnh trong từng danh sách để thay thế hoặc đổi chỗ. Ảnh người mẫu được giữ cố định. Ví dụ, S05-A dùng ảnh người mẫu, áo chính diện và dáng mặc. S05-D chỉ cần một ảnh sản phẩm. Ảnh có nhãn **Ảnh kết** được ghép vào 5 giây cuối nếu bạn chọn phương án ảnh thật.
+4. Kiểm tra đúng mẫu, màu và góc chụp. Thay ảnh vẫn giữ nguyên mô tả trong prompt. **Lưu bộ ảnh** áp dụng cho đúng mã hàng và kịch bản đang chọn, gồm cả khi tải ZIP hoặc ghép ảnh. **Lưu và tạo nhanh** mở trang chuẩn bị để bạn xem lại. Để khôi phục, chọn **Dùng lại ảnh gốc** rồi lưu. Để xóa ảnh khỏi kho, bỏ ảnh đó khỏi các kịch bản đang dùng, lưu và bấm dấu × trên ảnh.
+
+Kho ảnh và thứ tự ảnh nằm trong `.flow-dashboard/product-images` hoặc thư mục dữ liệu riêng đã chọn. Đồng bộ Drive của Studio không chuyển các tệp ảnh này. Bản lưu kịch bản chỉ ghi tên tệp do Studio đặt cho ảnh đã thêm. Gói ZIP chứa cả ảnh đã chọn nên chỉ chia sẻ khi bạn có quyền. Bước thêm ảnh không dùng credit. Xem [Tạo nhanh](QUICK_FLOW.md) để chuyển bản nháp sang Google Flow.
+
 ## Thử với S05
 
 1. Mở **Tổng quan**, chọn áo khoác S05. Chọn một bản A–E hoặc cả năm. S09 và S10 cũng có đủ năm bản. Số sản phẩm lấy từ danh mục, bỏ qua mã mẫu. Mục video bao gồm các dòng trong checklist cũ, kể cả video chưa tải về máy.
