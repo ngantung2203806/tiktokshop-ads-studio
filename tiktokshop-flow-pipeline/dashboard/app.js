@@ -150,7 +150,7 @@ function taskCard(t,i,copy=true) {
     ${quick?action('runVariant',icon('quick')+' Tạo nhanh '+esc(letter),letter,'primary'):''}</div></div>
     ${sub(esc([t.model,t.mode,t.duration+'s',t.resolution,t.estimated_credits+' credit'].join(' · ')))}
     ${(t.scenes_vi||[]).map(s=>`<div class="scene"><b>${esc(s.start)}–${esc(s.end)}s</b>${esc(s.text)}</div>`).join('')}
-    ${t.scenes_vi?sub(t.scenes_vi[0].voiceover_vi?'Lời gợi ý để thu âm khi hậu kỳ.':'ASMR · Giữ âm thanh gốc, bỏ lời đọc.') : ''}
+    ${t.mode==='Ingredients'?writerTools(t,letter,copy):''}
     ${t.source_id?`<p>Chọn đúng clip 10 giây của ${esc(t.source_id)} trước khi Extend. Lưu bản liền mạch 15 giây.</p>`:''}
     ${ownPhotos?`<div class="quickPhotos scriptPhotos">${t.inputs.map((key,i)=>
       photoPreview(sel.code,key,(i+1)+(i===t.outro?.image_index?' · Ảnh kết':''))).join('')}</div>`:
@@ -174,6 +174,7 @@ async function renderPlan() {
       <div><h2>${all?'5 kịch bản A–E':'1 kịch bản'} · Dự kiến ${info.estimated_credits} credit cho ${all?'5 video':'1 video'}</h2>
       ${sub('Viết kịch bản miễn phí. Kiểm tra giá trên Flow trước khi tạo video.')}</div>
       <div class="actions">${link('#images',icon('images')+' Ảnh sản phẩm')}${action('save','Lưu kịch bản')}
+      ${link('/api/writer.txt?'+query,icon('download')+' Lời Việt TXT')}
       ${link('/api/package?'+query,icon('download')+' Gói Flow ZIP')}
       ${!all?action('fromScript','Lên lịch','','primary'):''}</div></div>
       ${info.warnings.map(w=>sub(esc(w))).join('')}
@@ -386,6 +387,7 @@ function render() {
   window.scrollTo(0,0);
 }
 const actions = {
+  writer:openWriter,
   ...visionActions,
   ...imageActions,
   ...quickActions,

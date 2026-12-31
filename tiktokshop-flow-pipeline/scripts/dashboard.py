@@ -20,11 +20,15 @@ from product_images import MAX_BYTES as PHOTO_LIMIT
 from studio_drive import Desktop, Google, sync
 from analytics48 import csv_export, csv_import, save_test, script_notes, update_results
 from quick_flow import QuickFlow
+from scriptwriter import notes
+from local_writer import suggest
 
 STATIC = PIPELINE / "dashboard"
 ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
           "/new-product.js": ("new-product.js", "text/javascript"),
           "/vision.js": ("vision.js", "text/javascript"),
+          "/writer.js": ("writer.js", "text/javascript"),
+          "/writer.css": ("writer.css", "text/css"),
           "/new-product.css": ("new-product.css", "text/css"),
           "/analytics.js": ("analytics.js", "text/javascript"),
           "/analytics.css": ("analytics.css", "text/css"),
@@ -46,6 +50,7 @@ class StudioServer(ThreadingHTTPServer):
     def __init__(self, root, port=0, downloads=None):
         self.store = Store(root)
         self.lock = Lock()
+        self.writer_lock = Lock()
         self.quick = QuickFlow(self.store, self.lock, downloads or Path.home() / "Downloads")
         self.google = None
         self.preview = None
@@ -117,6 +122,16 @@ class Handler(BaseHTTPRequestHandler):
             require(0 < size <= limit, "Dữ liệu vượt giới hạn.")
             data = json.loads(self.rfile.read(size))
             require(isinstance(data, dict), "Thiếu dữ liệu.")
+            if parts.path == "/api/writer/suggest":
+                require(server.writer_lock.acquire(blocking=False), "AI đang viết một bản khác. Hãy thử lại sau.")
+                try:
+                    with server.lock:
+                        draft = server.store.writing(data["code"], data["variant"])
+                        require(draft["revision"] == data["previous"], "Hãy mở lại trình viết lời.")
+                    # Generation can take several seconds. Keep the dashboard and download watcher responsive.
+                    return self.send(suggest(draft, data["tone"]))
+                finally:
+                    server.writer_lock.release()
             with server.lock:
                 result = self.post_route(parts.path, data)
             self.send(result)
@@ -180,9 +195,17 @@ class Handler(BaseHTTPRequestHandler):
             key = path.removeprefix("/api/video/")
             require(VIDEO.fullmatch(key) and key in store.read(), "Video không có trong thư viện.")
             return self.stream(store.media / (key + ".mp4"), "video/mp4", f"Flow-{key[:10]}.mp4")
-        if path in ("/api/plan", "/api/package"):
+        if path == "/api/writer":
+            with self.server.lock:
+                draft = store.writing(query["code"], query["variant"])
+            return self.send(draft)
+        if path in ("/api/plan", "/api/package", "/api/writer.txt"):
             args = selection(query)
             plan = store.plan(*args)
+            if path == "/api/writer.txt":
+                code, variant, _ = args
+                return self.send(notes(code, store.name(code), plan), "text/plain; charset=utf-8",
+                                 f"{code}-{variant}-loi-viet.txt")
             if path == "/api/plan":
                 return self.send({**plan, "tasks": rows_of(plan)})
             with tempfile.TemporaryDirectory() as tmp:
@@ -232,6 +255,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def post_route(self, path, data):
         server, store = self.server, self.server.store
+        if path == "/api/writer/apply":
+            code, variant = data["code"], data["variant"]
+            job = server.quick.view()
+            require(job["state"] not in ("waiting", "processing") or
+                    (job["code"], job["variant"]) != (code, variant),
+                    "Hãy chờ hoặc dừng lượt Tạo nhanh trước khi đổi lời.")
+            return store.writer.save(store.writing(code, variant), data["previous"], data["lines"])
         if path == "/api/products/vision":
             job = server.quick.view()
             require(job["state"] not in ("waiting", "processing") or job["code"] != data["code"],
@@ -299,6 +329,7 @@ def main():
     cli.add_argument("--quick", action="store_true", help="Mở thẳng mục Tạo nhanh")
     cli.add_argument("--images", action="store_true", help="Mở thẳng mục Ảnh sản phẩm")
     cli.add_argument("--new-product", action="store_true", help="Mở thẳng mục Tạo sản phẩm mới")
+    cli.add_argument("--writer", action="store_true", help="Mở mục Kịch bản để viết lời bán hàng")
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
     if args.check:
@@ -308,7 +339,8 @@ def main():
         require(shutil.which("ffmpeg") and shutil.which("ffprobe"), "Cần FFmpeg và FFprobe.")
         return
     with StudioServer(args.data, args.port, args.downloads) as server:
-        page = "new" if args.new_product else "images" if args.images else "quick" if args.quick else ""
+        page = ("script" if args.writer else "new" if args.new_product else
+                "images" if args.images else "quick" if args.quick else "")
         start_url = server.url + ("/#" + page if page else "")
         print(start_url, flush=True)
         print("Giữ cửa sổ này khi dùng Flow Studio. Nhấn Ctrl+C để dừng.")

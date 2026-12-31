@@ -32,6 +32,7 @@ credentials.json
 token.json
 tiktokshop-flow-pipeline/tools/realesrgan/
 tiktokshop-flow-pipeline/tools/product-vision/
+tiktokshop-flow-pipeline/tools/scriptwriter/
 *.flow-report/
 *.compare.png
 **/04_raw_assets/inventory.json

@@ -181,6 +181,54 @@ let browser;
     assert.equal(await ui.locator('[data-action=saved]').count(),1);
     await noOverflow();
     await screenshot('product-scripts');
+    const edit=letter=>ui.click(`[data-action=writer][data-id=${letter}]`);
+    await edit('D');
+    await ui.getByText('Không đọc lời',{exact:true}).waitFor();
+    assert.equal(await ui.locator('#writerGenerate').count(),0);
+    await ui.click('[data-action=close]');
+    await edit('A');
+    await ui.waitForSelector('#writerLine0');
+    const hook=await ui.inputValue('#writerLine0');
+    await ui.click('[data-hook="1"]');
+    assert.notEqual(await ui.inputValue('#writerLine0'),hook);
+    for(const width of [320,390,820,1366]){
+      await ui.setViewportSize({width,height:900});
+      await noOverflow();
+      assert.ok(await ui.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth));
+      if(process.env.QA_SHOTS&&[390,1366].includes(width))
+        await ui.screenshot({path:join(process.env.QA_SHOTS,'writer-'+width+'.png')});
+    }
+    if(process.env.FLOW_TEST_WRITER){
+      const before=await ui.inputValue('#writerLine1');
+      await ui.click('#writerGenerate');
+      await ui.waitForSelector('#writerResult button, #modalMessage:not([hidden])',{timeout:100000});
+      assert.equal(await ui.locator('#modalMessage').isVisible(),false,await ui.locator('#modalMessage').innerText());
+      assert.equal(await ui.inputValue('#writerLine1'),before);
+      if(process.env.QA_SHOTS)await ui.screenshot({path:join(process.env.QA_SHOTS,'writer-ai.png')});
+      await ui.locator('#writerResult button').first().click();
+      assert.ok(await ui.inputValue('#writerLine1'));
+      console.log('PASS local model, review before accepting');
+    }
+    const applyCopy=()=>ui.click('#writerForm [type=submit]');
+    await ui.fill('#writerLine0','Chỉ 99k');
+    await applyCopy();
+    await ui.locator('#modalMessage').getByText(/Bỏ giá/).waitFor();
+    await ui.fill('#writerLine0','Bạn để ý phần nào trước?');
+    await applyCopy();
+    await ui.getByText(/Đã áp dụng cho P001-A/).waitFor();
+    await ui.reload();
+    await ui.click('nav a[href="#home"]');
+    await ui.click('.productCard[data-id=P001]');
+    await ui.locator('#detail .scene').filter({hasText:'Bạn để ý phần nào trước?'}).waitFor();
+    const download=ui.waitForEvent('download');
+    await ui.click('a[href^="/api/writer.txt"]');
+    assert.match(fs.readFileSync(await (await download).path(),'utf8'),/Bạn để ý phần nào trước/);
+    await edit('A');
+    await ui.click('#writerRestore');
+    assert.equal(await ui.inputValue('#writerLine0'),hook);
+    await applyCopy();
+    await ui.getByText(/Đã khôi phục bản gốc P001-A/).waitFor();
+    console.log('PASS hook choices, ASMR, copy review, persistence, TXT and restore');
     if(process.env.FLOW_TEST_VISION){
       const panel=ui.locator('.visionPanel');
       assert.match(await panel.innerText(),/CLIP ViT-B\/32/);

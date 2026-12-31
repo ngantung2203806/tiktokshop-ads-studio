@@ -17,6 +17,19 @@ Bấm đúp `FlowDashboard.cmd` hoặc chạy `python scripts/dashboard.py`. Gi�
 
 Nếu chỉ dùng thư mục Drive có sẵn, bạn có thể cài `python -m pip install -r requirements-studio.txt "Pillow>=10,<14"`. Nút **Hậu kỳ AI** mở [trình xử lý hàng loạt](FLOW_STUDIO.md) với cấu hình GPU của giai đoạn 1. Tính năng ghép ảnh chạy bằng FFmpeg và Pillow, không cần GPU.
 
+## Viết lời bán hàng
+
+Trong **Kịch bản**, chọn sản phẩm và một bản A–E hoặc cả năm bản. Cũng có thể mở thẳng bằng `FlowDashboard.cmd --writer`. Dùng được cho S05, S09, S10 và các mã P tạo từ ảnh của bạn.
+
+1. Bấm **Viết lời bán hàng** ở bản muốn chỉnh. Chọn một câu mở đầu có sẵn hoặc sửa ngay trong ô. Với D, **Ghi chú ASMR** chỉ lưu hướng dẫn dựng, trường lời đọc luôn để trống.
+2. Để thử AI, chạy `SetupScriptwriter.cmd` một lần trên Windows x64 với Python 3.11 trở lên. Bộ cài tải [Qwen3-1.7B Q4_K_M](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF) và [llama.cpp b8500](https://github.com/ggml-org/llama.cpp/releases/tag/b8500), khoảng 1,16 GB, kiểm tra SHA-256 và đặt trong `tools/scriptwriter/`. Đóng rồi mở lại trình viết lời. Nếu chưa cài, các câu gợi ý, chỉnh tay và xuất TXT vẫn hoạt động.
+3. Chọn **Gần gũi**, **Gợi tò mò** hoặc **Ngắn gọn**, sau đó bấm **AI viết bản mới**. Studio dùng tên, hai cảnh gốc và các gợi ý ảnh đang bật để viết tại máy. AI viết câu mở đầu và phần giới thiệu. Lời mời xem giỏ hàng dùng mẫu theo giọng viết. Không cần khóa API hay credit Flow. Kiểm tra màu, đặc điểm và câu chữ rồi chọn **Dùng bản này** hoặc **Bỏ qua**.
+4. Đọc thử theo mốc 0–4, 4–10 và 10–15 giây. Giới hạn từng ô là 14, 21 và 17 tiếng, ước tính bằng cách đếm nhóm ký tự cách nhau bằng khoảng trắng. Nếu câu quá dài, lặp từ hoặc thêm một số thuộc tính chưa có trong dữ liệu, Studio dùng lại câu có sẵn và ghi rõ cảnh đó. Bộ lọc không phát hiện được mọi sai sót. Tránh ghi giá cố định, liên kết ngoài và công dụng chưa xác minh.
+5. **Lưu và áp dụng** cập nhật đúng mã hàng và chữ cái đang mở ở cả bốn cách thực hiện. Muốn bỏ thay đổi, bấm **Khôi phục bản gốc** rồi **Lưu và áp dụng**. Khi đổi ảnh hoặc thiết lập phân tích, Studio bỏ qua bản chỉnh không còn khớp và hiện cảnh báo.
+6. Bấm **Lời Việt TXT** để tải lời và mốc dựng của lựa chọn hiện tại. Dùng **Lưu kịch bản** nếu muốn giữ một bản riêng trong lịch sử. Các bản lịch sử cũ giữ nguyên. Gói Flow ZIP chứa nội dung áp dụng trong `plan.json`.
+
+Lời chỉnh lưu riêng tại `.flow-dashboard/writer/` theo mặc định. Chỉ bản chụp qua **Lưu kịch bản** mới đi theo quy tắc đồng bộ của Studio. Trình viết lời giữ nguyên prompt hình ảnh, thứ tự ảnh, dự toán credit và chữ trên ảnh kết. Việc thu âm, lồng tiếng và chèn phụ đề là các bước hậu kỳ riêng.
+
 ## Tạo sản phẩm mới
 
 1. Chọn **Tạo sản phẩm** trên thanh bên hoặc chạy `FlowDashboard.cmd --new-product`.

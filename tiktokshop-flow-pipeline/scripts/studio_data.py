@@ -18,6 +18,7 @@ from flow_direct import stage
 from flow_finish import inspect
 from flow_savings import join, STORIES
 from product_images import ProductImages
+from scriptwriter import ScriptWriter
 from product_vision import available as vision_available
 from product_scripts import LOCAL_CODE, generate, product_name, stories
 from analytics48 import VN, insights, revision, validate_links, validate_result, validate_test
@@ -113,6 +114,7 @@ class Store:
         self.path = self.root / "studio.json"
         self.codes = CODES.copy()
         self.images = ProductImages(self.root, self.codes)
+        self.writer = ScriptWriter(self.root)
         self.custom = {}
         for folder in sorted(self.images.root.glob("P*")):
             if not LOCAL_CODE.fullmatch(folder.name) or folder.is_symlink() or not (folder / "catalog.json").is_file():
@@ -160,6 +162,16 @@ class Store:
         return product
 
     def plan(self, code, variant, mode):
+        batch = self.base_plan(code, variant, mode)
+        self.writer.apply(code, self.name(code), batch)
+        return batch
+
+    def writing(self, code, variant):
+        require(variant in VARIANTS, "Chọn một kịch bản A–E.")
+        task = self.base_plan(code, variant, "photo")["tasks"][0]
+        return self.writer.draft(code, self.name(code), task)
+
+    def base_plan(self, code, variant, mode):
         if code in self.custom:
             require(variant in VARIANTS + ["ALL"] and mode in MODES, "Chọn bộ kịch bản hợp lệ.")
             return generate(code, self.custom[code], self.images, variant, mode)

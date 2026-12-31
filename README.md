@@ -4,6 +4,8 @@ Hệ sinh thái sản xuất, tối ưu hóa và kiểm duyệt video quảng c�
 
 ## Từ ChatGPT sang Google Flow
 
+**[Flow Studio · Giai đoạn 5](tiktokshop-flow-pipeline/DASHBOARD.md#viết-lời-bán-hàng)** thêm trình viết lời bán hàng theo từng cảnh. Bạn có thể chọn câu mở đầu, nhờ AI trên máy viết lại, chỉnh lời mời xem giỏ hàng và tải bản tiếng Việt cho cả A–E.
+
 **[Flow Studio · Giai đoạn 4](tiktokshop-flow-pipeline/QUICK_FLOW.md)** thêm mục Tạo nhanh, tiện ích Chrome hỗ trợ điền ảnh và prompt, theo dõi MP4 mới trong Downloads, xử lý dấu sao trên video 360p phù hợp, xuất 1080p và đo thời gian từng bước. Bạn kiểm tra giá và tự bấm tạo trên Flow.
 
 **[Flow Studio · Giai đoạn 3](tiktokshop-flow-pipeline/ANALYTICS_48H.md)** phân tích kết quả 48 giờ đầu, tìm kịch bản có tỷ lệ chuyển đổi tốt theo từng sản phẩm và xuất hai video thử nghiệm A/B chỉ khác 3 giây mở đầu.
