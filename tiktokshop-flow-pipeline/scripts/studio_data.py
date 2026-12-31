@@ -271,6 +271,9 @@ class Store:
                 continue
             if r["kind"] == "video":
                 r["available"] = (self.media / (r["id"] + ".mp4")).is_file()
+                track = r.get("voiceTrack")
+                if isinstance(track, str) and VIDEO.fullmatch(track):
+                    r["voiceAvailable"] = (self.root / "voice" / track / "voice.wav").is_file()
             data.append(r)
         custom = list(reversed(self.custom.values()))
         return dict(records=sorted(data, key=lambda r: r["modified"], reverse=True), catalog=legacy(),

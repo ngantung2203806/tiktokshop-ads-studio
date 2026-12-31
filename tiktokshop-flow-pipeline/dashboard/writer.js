@@ -5,6 +5,7 @@ function writerTools(task,letter,editable) {
   const label=silent?'Ghi chú ASMR':task.edited_vi?'Chỉnh lời bán hàng':'Viết lời bán hàng';
   return `<div class="writerTools">
     ${editable?action('writer',icon('editor')+' '+label,letter):''}
+    ${editable&&!silent?action('voiceScript',icon('voice')+' Lồng tiếng',letter):''}
     ${task.edited_vi?tag('Đã chỉnh'):''}
     ${sub(silent?'ASMR · Giữ âm thanh gốc, bỏ lời đọc.':'Lời Việt để thu âm khi hậu kỳ.')}
   </div>`;

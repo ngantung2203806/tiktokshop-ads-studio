@@ -33,6 +33,7 @@ token.json
 tiktokshop-flow-pipeline/tools/realesrgan/
 tiktokshop-flow-pipeline/tools/product-vision/
 tiktokshop-flow-pipeline/tools/scriptwriter/
+tiktokshop-flow-pipeline/tools/voice-vi/
 *.flow-report/
 *.compare.png
 **/04_raw_assets/inventory.json

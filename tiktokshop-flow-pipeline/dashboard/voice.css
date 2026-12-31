@@ -1,0 +1,42 @@
+.voiceRoom{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,33%);gap:20px;align-items:start}
+.voiceRoom select{width:100%;text-overflow:ellipsis}
+.voiceRoom button:disabled{cursor:default;opacity:.58}
+.voiceRoom .pair{gap:12px}
+.voiceRoom .tag{white-space:nowrap}
+#voiceScript{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#voiceScript>.row{padding:8px 14px;background:var(--paper);font-size:14px}
+#voiceScript>.muted{padding:12px}
+.voiceScene{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:start;padding:11px 14px;
+  gap:12px;border-top:1px solid var(--line);font-size:15px;transition:background .15s}
+.voiceScene small{display:block;font-size:12px;margin-bottom:1px}
+.voiceScene b{font-size:13px;font-variant-numeric:tabular-nums;text-align:center;
+  background:#e9f4ed;color:var(--green);border-radius:7px;padding:5px 0;margin-top:3px}
+.voiceScene p,#activeCue{overflow-wrap:anywhere}
+.voiceScene.reading{background:#ebf9f0}
+.voiceScene.reading b{background:var(--green);color:white}
+.voiceListen,.voiceMix,#voiceImport{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.voiceListen{padding:8px 12px;background:#123e34;border-radius:14px}
+.voiceListen button{background:#b6edc1;color:var(--ink);border:none}
+.voiceListen audio{flex:1 1 265px;min-width:0;max-width:100%;height:42px}
+.voiceMix{border-top:1px solid var(--line);padding-top:15px;justify-content:space-between}
+.voiceMix label:first-child{flex:1 1 130px;max-width:240px}
+.voiceMix .tick{margin-top:20px}
+#activeCue{color:var(--green);font-size:14px;flex:1 1 200px;font-weight:600}
+.voiceInfo{font-size:14px;background:#e8f7ee;color:var(--green);border-radius:12px;padding:11px 14px}
+.voiceResult{gap:12px}
+#voiceScreen{height:clamp(296px,42vh,485px);position:relative;background:#142c28;
+  display:flex;justify-content:center;border-radius:14px;overflow:hidden;min-width:0}
+#voiceScreen video,#voiceScreen img{width:100%;object-fit:contain;height:100%;display:block}
+#voiceScreen img{background:#f2f4f1}
+#voiceScreen span{position:absolute;bottom:15px;max-width:94%;background:#102e29ee;color:white;
+  text-align:center;padding:7px 16px;border-radius:20px;font-size:13px}
+#voiceImport p{flex:1 1 125px}
+#voiceFiles:empty,#voiceOutput:empty{display:none}
+#voiceOutput .muted{margin-top:10px}
+@media(max-width:1120px){.voiceRoom{grid-template-columns:minmax(0,1fr) minmax(285px,35%);gap:14px}
+  .voiceRoom section{padding:17px}}
+@media(max-width:820px){.voiceRoom{grid-template-columns:minmax(0,1fr)}
+  .voiceMix .tick{margin-top:0}#voiceScreen{height:min(490px,65vh)}}
+@media(max-width:540px){.voiceRoom section{padding:13px}.voiceScene{grid-template-columns:54px minmax(0,1fr);gap:8px;
+  padding:10px;font-size:14px}.voiceScene b{font-size:12px}.voiceListen button{width:100%}
+  .voiceRoom .row .tag{white-space:normal}#voiceScript>.row{padding:6px 9px}.voiceRoom h2{font-size:17px}}

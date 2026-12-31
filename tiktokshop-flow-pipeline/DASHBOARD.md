@@ -17,6 +17,37 @@ Bấm đúp `FlowDashboard.cmd` hoặc chạy `python scripts/dashboard.py`. Gi�
 
 Nếu chỉ dùng thư mục Drive có sẵn, bạn có thể cài `python -m pip install -r requirements-studio.txt "Pillow>=10,<14"`. Nút **Hậu kỳ AI** mở [trình xử lý hàng loạt](FLOW_STUDIO.md) với cấu hình GPU của giai đoạn 1. Tính năng ghép ảnh chạy bằng FFmpeg và Pillow, không cần GPU.
 
+## Giọng và phụ đề
+
+### Cài đặt một lần
+
+Mở `SetupVoiceVI.cmd` trên Windows x64 với Python 3.11 trở lên, FFmpeg và FFprobe. Bộ cài tải thư viện trong `requirements-voice.txt`, mô hình ONNX khoảng 77 MB và cấu hình tương ứng. Studio kiểm tra SHA-256 trước khi dùng. Sau đó chạy `FlowDashboard.cmd --voice`. Việc đọc lời và ghép MP4 chạy trên máy, không gửi văn bản lên dịch vụ đọc giọng, không dùng credit Flow. Nếu thiếu bộ giọng, các mục khác vẫn dùng được.
+
+### Dựng một video
+
+1. Mở **Kịch bản**, kiểm tra lời của A, B, C hoặc E. Khi sửa, chọn **Lưu và áp dụng** trước khi bấm **Lồng tiếng**. Bản D giữ ASMR, Studio không đọc ghi chú dựng. Bạn cũng có thể đi từ **Tạo nhanh** sau khi có kết quả hoặc từ **Thư viện video**.
+2. Trong **Giọng và phụ đề**, chọn một trong năm giọng Bắc hoặc Nam và tốc độ. Bấm **Nghe thử** để nghe cả ba cảnh. Studio chỉ dùng bản đang áp dụng. Nên nghe lại cách đọc tên riêng, số và từ mượn. Đổi cách viết trong **Kịch bản** nếu cần. Có thể tải riêng lời đọc WAV và phụ đề SRT trước khi có video.
+3. Chọn MP4 gốc cùng mã hàng hoặc **Thêm MP4** vào thư viện. Dùng video dọc 9:16 dài 10 hoặc 15 giây, tối đa 500 MB. Với clip 10 giây, Studio ghép 5 giây ảnh kết từ bộ tham chiếu hiện tại. Với clip 15 giây, Studio giữ cả ba cảnh. Kiểm tra đúng hình và chữ cái kịch bản khi chọn tệp thủ công.
+4. Chọn mức **Âm thanh gốc** từ 0 đến 50%. Chọn tắt nếu clip đã có người nói. Bật **In phụ đề vào video** nếu muốn chữ luôn hiện khi phát. Khi tắt, vẫn có thể tải SRT. Bấm **Xuất MP4** để dùng bản thu đã nghe hoặc tạo bản thu nếu chưa nghe thử.
+5. Xem lại video, tải MP4 hoặc **Lên lịch**. Studio lưu bản 1080 × 1920, 30 hình/giây, âm thanh AAC vào thư viện và giữ nguyên tệp gốc. Khi đăng lên TikTok, bật **Nội dung do AI tạo**.
+
+### Cách căn lời và lưu tệp
+
+Studio chia câu theo cụm, đo số mẫu âm thanh thực tế rồi đặt mốc SRT trong các cảnh 0–4, 4–10 và 10–15 giây. Đây là phụ đề theo cụm, không tô sáng từng từ. Nếu lời dài hơn cảnh một chút, Studio tăng tốc trong giới hạn cho phép. Nếu vẫn quá dài, hệ thống báo cảnh cần rút ngắn. Bản nghe thử được lưu tại `.flow-dashboard/voice/` theo mặc định. Khi thay giọng, tốc độ, lời hoặc ảnh, Studio kiểm tra lại bản thu để tránh dùng nhầm. WAV và SRT nằm trên máy tạo chúng. MP4 đi theo thiết lập đồng bộ thư viện hiện có.
+
+Mô hình [Cake by VPBank, Piper tiếng Việt 5 giọng](https://huggingface.co/CakeByVPBank/piper-pgl-v4-vi_VN-version39_epoch39) được tải riêng. Nguồn triển khai gồm [Piper TTS của Michael Hansen](https://github.com/rhasspy/piper), [piper-voices](https://huggingface.co/rhasspy/piper-voices) và [OHF-Voice Piper](https://github.com/OHF-Voice/piper1-gpl). Công cụ dòng lệnh `generate_voiceover.py` dùng Edge TTS trước đây vẫn hoạt động riêng.
+
+### Kiểm thử
+
+Trong thư mục `tiktokshop-flow-pipeline`, dùng PowerShell với bộ giọng đã cài. Bài Chrome cần thêm Node.js, Playwright, Chrome và một tệp 10 giây có sẵn. Chỉ định tệp trên máy của bạn.
+
+```powershell
+$env:FLOW_TEST_VOICE = '1'
+python -m unittest discover -s tests -p test_narration.py -v
+$env:TEST_VOICE_MP4 = 'D:\Video\S05-A-10s.mp4'
+node tests/voice_browser.cjs
+```
+
 ## Viết lời bán hàng
 
 Trong **Kịch bản**, chọn sản phẩm và một bản A–E hoặc cả năm bản. Cũng có thể mở thẳng bằng `FlowDashboard.cmd --writer`. Dùng được cho S05, S09, S10 và các mã P tạo từ ảnh của bạn.

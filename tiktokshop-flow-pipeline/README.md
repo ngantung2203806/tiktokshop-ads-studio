@@ -1,5 +1,7 @@
 # TikTok Shop với ChatGPT và Google Flow
 
+**[Giọng và phụ đề · Giai đoạn 6](DASHBOARD.md#giọng-và-phụ-đề)** dùng lời đã áp dụng trong Kịch bản để tạo giọng tiếng Việt, phụ đề SRT và MP4 dọc 15 giây. Chạy `SetupVoiceVI.cmd` một lần rồi mở `FlowDashboard.cmd --voice`.
+
 **[Viết lời bán hàng · Giai đoạn 5](DASHBOARD.md#viết-lời-bán-hàng)** cho phép chọn câu mở đầu, thử ba giọng viết và lưu từng cảnh tiếng Việt. Chạy `SetupScriptwriter.cmd` một lần nếu muốn dùng Qwen3 trên máy, rồi mở `FlowDashboard.cmd --writer`.
 
 **[AI phân tích ảnh sản phẩm](DASHBOARD.md#ai-phân-tích-ảnh-sản-phẩm)** dùng CLIP trên máy để gợi ý nhóm hàng, góc chụp và chi tiết cho 5 kịch bản. Cài một lần bằng `SetupProductVision.cmd`. Ảnh được phân tích cục bộ, không cần khóa API.

@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s);
 const page = $('#page'), modal = $('dialog');
 const paths = {
+  voice:'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3 M5 10v2a7 7 0 0 0 14 0v-2 M12 19v3 M8 22h8',
   new:'M4 7h16l1 14H3z M9 7V5a3 3 0 0 1 6 0v2 M9 14h6 M12 11v6',
   images:'M3 4h18v16H3z M3 17l5-5 4 4 4-6 5 6 M10 8a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0',
   upload:'M12 16V3m-5 5 5-5 5 5 M4 15v6h16v-6',
@@ -25,7 +26,7 @@ const paths = {
 const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const labels = {home:'Tổng quan',new:'Tạo sản phẩm',images:'Ảnh sản phẩm',script:'Kịch bản',quick:'Tạo nhanh',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
+const labels = {home:'Tổng quan',new:'Tạo sản phẩm',images:'Ảnh sản phẩm',script:'Kịch bản',quick:'Tạo nhanh',voice:'Giọng và phụ đề',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
 const names = {photo:'10s + 5s ảnh thật',extend:'10s + 5s Extend',full:'15s Flow · 360p',hd:'15s Flow · 720p'};
 const stats = {draft:'Bản nháp',planned:'Đã lên lịch',posted:'Đã đăng'};
 const variantNames = ['A','B','C','D','E'];
@@ -204,6 +205,7 @@ function showVideos() {
         `${v.duration_sec}s · ${v.width} × ${v.height} · ${v.available?'Trên máy':'Chưa tải về'}`))}
       ${v.note?sub(esc(v.note)):''}${warnings(v)}</div>
       ${v.available?link('/api/video/'+v.id,icon('download')+' MP4'):''}
+      ${v.available?voiceVideoActions(v):''}
       ${v.url?`<a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener">Drive ${icon('external')}</a>`:''}
       ${action('fromVideo','Lên lịch',v.id)}</div>`).join('');
 }
@@ -375,6 +377,7 @@ function render() {
     return;
   }
   imageDraft=null;
+  if(current==='voice')page.querySelectorAll('audio,video').forEach(el=>el.pause());
   stopQuickView();
   const preparing=current==='images'||current==='script';
   current=Object.hasOwn(labels,hash)?hash:'home';
@@ -383,10 +386,11 @@ function render() {
   $('nav').innerHTML=Object.entries(labels).map(([k,v])=>
     `<a href="#${k}" ${current===k?'aria-current="page"':''}>${icon(k)}${v}</a>`).join('')+
     action('editor',icon('editor')+' Hậu kỳ AI '+icon('external'));
-  ({home,new:newProductPage,images:imagesPage,script:scriptPage,quick:()=>quickPage(null,preparing),library,calendar,analytics,drive})[current]();
+  ({home,new:newProductPage,images:imagesPage,script:scriptPage,voice:voicePage,quick:()=>quickPage(null,preparing),library,calendar,analytics,drive})[current]();
   window.scrollTo(0,0);
 }
 const actions = {
+  ...voiceActions,
   writer:openWriter,
   ...visionActions,
   ...imageActions,

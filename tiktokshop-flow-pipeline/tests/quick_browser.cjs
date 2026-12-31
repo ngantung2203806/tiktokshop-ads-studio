@@ -329,6 +329,13 @@ let browser;
       await ui.bringToFront();
       await ui.screenshot({path:join(process.env.QA_SHOTS,'quick-done.png'),fullPage:true,timeout:45000});
     }
+    const full=await ui.getAttribute('[data-action=voiceQuick]','data-id');
+    await ui.click('[data-action=voiceQuick]');
+    await ui.waitForSelector('#voiceScript .voiceScene');
+    assert.equal(await ui.inputValue('#voiceVideo'),full);
+    assert.equal(await ui.inputValue('#voiceVariant'),job.variant);
+    assert.equal(await ui.inputValue('#voiceSku'),job.code);
+    console.log('PASS Quick Flow to narration with matching video, product and variant');
   } else {
     await ui.click('[data-action=cancelQuick]');
     await ui.waitForSelector('[data-action=nextQuick]');

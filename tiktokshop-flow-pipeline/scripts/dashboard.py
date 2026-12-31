@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,6 +23,7 @@ from analytics48 import csv_export, csv_import, save_test, script_notes, update_
 from quick_flow import QuickFlow
 from scriptwriter import notes
 from local_writer import suggest
+from studio_voice import Narration, options as voice_options
 
 STATIC = PIPELINE / "dashboard"
 ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
@@ -29,6 +31,8 @@ ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
           "/vision.js": ("vision.js", "text/javascript"),
           "/writer.js": ("writer.js", "text/javascript"),
           "/writer.css": ("writer.css", "text/css"),
+          "/voice.css": ("voice.css", "text/css"),
+          "/voice.js": ("voice.js", "text/javascript"),
           "/new-product.css": ("new-product.css", "text/css"),
           "/analytics.js": ("analytics.js", "text/javascript"),
           "/analytics.css": ("analytics.css", "text/css"),
@@ -51,6 +55,7 @@ class StudioServer(ThreadingHTTPServer):
         self.store = Store(root)
         self.lock = Lock()
         self.writer_lock = Lock()
+        self.voice = Narration(self.store, self.lock)
         self.quick = QuickFlow(self.store, self.lock, downloads or Path.home() / "Downloads")
         self.google = None
         self.preview = None
@@ -69,10 +74,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass  # Avoid recording file names, paths and private queries.
 
-    def headers_for(self, mime, size, name=None, status=200):
+    def headers_for(self, mime, size, name=None, status=200, byte_range=None):
         self.send_response(status)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(size))
+        if mime in ("video/mp4", "audio/wav"):
+            self.send_header("Accept-Ranges", "bytes")
+        if byte_range:
+            self.send_header("Content-Range", byte_range)
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -91,8 +100,26 @@ class Handler(BaseHTTPRequestHandler):
 
     def stream(self, file, mime, name=None):
         with file.open("rb") as stream:
-            self.headers_for(mime, file.stat().st_size, name)
-            shutil.copyfileobj(stream, self.wfile)
+            size = os.fstat(stream.fileno()).st_size
+            requested = self.headers.get("Range")
+            if not requested or mime not in ("video/mp4", "audio/wav"):
+                self.headers_for(mime, size, name)
+                return shutil.copyfileobj(stream, self.wfile)
+            match = re.fullmatch(r"bytes=(\d{0,15})-(\d{0,15})", requested)
+            start, end = match.groups() if match else ("", "")
+            first = int(start) if start else max(0, size-int(end or 0))
+            last = min(size-1, int(end)) if start and end else size-1
+            if first > last:
+                return self.headers_for(mime, 0, status=416, byte_range=f"bytes */{size}")
+            left = last-first+1
+            self.headers_for(mime, left, name, 206, f"bytes {first}-{last}/{size}")
+            stream.seek(first)
+            while left:
+                chunk = stream.read(min(left, 256*1024))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                left -= len(chunk)
 
     def do_GET(self):
         server = self.server
@@ -122,6 +149,8 @@ class Handler(BaseHTTPRequestHandler):
             require(0 < size <= limit, "Dữ liệu vượt giới hạn.")
             data = json.loads(self.rfile.read(size))
             require(isinstance(data, dict), "Thiếu dữ liệu.")
+            if parts.path in ("/api/voice/preview", "/api/voice/render"):
+                return self.send(server.voice.run(data, parts.path.endswith("/render")))
             if parts.path == "/api/writer/suggest":
                 require(server.writer_lock.acquire(blocking=False), "AI đang viết một bản khác. Hãy thử lại sau.")
                 try:
@@ -159,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/favicon.ico":
             return self.send(b"", "image/x-icon", status=204)
         if path == "/api/state":
-            return self.send({**store.state(), "google": self.server.google is not None})
+            return self.send({**store.state(), "voice": voice_options(), "google": self.server.google is not None})
         if path == "/api/quick":
             return self.send(self.server.quick.view())
         if path == "/api/quick/extension.zip":
@@ -191,10 +220,17 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/images/preview":
             code = query["code"]
             return self.send(store.images.preview(code, query["name"], code in STORIES), "image/jpeg")
+        if path == "/api/voice/file":
+            key, ext = query["key"], query["ext"]
+            file = self.server.voice.asset(key, ext)
+            inline = ext == "wav" and query.get("play") == "1"
+            mime = "audio/wav" if ext == "wav" else "application/x-subrip; charset=utf-8"
+            return self.stream(file, mime, None if inline else f"Flow-{key[:10]}.{ext}")
         if path.startswith("/api/video/"):
             key = path.removeprefix("/api/video/")
             require(VIDEO.fullmatch(key) and key in store.read(), "Video không có trong thư viện.")
-            return self.stream(store.media / (key + ".mp4"), "video/mp4", f"Flow-{key[:10]}.mp4")
+            name = None if query.get("play") == "1" else f"Flow-{key[:10]}.mp4"
+            return self.stream(store.media / (key + ".mp4"), "video/mp4", name)
         if path == "/api/writer":
             with self.server.lock:
                 draft = store.writing(query["code"], query["variant"])
@@ -330,6 +366,7 @@ def main():
     cli.add_argument("--images", action="store_true", help="Mở thẳng mục Ảnh sản phẩm")
     cli.add_argument("--new-product", action="store_true", help="Mở thẳng mục Tạo sản phẩm mới")
     cli.add_argument("--writer", action="store_true", help="Mở mục Kịch bản để viết lời bán hàng")
+    cli.add_argument("--voice", action="store_true", help="Mở mục Giọng và phụ đề")
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
     if args.check:
@@ -339,7 +376,7 @@ def main():
         require(shutil.which("ffmpeg") and shutil.which("ffprobe"), "Cần FFmpeg và FFprobe.")
         return
     with StudioServer(args.data, args.port, args.downloads) as server:
-        page = ("script" if args.writer else "new" if args.new_product else
+        page = ("voice" if args.voice else "script" if args.writer else "new" if args.new_product else
                 "images" if args.images else "quick" if args.quick else "")
         start_url = server.url + ("/#" + page if page else "")
         print(start_url, flush=True)
