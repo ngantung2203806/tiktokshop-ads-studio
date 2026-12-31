@@ -8,7 +8,11 @@ Khi tải clip đạt yêu cầu về (hoặc chạy `scripts/ingest_raw_assets.
 - `scene_04_proof_drink.mp4`
 - `scene_05_cta.mp4`
 
-## Đồng bộ từ TobyFlow
+## Google Flow trực tiếp
+
+Với [chế độ ChatGPT](../GOOGLE_FLOW.md), các clip nằm trong `RUN/results/`. Kế hoạch ghép cảnh dùng đúng các tệp này, không cần chép vào đây.
+
+## Đồng bộ từ TobyFlow khi dùng quy trình cũ
 Nếu TobyFlow lưu về thư mục mặc định `Downloads\tobyflow_mcp`, chạy lệnh sau để gom vào đây và tự kiểm tra độ phân giải (`360p` / `720p` / `1080p`), tỷ lệ `9:16` và FPS:
 
 ```powershell

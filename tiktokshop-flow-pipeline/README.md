@@ -1,13 +1,8 @@
-# TikTok Shop AI Video Pipeline (`Antigravity + Google Flow + TobyFlow`)
+# TikTok Shop với ChatGPT và Google Flow
 
-Dây chuyền sản xuất video quảng cáo TikTok Shop dọc **`9:16` (`1080×1920`)** kết hợp:
-- **Antigravity:** Phân tích sản phẩm, viết kịch bản/đa biến thể Hook, kiểm duyệt từ cấm TikTok Shop, xuất prompt chuẩn cho TobyFlow, tạo giọng đọc tiếng Việt (`edge-tts`) + phụ đề, và hậu kỳ tự động bằng `FFmpeg`.
-- **Google Flow (gói Google AI Pro):** Tạo ảnh Keyframe chuẩn nhãn mác bằng **Nano Banana (`0 credit`)**, sau đó tạo video bằng **Veo 3.1 Lite (`10 credit/clip`, upscale `1080p` miễn phí)** hoặc **Omni Flash 1.2 (`360p` 1 credit/giây → upscale `1080p` miễn phí cho clip ≤10s)**.
-- **TobyFlow:** Tự động chạy hàng loạt (Batch Generate / Workflow) trên Google Flow và tải file về máy. Hỗ trợ **cả 2 chế độ**:
-  - **Chế độ A (TobyFlow Free — dùng ngay):** Antigravity xuất file prompt `.txt` vào `03_prompts/` → bạn dán chạy hàng loạt trên TobyFlow → kéo/import clip vào `04_raw_assets/` → Antigravity hậu kỳ tự động.
-  - **Chế độ B (TobyFlow Premium + MCP — tự động hóa toàn phần):** Khi đã nâng cấp TobyFlow Premium và điền Token vào `~/.gemini/config/mcp_config.json`, Antigravity gọi thẳng `gen_image` / `gen_video` / `run_workflow` qua MCP.
+Mặc định dùng [Google Flow trực tiếp](GOOGLE_FLOW.md). ChatGPT cần quyền thao tác trong trình duyệt để nạp ảnh, điền prompt, tạo và tải kết quả. Mở phiên có GitHub rồi nhắn “Chuẩn bị S09-B trên Google Flow, 360p, chưa tạo video”.
 
----
+Từ thư mục này, có thể tính thử chi phí bằng `python scripts/flow_direct.py plan S09 --variant B`. Không cần cài TobyFlow. Lệnh Python chỉ lập kế hoạch và quản lý trạng thái.
 
 ## Cấu trúc thư mục
 
@@ -26,6 +21,9 @@ tiktokshop-flow-pipeline/
 ├── 05_audio_subs/                     # Giọng đọc tiếng Việt (.mp3/.wav), nhạc nền, phụ đề (.srt)
 ├── 06_exports/                        # Video thành phẩm 1080x1920 (9:16) sẵn sàng đăng TikTok Shop
 └── scripts/
+    ├── flow_direct.py                # Hàng đợi, giới hạn chi phí, kiểm tra tệp tải về
+    ├── flow_plan.py                  # Đọc cả jobs.json và chiến dịch nhiều cảnh
+    ├── flow_browser.mjs              # Thao tác trên trang Flow đã đăng nhập
     ├── check_policy.py                # Quét từ cấm / rủi ro vi phạm chính sách TikTok Shop
     ├── export_tobyflow_prompts.py     # Xuất file batch .txt + ước tính credit Google Flow
     ├── ingest_raw_assets.py           # Gom & kiểm tra độ phân giải/FPS/tỷ lệ clip bằng ffprobe
@@ -35,7 +33,7 @@ tiktokshop-flow-pipeline/
 
 ---
 
-## Bắt đầu nhanh trong 5 phút (Chạy ngay trên TobyFlow Free)
+## Tương thích với TobyFlow khi được yêu cầu
 
 1. **Mở thư mục `tiktokshop-flow-pipeline/` làm Workspace** trong công cụ AI của bạn.
 2. **Nạp thông tin sản phẩm:**

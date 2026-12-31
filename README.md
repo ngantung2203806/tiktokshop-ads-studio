@@ -2,6 +2,12 @@
 
 Hệ sinh thái sản xuất, tối ưu hóa và kiểm duyệt video quảng cáo **TikTok Shop (`9:16`, `1080×1920`)** được chuẩn hóa thành một **Monorepo duy nhất**, tối ưu để mọi mô hình & công cụ AI lập trình (**Antigravity, Gemini CLI, Claude Code, OpenAI Codex, Cursor, Windsurf...**) đều đọc hiểu ngay kiến trúc, quy chuẩn và tự vận hành nhất quán.
 
+## Từ ChatGPT sang Google Flow
+
+Trong phiên ChatGPT có GitHub, Python và trình duyệt hỗ trợ tải tệp, hãy nhắn **“Mở dự án tiktokshop-ads-studio, soạn S05-D trên Google Flow ở 360p, dừng trước nút Tạo.”**
+
+ChatGPT lấy đúng kịch bản và ảnh rồi thao tác trên [Flow Web](https://flow.google.com/) bằng tài khoản bạn chọn. TobyFlow vẫn dùng được khi cần xuất tệp theo cách cũ. Xem [cách chạy, dự toán và xử lý khi mất kết nối](tiktokshop-flow-pipeline/GOOGLE_FLOW.md).
+
 > **Tệp chỉ dẫn cho AI Agent:**
 > - Chuẩn chung đa nền tảng: [`AGENTS.md`](./AGENTS.md)
 > - Claude Code: [`CLAUDE.md`](./CLAUDE.md)
@@ -14,9 +20,9 @@ Hệ sinh thái sản xuất, tối ưu hóa và kiểm duyệt video quảng c�
 
 | Thư mục | Vai trò chính | Stack / Công cụ | Trạng thái |
 | :--- | :--- | :--- | :--- |
-| [`tiktokshop-google-flow/`](./tiktokshop-google-flow/) | **Bộ chuẩn sản xuất mới nhất (`S11+`, `S05`, `S09`)**: cặp model nam/nữ dùng chung đã xóa watermark, quy chuẩn vận hành, kịch bản & prompt batch `jobs.json` | Google Flow · Gemini Omni 1.2 Flash · TobyFlow | Active (Production) |
+| [`tiktokshop-google-flow/`](./tiktokshop-google-flow/) | **Bộ chuẩn sản xuất mới nhất (`S11+`, `S05`, `S09`)**: cặp model nam/nữ dùng chung đã xóa watermark, quy chuẩn vận hành, kịch bản & prompt batch `jobs.json` | Google Flow Web · Gemini Omni 1.2 Flash | Active (Production) |
 | [`tiktokshop-omni-studio/`](./tiktokshop-omni-studio/) | **Xưởng vận hành 15s (`S01–S11+`)**: danh bạ sản phẩm, bộ lọc ảnh sạch (`SP/TK/CT`), kiểm định pre-flight (`pipeline_helper.py`), bảng kiểm 35 video | Python 3.10+ · Gemini Omni 1.2 Flash | Active (Studio) |
-| [`tiktokshop-flow-pipeline/`](./tiktokshop-flow-pipeline/) | **Pipeline 6 bước đầu-cuối**: kiểm tra từ cấm TikTok Shop (`check_policy.py`), xuất prompt TobyFlow + ước tính credit, ingest `ffprobe`, tạo voiceover `edge-tts` và ghép hậu kỳ `FFmpeg` safe-zone | Python · FFmpeg · `edge-tts` · TobyFlow | Active (Automation) |
+| [`tiktokshop-flow-pipeline/`](./tiktokshop-flow-pipeline/) | **Pipeline 6 bước đầu-cuối**: kiểm tra từ cấm TikTok Shop (`check_policy.py`), chuẩn bị và kiểm tra lượt tạo trên Google Flow Web, ingest `ffprobe`, tạo voiceover `edge-tts` và ghép hậu kỳ `FFmpeg` safe-zone | Python · FFmpeg · `edge-tts` · Google Flow Web | Active (Automation) |
 | [`tiktokshop-aigc-compliance/`](./tiktokshop-aigc-compliance/) | **Hệ thống kiểm duyệt & tự sửa tuân thủ AIGC (`tiktokshop-guard` v2)**: phân tích tín hiệu hình/âm/metadata, đánh giá theo điểm sức khỏe kênh CHR (`0–200`), FFmpeg auto-fix, feedback loop & Appeal Kit | Python · FastAPI · OpenCV · Whisper · EasyOCR · scikit-learn | Production (`11/11` tests pass) |
 | [`s4-tiktokshop-video/`](./s4-tiktokshop-video/) | **Case study mã `S04` (HyperFrames)**: dự án video editorial 9:16 dựng bằng HTML/CSS/GSAP kèm `SPEC.md`, `REVIEW.md` và ảnh lookbook/flatlay | HyperFrames · HTML/CSS · GSAP | Reference / Case Study |
 | [`s4-tiktok-video/`](./s4-tiktok-video/) | **Case study mã `S04` (Python + FFmpeg)**: bộ script dựng video v1–v3, tách giọng `edge-tts`, mix nhạc nền và burn phụ đề `.ass` | Python · FFmpeg · `edge-tts` | Reference / Archived |
@@ -29,7 +35,7 @@ Hệ sinh thái sản xuất, tối ưu hóa và kiểm duyệt video quảng c�
 - **FFmpeg & FFprobe** đã cài sẵn trên `PATH`
 - **Node.js** `>= 18` *(nếu chạy HyperFrames ở `s4-tiktokshop-video/`)*
 - *(Tùy chọn)* `edge-tts` (`pip install edge-tts`) cho tạo giọng đọc tiếng Việt ở `tiktokshop-flow-pipeline/`
-- *(Tùy chọn)* `google-genai >= 2.30.1` + biến môi trường `GEMINI_API_KEY` khi render trực tiếp qua API Omni Flash 1.2
+- Luồng tạo video trên web cần đăng nhập Google Flow. Không cần Gemini API key.
 
 > **Lưu ý về tệp nặng:** Video thành phẩm `.mp4`, tệp âm thanh `.wav/.mp3`, `.venv/`, bộ nhớ đệm Whisper/EasyOCR và model `.joblib` được loại trừ khỏi Git qua [`.gitignore`](./.gitignore). Xem liên kết Google Drive trong [`tiktokshop-omni-studio/tong_hop_video_da_tao_tiktokshop.md`](./tiktokshop-omni-studio/tong_hop_video_da_tao_tiktokshop.md).
 
@@ -45,14 +51,16 @@ python scripts/pipeline_helper.py scan S10
 python scripts/pipeline_helper.py validate S10
 ```
 
-### B. Chạy pipeline kiểm duyệt từ cấm, xuất prompt TobyFlow & dựng hậu kỳ FFmpeg
+### B. Chuẩn bị một kịch bản để ChatGPT thao tác trên Google Flow
+
+Chạy từ gốc kho. Các lệnh xem trước không tiêu credit.
+
 ```powershell
-cd tiktokshop-flow-pipeline
-python scripts/check_policy.py 02_scripts/sample_campaign.json
-python scripts/export_tobyflow_prompts.py 02_scripts/sample_campaign.json
-# Sau khi có clip trong 04_raw_assets/ và giọng đọc trong 05_audio_subs/:
-python scripts/assemble_tiktok_video.py --plan 06_exports/sample_tumbler_900ml_render_plan.template.json
+python tiktokshop-omni-studio/scripts/pipeline_helper.py validate S09
+python tiktokshop-flow-pipeline/scripts/flow_direct.py plan S09 --variant B --resolution 360p
 ```
+
+Để tạo thật, xem [quy trình Google Flow](tiktokshop-flow-pipeline/GOOGLE_FLOW.md). Chế độ xuất tệp TobyFlow nằm trong [hướng dẫn tương thích](tiktokshop-flow-pipeline/README.md).
 
 ### C. Cài đặt & chạy hệ thống kiểm duyệt AIGC (`tiktokshop-aigc-compliance`)
 ```powershell

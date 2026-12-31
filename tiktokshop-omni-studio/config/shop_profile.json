@@ -44,7 +44,8 @@
     "max_reference_images": 6,
     "audio_mode": "bgm_sfx_only_no_dialogue",
     "on_screen_text_mode": "post_production_capcut",
-    "generate_video_script": "scripts/video/generate_video.py"
+    "provider": "google_flow_web",
+    "outputs_per_prompt": 1
   },
   "asset_filtering_rules": {
     "include_prefixes": ["SP", "TK", "CT"],

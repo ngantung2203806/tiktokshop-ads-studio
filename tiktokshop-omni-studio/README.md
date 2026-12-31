@@ -11,6 +11,14 @@ Xưởng vận hành sản xuất quảng cáo TikTok Shop 15 giây (`9:16`) dù
 - `products/` — Mỗi mã sản phẩm là 1 thư mục độc lập gồm `assets/`, `kich_ban_5_video_15s.md`, `jobs.json`, `outputs/`.
 
 ## Bắt đầu nhanh
-1. Copy `MODEL_NU.png` và `MODEL_NAM.png` vào `00_MODELS/`.
-2. Chạy `python scripts/pipeline_helper.py validate S10` để kiểm tra mã mẫu `S10` đã sẵn sàng render.
-3. Mở thư mục này làm Workspace chính trong Antigravity và nhắn: *"Chạy quy trình 6 khâu cho mã S04"* (hoặc bất kỳ mã nào từ `S01` đến `S11+`).
+
+Ảnh model đã nằm trong kho. Chạy từ thư mục này để xem trạng thái và duyệt kịch bản.
+
+```sh
+python scripts/pipeline_helper.py status
+python scripts/pipeline_helper.py scan S05
+python scripts/pipeline_helper.py validate S09
+python ../tiktokshop-flow-pipeline/scripts/flow_direct.py plan S10 --variant D
+```
+
+S05 và S09 dùng cấu trúc Google Flow. S10 dùng thư mục products. Xem [cách chạy từ ChatGPT](../tiktokshop-flow-pipeline/GOOGLE_FLOW.md).

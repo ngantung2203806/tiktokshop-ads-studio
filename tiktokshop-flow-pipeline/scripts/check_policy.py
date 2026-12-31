@@ -38,6 +38,10 @@ def extract_text_entries(path: Path) -> list[tuple[str, str]]:
     raw = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".json":
         data = json.loads(raw)
+        if isinstance(data, list):
+            return job_text_entries(data)
+        if not isinstance(data, dict):
+            raise ValueError("Cần một chiến dịch hoặc danh sách jobs.")
         entries: list[tuple[str, str]] = []
         for idx, hook in enumerate(data.get("hooks", []), 1):
             hid = hook.get("hook_id", f"hook_{idx}")
@@ -54,6 +58,17 @@ def extract_text_entries(path: Path) -> list[tuple[str, str]]:
         return entries
 
     return [(f"line {i}", line.strip()) for i, line in enumerate(raw.splitlines(), 1) if line.strip()]
+
+
+def job_text_entries(jobs: list[dict]) -> list[tuple[str, str]]:
+    entries = []
+    for idx, job in enumerate(jobs, 1):
+        if not isinstance(job, dict):
+            raise ValueError(f"Job {idx} phải là object.")
+        for field in ("prompt", "voiceover_vi", "caption_vi"):
+            if job.get(field):
+                entries.append((f"job_{idx}.{field}", str(job[field])))
+    return entries
 
 
 def check_entries(

@@ -6,13 +6,19 @@ All coding agents (Antigravity, Gemini CLI, Claude Code, OpenAI Codex, Cursor, W
 
 ---
 
+## ChatGPT → Google Flow Web
+
+Use [GOOGLE_FLOW.md](tiktokshop-flow-pipeline/GOOGLE_FLOW.md) for Flow or GG Flow. The default is the signed-in, browser-enabled ChatGPT session. Use the browser to fill the actual project from `flow_direct.py`, including uploads in array order. The planner alone never generates media. No TobyFlow, Gemini API, extension or background webhook is required. Use the legacy exporter only on request.
+
+A preview ends before Generate. For authorized generation check the live price and user budget, reserve each job once, match its result and verify the download. Check existing pending runs before resubmission. Never commit staged inputs, session state or private project links.
+
 ## 1. Repository Map & Source of Truth
 
 | Subproject | Purpose | Entry Docs & Configs |
 | :--- | :--- | :--- |
 | `tiktokshop-google-flow/` | **Active production specs & batch prompts** for Google Flow / Omni Flash 1.2 (`S05`, `S09`, `S11+` standards) and clean shared character models (`00_shared_models/`) | `00_standards/00_Huong_dan_Bo_Model_Dung_Chung.md`, `00_standards/01_Quy_chuan_van_hanh_S11_Omni_Flash_15s.md` |
 | `tiktokshop-omni-studio/` | **Product registry & pre-flight validator** for SKUs `S01–S11+`, 5-script matrix (`A–E`), and video tracking checklists | `config/shop_profile.json`, `config/products_registry.json`, `scripts/pipeline_helper.py` |
-| `tiktokshop-flow-pipeline/` | **6-stage automation CLI**: TikTok Shop policy linter, TobyFlow batch exporter, `ffprobe` ingestor, `edge-tts` voiceover generator, and FFmpeg safe-zone video assembler | `GEMINI.md`, `scripts/check_policy.py`, `scripts/assemble_tiktok_video.py` |
+| `tiktokshop-flow-pipeline/` | **6-stage automation CLI**: TikTok Shop policy linter, Google Flow Web via the ChatGPT browser (legacy TobyFlow export on request), `ffprobe` ingestor, `edge-tts` voiceover generator, and FFmpeg safe-zone video assembler | `GEMINI.md`, `scripts/check_policy.py`, `scripts/assemble_tiktok_video.py` |
 | `tiktokshop-aigc-compliance/` | **Local-first AIGC & TikTok Shop Policy Guard v2**: forensics extractors, CHR risk tiers (`standard`/`strict`/`recovery`), ML ensemble, FFmpeg auto-fix, feedback loop, Appeal Kit, FastAPI dashboard | `AGENTS.md`, `pyproject.toml`, `src/tiktokshop_guard/` |
 | `s4-tiktokshop-video/` | **HyperFrames reference case study (`S04`)**: HTML/CSS/GSAP vertical ad compositions + strict QA audit | `AGENTS.md`, `SPEC.md`, `REVIEW.md` |
 | `s4-tiktok-video/` | **Archived Python/FFmpeg reference (`S04`)**: v1–v3 FFmpeg + `edge-tts` + `.ass` subtitle build scripts (requires external local assets in `assets/` or `S4_ASSETS_DIR`) | `build_video_v3.py`, `generate_vo_v3.py`, `prepare_audio_v3.py` |

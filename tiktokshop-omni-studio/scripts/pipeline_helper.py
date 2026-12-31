@@ -17,12 +17,14 @@ import hashlib
 import json
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = ROOT / "config"
 MODELS_DIR = ROOT / "00_MODELS"
 PRODUCTS_DIR = ROOT / "products"
+FLOW_DIR = ROOT.parent / "tiktokshop-google-flow"
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 FORBIDDEN_PROMPT_PATTERNS = [
@@ -49,6 +51,27 @@ def get_product(code: str) -> dict:
         if p["code"].upper() == code_up:
             return p
     raise SystemExit(f"[ERROR] Khong tim thay ma san pham '{code}' trong config/products_registry.json")
+
+
+@dataclass(frozen=True)
+class ProductFiles:
+    jobs: Path
+    assets: Path
+    script: Path
+    outputs: Path
+
+
+def product_files(product: dict) -> ProductFiles:
+    """Use the active Flow batch first. Relative images belong to the JSON's directory."""
+    code = product["code"]
+    folder = FLOW_DIR / code
+    scripts = folder / "02_scripts_prompts"
+    batch = scripts / f"{code}-jobs.json"
+    if batch.is_file():
+        return ProductFiles(batch, folder / "01_images", scripts / f"{code}-Kich-ban.txt", folder / "outputs")
+    folder = PRODUCTS_DIR / product["slug"]
+    return ProductFiles(folder / "jobs.json", folder / "assets", folder / "kich_ban_5_video_15s.md",
+                        folder / "outputs")
 
 
 def sha256_file(path: Path) -> str:
@@ -87,12 +110,12 @@ def cmd_status(_args: argparse.Namespace) -> int:
     print("-" * len(header))
 
     for p in reg["products"]:
-        pdir = PRODUCTS_DIR / p["slug"]
-        assets_dir = pdir / "assets"
-        outputs_dir = pdir / "outputs"
+        files = product_files(p)
+        assets_dir = files.assets
+        outputs_dir = files.outputs
         img_count = sum(1 for x in assets_dir.iterdir() if x.is_file() and x.suffix.lower() in IMAGE_EXTS) if assets_dir.exists() else 0
-        kb_ok = "YES" if (pdir / "kich_ban_5_video_15s.md").exists() else "-"
-        jobs_ok = "YES" if (pdir / "jobs.json").exists() else "-"
+        kb_ok = "YES" if files.script.is_file() else "-"
+        jobs_ok = "YES" if files.jobs.is_file() else "-"
         mp4_count = sum(1 for x in outputs_dir.glob("*.mp4")) if outputs_dir.exists() else 0
         print(f"{p['code']:<5} {p['wave']:<16} {p['category']:<7} {img_count:<10} {kb_ok:<9} {jobs_ok:<10} {mp4_count:<5} {p['name']}")
     return 0
@@ -118,7 +141,7 @@ def cmd_init(args: argparse.Namespace) -> int:
 
 def cmd_scan(args: argparse.Namespace) -> int:
     p = get_product(args.code)
-    assets_dir = PRODUCTS_DIR / p["slug"] / "assets"
+    assets_dir = product_files(p).assets
     if not assets_dir.exists():
         print(f"[WARN] Chua co thu muc {assets_dir}. Chay 'init {p['code']}' truoc.")
         return 1
@@ -165,8 +188,8 @@ def cmd_scan(args: argparse.Namespace) -> int:
 def cmd_validate(args: argparse.Namespace) -> int:
     profile = load_json(CONFIG_DIR / "shop_profile.json")
     p = get_product(args.code)
-    pdir = PRODUCTS_DIR / p["slug"]
-    jobs_path = pdir / "jobs.json"
+    jobs_path = product_files(p).jobs
+    pdir = jobs_path.parent
 
     if not jobs_path.exists():
         print(f"[ERROR] Khong tim thay {jobs_path}")
@@ -190,6 +213,9 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
     for idx, job in enumerate(jobs, 1):
         prefix = f"Job #{idx}"
+        if not isinstance(job, dict):
+            errors.append(f"{prefix}: Can mot object JSON.")
+            continue
         prompt = str(job.get("prompt", "")).strip()
         if not prompt:
             errors.append(f"{prefix}: Thieu prompt.")
@@ -213,6 +239,9 @@ def cmd_validate(args: argparse.Namespace) -> int:
         imgs = job.get("image") or []
         if isinstance(imgs, str):
             imgs = [imgs]
+        if not isinstance(imgs, list) or not all(isinstance(img, str) for img in imgs):
+            errors.append(f"{prefix}: image khong hop le.")
+            continue
         if len(imgs) > max_imgs:
             errors.append(f"{prefix}: Co {len(imgs)} anh tham chieu (vuot gioi han toi da {max_imgs} anh cua Omni Flash).")
         if len(imgs) == 0:
@@ -222,14 +251,14 @@ def cmd_validate(args: argparse.Namespace) -> int:
             img_path = Path(img_rel)
             if not img_path.is_absolute():
                 img_path = (pdir / img_rel).resolve()
-            if not img_path.exists():
+            if not img_path.is_file():
                 errors.append(f"{prefix}: Thieu tep anh '{img_rel}' -> {img_path}")
 
         default_res = str(profile["omni_flash"].get("default_resolution", "360p")).lower()
         res = str(job.get("resolution", default_res)).lower()
-        if res not in {"360p", "720p", "1080p", "4k"}:
+        if res not in {"360p", "720p", "1080p"}:
             errors.append(f"{prefix}: resolution='{res}' khong hop le.")
-        elif res != default_res:
+        elif res == "720p" and res != default_res:
             warnings.append(
                 f"{prefix}: resolution='{res}' cao hon muc mac dinh tiet kiem '{default_res}' (can nhac giam ve '{default_res}' de tiet kiem credit)."
             )
@@ -245,11 +274,10 @@ def cmd_validate(args: argparse.Namespace) -> int:
             print(f"  - {e}")
         return 2
 
-    gen_script = profile["omni_flash"]["generate_video_script"]
     print("\n[PASS] Tat ca dieu kien ky thuat deu HOP LE!")
-    print("Lenh chay render batch (can bien moi truong GEMINI_API_KEY):")
-    print(f'  cd "{pdir}"')
-    print(f'  python "{gen_script}" --batch jobs.json --concurrency 2')
+    print("Google Flow Web via ChatGPT - preview only, no credits spent:")
+    print(f'  cd "{ROOT.parent}"')
+    print(f'  python tiktokshop-flow-pipeline/scripts/flow_direct.py plan {p["code"]} --variant A')
     return 0
 
 

@@ -55,11 +55,11 @@ Run:
 ```powershell
 python scripts/pipeline_helper.py validate <CODE>
 ```
-Resolve every error (missing files, >6 images, wrong aspect ratio/duration, forbidden tags) before spending API credits.
+Resolve every error (missing files, >6 images, wrong aspect ratio/duration, forbidden tags) before spending Flow credits.
 
 ## Stage 5 — Render & Post-Production
-1. Render at default `360p` (`360x640`) via `generate_video.py --batch products/<slug>/jobs.json --concurrency 2` to save credits.
-2. Optional quality boost before posting: upscale winning `360p` clips in CapCut (Enhance / Super Resolution) or re-render ONLY the proven top-converting ad at `720p`/`1080p`.
+1. Follow [Google Flow Web](../../../../tiktokshop-flow-pipeline/GOOGLE_FLOW.md). From the repository root use `python tiktokshop-flow-pipeline/scripts/flow_direct.py plan <CODE> --variant A --run <new-shared-directory>`. In the signed-in ChatGPT browser fill Video → Ingredients from the ordered files. For a preview, stop before Generate. For an authorized run, verify the quote and reserve one action just before clicking Generate.
+2. Download the matching output. Run `finish` with its actual path, then inspect it. Upscale only on request after a separate price check.
 3. Add crisp Vietnamese voiceover + Hook/Price/Yellow-Basket CTA text in CapCut/TikTok editor.
 4. Save final videos into `products/<slug>/outputs/` (and upload to Drive `04 - Video 15s thành phẩm (9x16)` when requested).
 
