@@ -15,14 +15,14 @@
     "female": {
       "filename": "MODEL_NU.png",
       "drive_file_id": "1wWWkAwK2XcHEC3Mwo91DaJov2kcC5DIP",
-      "drive_original_name": "Woman_studio_portrait_editing_30410dd4.png",
+      "drive_original_name": "MODEL_NU.png",
       "optional_34_filename": "MODEL_NU_34.png",
       "identity_anchor_en": "young Vietnamese woman from the female reference image with long wavy dark brown hair, plain cream crew-neck t-shirt, bright friendly smile, oval face, natural waist-up proportions"
     },
     "male": {
       "filename": "MODEL_NAM.png",
       "drive_file_id": "1oihaYD6vm1lKEjjox-b5vN_-Sdfe1c73",
-      "drive_original_name": "Young_man_standing_in_studio_ea90a68d.png",
+      "drive_original_name": "MODEL_NAM.png",
       "optional_34_filename": "MODEL_NAM_34.png",
       "identity_anchor_en": "young Vietnamese man from the male reference image with short textured natural black side-parted hair, warm natural skin texture, clean-shaven, friendly subtle smile, balanced proportions"
     },
