@@ -17,8 +17,8 @@ from flow_plan import CONFIG_DIR, get_product, load_json, omni_price, plan, prod
 from flow_direct import stage
 from flow_finish import inspect
 from flow_savings import join, STORIES
+from analytics48 import VN, insights, validate_links, validate_result, validate_test
 
-VN = timezone(timedelta(hours=7))
 PRODUCTS = [p for p in load_json(CONFIG_DIR / "products_registry.json")["products"]
             if not p["name"].startswith("[Mẫu]")]
 CODES = {p["code"] for p in PRODUCTS}
@@ -121,7 +121,7 @@ class Store:
     def validate(self, key, row):
         require(isinstance(row, dict) and key == row.get("id") and row.get("code") in CODES,
                 "Mã không hợp lệ.")
-        require(row["kind"] in ("video", "event", "script") and
+        require(row["kind"] in ("video", "event", "script", "ab") and
                 (VIDEO if row["kind"] == "video" else ID).fullmatch(key), "Sai mã dữ liệu.")
         modified = datetime.fromisoformat(row["modified"])
         require(modified.tzinfo == timezone.utc and modified.isoformat(timespec="microseconds") == row["modified"],
@@ -142,6 +142,10 @@ class Store:
             require(not row["link"] or re.fullmatch(r"https://(?:[a-z0-9-]+\.)*tiktok\.com/[^ \r\n]+", row["link"]),
                     "Kiểm tra liên kết TikTok.")
             require(not row["video"] or re.fullmatch(r"(?:old-\d+|[a-f0-9]{64})", row["video"]), "Sai mã video.")
+            validate_result(row)
+        if row["kind"] == "ab":
+            require(row["variant"] in VARIANTS and row["mode"] in MODES, "Sai chiến dịch thử nghiệm.")
+            validate_test(row)
         if row["kind"] == "script":
             require(row["code"] in STORIES and row["mode"] in MODES and row["variant"] in VARIANTS + ["ALL"],
                     "Kịch bản không hợp lệ.")
@@ -161,10 +165,12 @@ class Store:
             if r["kind"] == "event" and not r["deleted"] and r["status"] != "draft":
                 require(r["at"] not in slots, f"Trùng lịch lúc {r['at'].replace('T', ' ')}. Hãy chọn giờ khác.")
                 slots.add(r["at"])
+        validate_links(rows)
 
     def state(self):
         data = []
-        for r in self.read().values():
+        rows = self.read()
+        for r in rows.values():
             if r.get("deleted"):
                 continue
             if r["kind"] == "video":
@@ -173,7 +179,7 @@ class Store:
         return dict(records=sorted(data, key=lambda r: r["modified"], reverse=True), catalog=legacy(),
                     products=[dict(code=r["code"], name=r["name"], ready=r["code"] in STORIES)
                               for r in PRODUCTS], prices=MODES, stories=STORIES,
-                    today=datetime.now(VN).date().isoformat())
+                    today=datetime.now(VN).date().isoformat(), insights=insights(rows))
 
     def event(self, values):
         data = self.read()
@@ -190,6 +196,18 @@ class Store:
                                                   "status", "note", "link")}
             row.update(id=key, kind="event", deleted=False, actual=values.get("actual"),
                        modified=now(), title=row["title"].strip())
+            if old and "result48" in old:
+                require(all(row[k] == old[k] for k in ("code","variant","mode","video","status","at")),
+                        "Xóa số liệu 48 giờ trước khi thay đổi bài gốc, thời gian hoặc kịch bản.")
+                row["result48"] = old["result48"]
+            binding = old if old else values
+            if binding.get("experiment"):
+                row.update(experiment=binding["experiment"], arm=binding["arm"])
+                test = data.get(row["experiment"])
+                require(test and test["kind"] == "ab" and row["arm"] in ("A","B"),
+                        "Không tìm thấy bản thử.")
+                expected = test["outputs"].get(row["arm"])
+                require(not expected or row["video"] == expected, "Chọn đúng MP4 của bản thử.")
             if row["video"]:
                 options = {r["id"]: r["code"] for r in legacy()}
                 options.update({k: v["code"] for k, v in data.items() if v["kind"] == "video"})
@@ -226,8 +244,13 @@ class Store:
             path = target
         else:
             info = inspect(path)
-        key = sha256_file(path)
         rows = self.read()
+        video = self.register_video(rows, path, code, title, warnings, info)
+        self.write(rows)
+        return video
+
+    def register_video(self, rows, path, code, title, warnings, info):
+        key = sha256_file(path)
         record = dict(id=key, kind="video", code=code, modified=now(), title=title.strip() or code, warnings=warnings,
                       **{k: info[k] for k in ("width", "height", "duration_sec")})
         self.validate(key, record)
@@ -244,5 +267,33 @@ class Store:
         else:
             require(sha256_file(dest) == key, "Tệp đã bị thay đổi trên máy.")
         rows.setdefault(key, record)
-        self.write(rows)
         return rows[key]
+
+    def render_test(self, values):
+        from render_ab import render_pair
+        from flow_quality import measure, sample
+        rows = self.read()
+        test = rows.get(values["id"])
+        require(test and test["kind"] == "ab" and test["modified"] == values["modified"]
+                and not test["outputs"], "Bản thử đã thay đổi. Tải lại để xem.")
+        require(not any(r.get("experiment") == test["id"] and not r["deleted"] for r in rows.values()),
+                "Đã lên lịch bản dựng thủ công. Tạo thử nghiệm mới để xuất MP4.")
+        video = rows.get(values["video"])
+        require(video and video["kind"] == "video" and video["code"] == test["code"],
+                "Cần video dọc 15 giây cùng mã sản phẩm.")
+        source = self.media / (video["id"]+".mp4")
+        require(source.is_file() and sha256_file(source) == video["id"], "Hãy tải lại đúng tệp video gốc.")
+        with tempfile.TemporaryDirectory() as tmp:
+            pair = render_pair(source, test["hooks"], Path(tmp))
+            info = inspect(source)
+            warnings = measure(sample(source, info))["warnings"]
+            if not info["has_audio"]:
+                warnings.append("Clip nguồn không có âm thanh")
+            warnings = list(dict.fromkeys(video.get("warnings", []) + warnings))
+            for side, (path, meta) in pair.items():
+                title = f"{test['code']} · Mở {side} · {test['hooks'][side]}"
+                record = self.register_video(rows, path, test["code"], title, warnings, meta)
+                test["outputs"][side] = record["id"]
+        test.update(modified=now(), video=video["id"])
+        self.write(rows)
+        return test

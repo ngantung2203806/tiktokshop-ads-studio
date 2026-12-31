@@ -17,9 +17,12 @@ from urllib.parse import parse_qsl, urlsplit
 from flow_plan import PIPELINE, require
 from studio_data import Store, VIDEO, calendar_bytes, package, picture, rows_of, script
 from studio_drive import Desktop, Google, sync
+from analytics48 import csv_export, csv_import, save_test, script_notes, update_results
 
 STATIC = PIPELINE / "dashboard"
 ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
+          "/analytics.js": ("analytics.js", "text/javascript"),
+          "/analytics.css": ("analytics.css", "text/css"),
           "/app.js": ("app.js", "text/javascript")}
 
 
@@ -84,7 +87,8 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
             if parts.path == "/api/upload":
                 return self.upload(query, size)
-            require(0 < size <= 32000, "Dữ liệu không hợp lệ.")
+            limit = 2*1024**2 if parts.path == "/api/metrics/csv" else 32000
+            require(0 < size <= limit, "Dữ liệu vượt giới hạn.")
             data = json.loads(self.rfile.read(size))
             require(isinstance(data, dict), "Thiếu dữ liệu.")
             with server.lock:
@@ -117,6 +121,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.send({**store.state(), "google": self.server.google is not None})
         if path == "/api/calendar.ics":
             return self.send(calendar_bytes(store.read().values()), "text/calendar; charset=utf-8", "flow.ics")
+        if path == "/api/experiment.txt":
+            test = store.read().get(query["id"])
+            require(test and test["kind"] == "ab", "Không tìm thấy thử nghiệm.")
+            return self.send(script_notes(test), "text/plain; charset=utf-8", f"{test['code']}-AB.txt")
+        if path == "/api/metrics.csv":
+            template = query.get("template") == "1"
+            return self.send(csv_export(store.read(), query.get("code"), template), "text/csv; charset=utf-8",
+                             "mau-48h.csv" if template else "ket-qua-48h.csv")
         if path.startswith("/api/photo/"):
             return self.stream(picture(path.removeprefix("/api/photo/")), "image/png")
         if path.startswith("/api/video/"):
@@ -153,6 +165,14 @@ class Handler(BaseHTTPRequestHandler):
         server, store = self.server, self.server.store
         if path == "/api/event":
             return store.event(data)
+        if path == "/api/metrics":
+            return update_results(store, [data])
+        if path == "/api/metrics/csv":
+            return csv_import(store, data["csv"], data["preview"])
+        if path == "/api/test":
+            return save_test(store, data)
+        if path == "/api/test/render":
+            return store.render_test(data)
         if path == "/api/save":
             return store.save_script(*selection(data))
         if path == "/api/editor":

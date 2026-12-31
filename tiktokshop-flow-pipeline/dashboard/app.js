@@ -3,6 +3,7 @@ const $ = s => document.querySelector(s);
 const page = $('#page'), modal = $('dialog');
 const paths = {
   home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  analytics:'M3 3v18h18 M7 16v-4 M12 16V7 M17 16V4',
   script:'M14 3H5v18h14V8z M14 3v5h5 M9 12h6 M9 16h4',
   library:'M3 7h18v13H3z M6 3h12 M10 10l5 3.5-5 3.5z',
   calendar:'M3 6h18v15H3z M3 11h18 M8 3v5 M16 3v5 M8 15h2 M14 15h2',
@@ -20,7 +21,7 @@ const paths = {
 const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const labels = {home:'Tổng quan',script:'Kịch bản',library:'Thư viện video',calendar:'Lịch đăng',drive:'Google Drive'};
+const labels = {home:'Tổng quan',script:'Kịch bản',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
 const names = {photo:'10s + 5s ảnh thật',extend:'10s + 5s Extend',full:'15s Flow · 360p',hd:'15s Flow · 720p'};
 const stats = {draft:'Bản nháp',planned:'Đã lên lịch',posted:'Đã đăng'};
 const variantNames = ['A','B','C','D','E'];
@@ -35,6 +36,7 @@ const items = kind => state.records.filter(r => r.kind===kind);
 const videos = () => [...items('video'),...state.catalog];
 const products = ready => Object.fromEntries(state.products.filter(p=>!ready||p.ready).map(p=>[p.code,p.code+' · '+p.name]));
 const total = (rows,key) => rows.reduce((n,r)=>n+key(r),0);
+const forecast = row => row.experiment?0:state.prices[row.mode];
 const vnDate = str => str.substring(0,10).split('-').reverse().join('/');
 const sub = s => `<p class="muted">${s}</p>`;
 let state, current, timer, plan, request=0, week=0, savedPreview, catalogFilter='';
@@ -57,6 +59,7 @@ async function api(route,data) {
 }
 async function refresh() {
   state = await api('state');
+  scheduleCheck();
   $('#date').innerHTML=icon('calendar')+new Date(state.today+'T12:00').toLocaleDateString('vi-VN',
     {weekday:'long',day:'numeric',month:'long',year:'numeric'});
 }
@@ -71,9 +74,11 @@ function scheduleRows(rows) {
   return rows.map(r=>`<div class="entry">
     <div class="slot"><b>${r.at.slice(11)||'—'}</b><small>${r.at?vnDate(r.at):'Chưa đặt'}</small></div>
     <div class="grow"><b>${esc(r.title)}</b>${sub(esc(r.code)+' · '+esc(r.variant)+' · '+names[r.mode]+
-      ' · '+(r.actual===null?'Dự kiến '+state.prices[r.mode]:'Đã dùng '+r.actual)+' credit')}</div>
+      ' · '+(r.actual===null?'Dự kiến '+forecast(r):'Đã dùng '+r.actual)+' credit')}</div>
     <span class="badge ${r.status}">${stats[r.status]}</span>
     ${r.link?`<a class="btn" href="${esc(r.link)}" target="_blank" rel="noopener">TikTok ${icon('external')}</a>`:''}
+    ${r.experiment?tag('Mở '+r.arm):''}
+    ${r.status==='posted'?measureButton(r):''}
     ${action('edit','Chi tiết',r.id)}</div>`).join('');
 }
 const byTime = (a,b) => a.at.localeCompare(b.at);
@@ -84,7 +89,7 @@ function home() {
     ['product','Sản phẩm',state.products.length,Object.keys(state.stories).length+' bộ ảnh có kịch bản'],
     ['library','Video',videos().length,items('video').length+' bản thêm vào thư viện'],
     ['calendar','Chờ đăng',upcoming.length,posted+' bài đã đăng'],
-    ['credit','Credit đã ghi',total(events,e=>e.actual??0),'Dự toán '+total(upcoming,e=>state.prices[e.mode])+' cho lịch chờ'],
+    ['credit','Credit đã ghi',total(events,e=>e.actual??0),'Dự toán '+total(upcoming,forecast)+' cho lịch chờ'],
   ];
   const cards=state.products.filter(p=>p.ready).map(p=>`<button class="productCard" data-action="product" data-id="${p.code}">
     <span class="photo"><img alt="${esc(p.name)}" src="/api/photo/${p.code}">${tag(p.code)}</span>
@@ -100,6 +105,7 @@ function home() {
         <div id="bars"></div>
       </section>
     </div>
+    ${insightReminder()}
     <section>${title('Lịch chờ đăng',link('#calendar','Xem lịch '+icon('arrow'),'plain'))}
       ${scheduleRows(upcoming.slice(0,4))}</section>`;
   $('#quantity').oninput=calculate;
@@ -231,6 +237,10 @@ function schedule(r={}) {
     <div class="actions">${r.id?action('remove','Xóa lịch',r.id,'danger'):''}<button class="primary">Lưu lịch</button></div>
     </form>`);
   const form=$('#event'), fields=form.elements;
+  if (r.experiment||r.result48) {
+    form.insertAdjacentHTML('afterbegin', r.experiment?`<div class="hint">Mở ${esc(r.arm)} · ${esc(findRow(r.experiment).hooks[r.arm])}</div>`:
+      sub('Đã có số liệu 48 giờ. Xóa số liệu nếu cần thay đổi thời gian, sản phẩm hoặc kịch bản.'));
+  }
   function update() {
     const available=videos().filter(v=>v.code===fields.code.value||v.code==='Chưa phân loại');
     fields.video.innerHTML=choose({'':'Chọn sau',...Object.fromEntries(available.map(v=>[v.id,v.title]))},r.video);
@@ -239,7 +249,11 @@ function schedule(r={}) {
   update();
   fields.status.onchange=()=>fields.at.required=fields.status.value!=='draft';
   fields.status.onchange();
+  const locked = r.result48?['code','variant','mode','video','at','status']:r.experiment?['code','variant','mode','video']:[];
+  locked.forEach(k=>fields[k].disabled=true);
   form.onsubmit=e=>submit(e,async data=>{
+    locked.forEach(k=>data[k]=r[k]);
+    if (r.experiment) Object.assign(data,{experiment:r.experiment,arm:r.arm});
     data.actual=data.actual===''?null:Number(data.actual);
     await saveEvent({...data,id:r.id,modified:r.modified});
   });
@@ -295,6 +309,7 @@ function drive() {
   </section>
   <section class="stack"><h2>Dữ liệu chia sẻ</h2>
     <p>${items('script').length} kịch bản · ${items('event').length} lịch đăng · ${items('video').length} thông tin video</p>
+    ${sub(`Gồm ${state.insights.totals.count} kết quả 48 giờ, doanh thu nếu đã nhập và ${items('ab').length} thử nghiệm A/B. Chỉ chia sẻ với người được phép xem số liệu bán hàng.`)}
     ${sub('Gồm prompt đã lưu, thời gian, ghi chú, liên kết TikTok, credit và các bản ghi đã xóa. Chỉ chọn thư mục riêng hoặc nhóm tin cậy.')}
     ${sub('Bản sửa mới nhất của từng mục được giữ lại. Nếu trùng giờ, hãy sửa lịch trước khi đồng bộ lại. Các phiên bản cũ trên Drive được giữ nguyên.')}
     ${sub('Danh mục cũ và tệp gốc bên ngoài thư viện không được tải lên. Với Drive trên máy, kiểm tra trạng thái đám mây trong ứng dụng Google Drive.')}</section></div>`;
@@ -342,10 +357,11 @@ function render() {
   $('nav').innerHTML=Object.entries(labels).map(([k,v])=>
     `<a href="#${k}" ${current===k?'aria-current="page"':''}>${icon(k)}${v}</a>`).join('')+
     action('editor',icon('editor')+' Hậu kỳ AI '+icon('external'));
-  ({home,script:scriptPage,library,calendar,drive})[current]();
+  ({home,script:scriptPage,library,calendar,analytics,drive})[current]();
   window.scrollTo(0,0);
 }
 const actions = {
+  ...analyticsActions,
   close:()=>modal.close(),
   editor:async()=>{await api('editor',{});say('Đang mở cửa sổ hậu kỳ AI…');},
   products:()=>popup('Danh mục sản phẩm',state.products.map(p=>

@@ -1,5 +1,7 @@
 # Flow Studio · Giai đoạn 2
 
+**[Bản nâng cấp giai đoạn 3](ANALYTICS_48H.md)** bổ sung mục **Hiệu quả 48 giờ** trong cùng ứng dụng. Khi đồng bộ, dữ liệu quản lý gồm cả kết quả bán hàng và thử nghiệm A/B. Dùng bản mới trên tất cả máy tham gia đồng bộ.
+
 Một bảng điều khiển tiếng Việt để soạn kịch bản, so sánh credit, ghép ảnh sản phẩm, quản lý video, theo dõi lịch đăng và đồng bộ dữ liệu. Ứng dụng chạy tại 127.0.0.1 trên máy của bạn. Không tự bấm Tạo trên Google Flow, không đọc số dư Google và không đăng bài lên TikTok.
 
 ## Mở trên Windows

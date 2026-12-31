@@ -4,6 +4,8 @@ Hệ sinh thái sản xuất, tối ưu hóa và kiểm duyệt video quảng c�
 
 ## Từ ChatGPT sang Google Flow
 
+**[Flow Studio · Giai đoạn 3](tiktokshop-flow-pipeline/ANALYTICS_48H.md)** phân tích kết quả 48 giờ đầu, tìm kịch bản có tỷ lệ chuyển đổi tốt theo từng sản phẩm và xuất hai video thử nghiệm A/B chỉ khác 3 giây mở đầu.
+
 **[Flow Studio · Giai đoạn 2](tiktokshop-flow-pipeline/DASHBOARD.md)** quản lý kịch bản 360p, dự toán credit, thư viện video, lịch đăng và đồng bộ Google Drive. Mở `tiktokshop-flow-pipeline/FlowDashboard.cmd` trên Windows sau khi cài đặt. Có thể dùng ảnh sản phẩm thật để kết video 15 giây từ clip Flow 10 giây.
 
 **[Flow Studio · Giai đoạn 1](tiktokshop-flow-pipeline/FLOW_STUDIO.md)** có thể xuất cả thư mục video, thử Real-ESRGAN trên GPU, duyệt vùng logo và đối chiếu kết quả bằng báo cáo HTML cục bộ. Mở `tiktokshop-flow-pipeline/FlowStudio.cmd` trên Windows sau khi cài đặt.

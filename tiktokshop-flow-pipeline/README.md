@@ -1,5 +1,7 @@
 # TikTok Shop với ChatGPT và Google Flow
 
+**[Hiệu quả 48 giờ · Giai đoạn 3](ANALYTICS_48H.md)** hỗ trợ nhập kết quả từng bài hoặc bằng CSV, so sánh theo sản phẩm, đề xuất kịch bản và xuất cặp MP4 thử nghiệm A/B trên máy. Mở `FlowDashboard.cmd` sau khi cài đặt.
+
 **[Flow Studio · Giai đoạn 2](DASHBOARD.md)** có bảng điều khiển tiếng Việt, kịch bản tiết kiệm 360p, thư viện video, lịch đăng và đồng bộ Google Drive. Cài thư viện theo hướng dẫn rồi mở `FlowDashboard.cmd`.
 
 **[Flow Studio · Hậu kỳ hàng loạt](FLOW_STUDIO.md)** hỗ trợ Real-ESRGAN, gợi ý vùng logo cố định theo từng clip và báo cáo so sánh trước–sau. Mở `FlowStudio.cmd` hoặc chạy `python scripts/flow_studio.py` sau khi cài các thư viện.

@@ -86,18 +86,20 @@ def adapt(tasks, code, method):
     return result, warnings
 
 
+def font(px, bold=False):
+    from PIL import ImageFont
+    for face in (("segoeuib.ttf", "DejaVuSans-Bold.ttf", "Arial Bold.ttf") if bold
+                 else ("segoeui.ttf", "DejaVuSans.ttf", "Arial.ttf")):
+        try:
+            return ImageFont.truetype(face, px)
+        except OSError:
+            pass
+    raise ValueError("Cần phông Segoe UI, DejaVu Sans hoặc Arial để hiển thị tiếng Việt.")
+
+
 def card(photo, name, code, out):
     """Typeset the closing frame with the source photo, inside the shop safe zone."""
-    from PIL import Image, ImageDraw, ImageFont, ImageOps
-
-    def font(px, bold=False):
-        for face in (("segoeuib.ttf", "DejaVuSans-Bold.ttf", "Arial Bold.ttf") if bold
-                     else ("segoeui.ttf", "DejaVuSans.ttf", "Arial.ttf")):
-            try:
-                return ImageFont.truetype(face, px)
-            except OSError:
-                pass
-        raise ValueError("Cần phông Segoe UI, DejaVu Sans hoặc Arial để hiển thị tiếng Việt.")
+    from PIL import Image, ImageDraw, ImageOps
 
     canvas = Image.new("RGB", (1080, 1920), "#f7f6f1")
     draw = ImageDraw.Draw(canvas)
