@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Vertical 9:16 TikTok Shop fashion commercial, 15 seconds total. Use all provided images strictly as character and garment reference images rather than literal starting frames. Maintain exact facial identity, natural realistic proportions, and hairstyles of the woman in the first image and the man in the second image across every cut (eye-level 50mm lens, waist-up or three-quarter framing). [0-3s] Hook close-up showcasing the product's signature feature. [3-7s] Natural waist-up lifestyle showcase highlighting fit and garment details. [7-12s] Beat-synced colorway switch featuring both models outdoors. [12-15s] Medium portrait smiling warmly and pointing to the bottom-left shopping cart corner. Audio: Upbeat modern TikTok pop beat with crisp natural SFX. No dialogue, no on-screen text.",
+    "image": ["MODEL_NU.png", "MODEL_NAM.png", "S11-TK01.png", "S11-TK02.png", "S11-CT01.png"],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "1080p",
+    "output": "04 - Video 15s thành phẩm (9x16)/S11-VD01-KB1.mp4"
+  },
+  {
+    "prompt": "Vertical 9:16 lifestyle couple TikTok Shop ad, 15 seconds total. Use all provided images strictly as character and garment reference images rather than literal starting frames. Keep exact facial likeness and proportions of the woman in the first image and the man in the second image. [0-3s] Tracking shot of both hosts walking side-by-side in complementary colorways. [3-7s] Medium close-up framing collars, closures, and craftsmanship details side-by-side. [7-12s] Casual unisex lookbook cut in relaxed cafe setting. [12-15s] Golden-hour two-shot gesturing toward bottom-left corner. Audio: Warm acoustic indie-pop beat. No dialogue, no on-screen text.",
+    "image": ["MODEL_NU.png", "MODEL_NAM.png", "S11-TK01.png", "S11-TK02.png", "S11-SP01.png"],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "1080p",
+    "output": "04 - Video 15s thành phẩm (9x16)/S11-VD02-KB2.mp4"
+  },
+  {
+    "prompt": "Vertical 9:16 mirror-try-on TikTok Shop ad, 15 seconds total. Use all provided images strictly as character and garment reference images rather than literal starting frames. Keep exact facial likeness and natural proportions of the model in the first image. [0-3s] Three-quarter mirror shot demonstrating flattering cut and silhouette. [3-7s] Waist-up turn highlighting shoulder and torso drape. [7-12s] Snappy beat-synced colorway transitions in bright studio. [12-15s] Confident medium shot pointing to bottom-left corner. Audio: Punchy R&B beat with subtle whoosh transitions. No dialogue, no on-screen text.",
+    "image": ["MODEL_NU.png", "S11-SP01.png", "S11-SP02.png", "S11-TK01.png"],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "1080p",
+    "output": "04 - Video 15s thành phẩm (9x16)/S11-VD03-KB3.mp4"
+  },
+  {
+    "prompt": "Vertical 9:16 macro quality and multi-colorway showcase ad, 15 seconds total. Use all six provided images strictly as character and garment reference images rather than literal starting frames. Maintain exact facial likeness of the woman in the first image and man in the second image when faces appear. [0-5s] Macro close-up (hands only) stroking fabric texture and testing hardware/stitching details. [5-12s] Rapid rhythmic waist-up lookbook cuts across four representative colorways worn by both hosts. [12-15s] Two-shot beside boutique rack pointing to bottom-left corner. Audio: Tactile ASMR fabric sound transitioning to upbeat electronic beat. No dialogue, no on-screen text.",
+    "image": ["MODEL_NU.png", "MODEL_NAM.png", "S11-CT01.png", "S11-TK01.png", "S11-TK02.png", "S11-TK03.png"],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "1080p",
+    "output": "04 - Video 15s thành phẩm (9x16)/S11-VD04-KB4.mp4"
+  },
+  {
+    "prompt": "Vertical 9:16 Get-Ready-With-Me lifestyle TikTok Shop ad, 15 seconds total. Use all provided images strictly as character and garment reference images rather than literal starting frames. Keep exact facial identity and proportions of the woman in the first image and man in the second image. [0-3s] Cozy indoor room holding up the garment on a hanger and tossing toward camera for match-cut. [3-7s] Outdoor street styling showcase in the featured colorway. [7-12s] Second lifestyle scene featuring both hosts in complementary outfits. [12-15s] Warm portrait pointing toward bottom-left shopping cart corner. Audio: Upbeat cozy lifestyle pop beat. No dialogue, no on-screen text.",
+    "image": ["MODEL_NU.png", "MODEL_NAM.png", "S11-TK01.png", "S11-MD01.png", "S11-SP01.png"],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "1080p",
+    "output": "04 - Video 15s thành phẩm (9x16)/S11-VD05-KB5.mp4"
+  }
+]

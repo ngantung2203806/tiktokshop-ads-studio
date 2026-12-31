@@ -1,0 +1,191 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #21241e;
+    }
+    .s6-flatlay-row {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      width: 740px;
+      height: 368px;
+      display: flex;
+      gap: 24px;
+    }
+    .s6-card {
+      flex: 1;
+      height: 368px;
+      background: #eff1eb;
+      border: 3px solid #3c4235;
+      overflow: hidden;
+      box-shadow: 0 24px 44px rgba(10, 12, 9, 0.45);
+    }
+    .s6-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .s6-payoff-wrap {
+      position: absolute;
+      left: 120px;
+      top: 700px;
+      width: 650px;
+    }
+    .s6-old-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .s6-old-price {
+      font-family: "Inter", sans-serif;
+      font-size: 34px;
+      font-weight: 600;
+      color: #c5cab6;
+    }
+    .s6-strike {
+      position: absolute;
+      left: 0;
+      top: 52%;
+      width: 100%;
+      height: 4px;
+      background: #e6edb6;
+      transform-origin: left center;
+    }
+    .s6-new-price {
+      margin-top: 16px;
+      font-family: "Oswald", sans-serif;
+      font-size: 112px;
+      font-weight: 700;
+      line-height: 0.98;
+      letter-spacing: -0.01em;
+      color: #e6edb6;
+      text-transform: uppercase;
+    }
+    .s6-proof {
+      margin-top: 24px;
+      font-family: "Inter", sans-serif;
+      font-size: 34px;
+      font-weight: 700;
+      color: #f4f3e8;
+      letter-spacing: 0.01em;
+    }
+    .s6-divider {
+      margin-top: 28px;
+      width: 650px;
+      height: 2px;
+      background: rgba(230, 237, 182, 0.32);
+      transform-origin: left center;
+    }
+    .s6-cta-btn {
+      margin-top: 30px;
+      width: 650px;
+      height: 106px;
+      background: #e6edb6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 36px rgba(10, 12, 9, 0.4);
+    }
+    .s6-cta-text {
+      font-family: "Inter", sans-serif;
+      font-size: 38px;
+      font-weight: 800;
+      color: #21241e;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-06-cta" data-width="1080" data-height="1920">
+    <div class="s6-flatlay-row">
+      <div id="s6-card-den" class="s6-card" data-layout-allow-overflow>
+        <img src="assets/images/flatlay-den.png" alt="Áo retro Đen Xám" />
+      </div>
+      <div id="s6-card-kem" class="s6-card" data-layout-allow-overflow>
+        <img src="assets/images/flatlay-kem.png" alt="Áo retro Kem Xám" />
+      </div>
+    </div>
+
+    <div class="s6-payoff-wrap" data-hold>
+      <div id="s6-old-wrap" class="s6-old-wrap">
+        <p class="s6-old-price" data-var-text="priceOld">Nhìn như local brand 400K – 500K</p>
+        <div id="s6-strike" class="s6-strike" data-layout-ignore></div>
+      </div>
+
+      <h2 id="s6-new" class="s6-new-price" data-var-text="priceNew">CHỈ HƠN 100K</h2>
+
+      <p id="s6-proof" class="s6-proof" data-var-text="socialProof">★ 4.6 · 40.3K+ ĐÃ BÁN · SIZE M–5XL</p>
+
+      <div id="s6-divider" class="s6-divider" data-layout-ignore></div>
+
+      <div id="s6-cta" class="s6-cta-btn">
+        <span class="s6-cta-text" data-var-text="ctaText">NHẤN GIỎ HÀNG GÓC TRÁI ↙</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Dual studio flatlays land cleanly side by side
+    tl.fromTo(
+      "#s6-card-den",
+      { opacity: 0, y: -32 },
+      { opacity: 1, y: 0, duration: 0.3, ease: "expo.out" },
+      0.03
+    );
+    tl.fromTo(
+      "#s6-card-kem",
+      { opacity: 0, y: -32 },
+      { opacity: 1, y: 0, duration: 0.3, ease: "expo.out" },
+      0.09
+    );
+
+    // Anchor price line enters during "Đừng tưởng bốn năm trăm nghìn!" (0.10-1.39s local), strikes through right at 1.05s
+    tl.fromTo(
+      "#s6-old-wrap",
+      { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.24, ease: "power4.out" },
+      0.1
+    );
+    tl.fromTo(
+      "#s6-strike",
+      { scaleX: 0 },
+      { scaleX: 1, duration: 0.3, ease: "power3.out" },
+      1.02
+    );
+
+    // Hero price twist lands sharp at 1.54s (23.14s global — exact frame match with "Giá chỉ hơn một trăm cành thôi!" & beat drop)
+    tl.fromTo(
+      "#s6-new",
+      { opacity: 0, scale: 1.12, filter: "blur(8px)" },
+      { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.28, ease: "expo.out" },
+      1.54
+    );
+
+    // Social proof + CTA arrive right on "Bấm giỏ hàng góc trái săn ưu đãi ngay!" and hold > 2.7s dead still
+    tl.fromTo(
+      "#s6-proof",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.28, ease: "power4.out" },
+      2.35
+    );
+    tl.fromTo(
+      "#s6-divider",
+      { scaleX: 0 },
+      { scaleX: 1, duration: 0.3, ease: "power3.out" },
+      2.65
+    );
+    tl.fromTo(
+      "#s6-cta",
+      { opacity: 0, y: 28, scale: 0.97 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "expo.out" },
+      3.15
+    );
+
+    window.__timelines["scene-06-cta"] = tl;
+  </script>
+</template>

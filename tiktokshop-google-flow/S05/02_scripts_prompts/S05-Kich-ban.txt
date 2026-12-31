@@ -1,0 +1,107 @@
+S05  |  ÁO KHOÁC TWEED ĐEN ÁNH KIM (ÁO DẠ VIỀN HUGAN)
+5 VIDEO TIKTOK SHOP  •  15 GIÂY / VIDEO  (CHUẨN S11+ / GOOGLE FLOW OMNI FLASH 1.2)
+
+CẤU HÌNH CHẠY GOOGLE FLOW / TOBYFLOW
+• Model khuyến nghị: Gemini Omni 1.2 Flash (chế độ R2V / Ingredients), tỷ lệ 9:16, thời lượng 15s (hoặc chạy nháp 360p rồi upscale 1080p trên Google AI Pro).
+• Lời đọc tiếng Việt ghép ở bước hậu kỳ (riêng KB4-D giữ tiếng động ASMR vải & nút cài gốc).
+• Lưu ý chính sách TikTok Shop: Chỉ dùng số đo thật đã xác minh khi chèn text size chart ở hậu kỳ (M: 1m60–1m66 / 55–65kg, L: 1m66–1m72 / 65–73kg, XL: 1m72–1m77 / 73–82kg, XXL: 1m77–1m85 / 82–88kg); đối chiếu lại hàng thực tế xem "Rộng ngực 114–126" là vòng ngực áo đo ngoài, tránh suy ra size chỉ theo cân nặng.
+
+ĐẶC ĐIỂM SẢN PHẨM KHÓA CỨNG (ĐỐI CHIẾU TỪ 2 ẢNH GỐC)
+• S05-TK01.png (Ảnh sản phẩm nền trắng sạch): Áo khoác dạ tweed đen dệt sợi ánh kim bạc li ti, CỔ TRÒN KHÔNG VE, có đường VIỀN BỆN ÁNH BẠC/XÁM chạy quanh cổ tròn, dọc nẹp giữa thân trước và viền cổ tay; hàng 3 NÚT TRÒN tối màu ở mặt trước; 1 miệng túi viền nhỏ bên ngực trái; dáng boxy vai vuông, chiều dài ngang hông.
+• S05-TK02.png (Bảng size & mẫu mặc): Cho thấy dáng mặc thực tế phối quần tây đen ống đứng + giày da mũi vuông đế dày. Lưu ý ảnh này có chữ "SIZE CHART / ÁO DẠ VIỀN / HUGAN" và mẫu đeo kính râm — mọi prompt đã khóa bỏ qua bảng chữ và kính râm; riêng KB4-D chỉ nạp S05-TK01.png để sạch tuyệt đối.
+• Bộ mẫu dùng chung: 00_shared_models/MODEL_NAM.png và 00_shared_models/MODEL_NU.png.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S05-KB1-A   MẶC CẢ CÂY ĐEN ĐI TIỆC CÓ BỊ CHÌM KHÔNG?
+Ảnh tham chiếu (3 ảnh): MODEL_NAM.png  •  S05-TK01.png  •  S05-TK02.png
+
+0–3 giây  |  Cận vai và thân trước áo dưới ánh đèn tối ấm: mẫu hơi xoay vai làm các hạt ánh kim bạc bắt sáng nhẹ.
+Lời đọc  ─  Mặc nguyên cây đen đi tiệc tối, nhìn có bị chìm không?
+
+3–7 giây  |  Lùi máy ra khung waist-up chính diện, lộ rõ cổ tròn không ve viền bện và hàng 3 nút giữa thân.
+Lời đọc  ─  Nhìn kỹ nhé: nền dạ đen có dệt ánh kim nhẹ, thêm viền bện chạy quanh cổ tròn với hàng ba nút rất sang.
+
+7–12 giây |  Mẫu cài nút giữa, xoay nhẹ 3/4 khoe bờ vai vuông đứng form phối quần tây đen ống đứng.
+Lời đọc  ─  Cổ tròn gọn gàng nên mặc không bị cứng tuổi như vest, mà đứng form cực gọn vai.
+
+12–15 giây|  Dừng chính diện nhìn thẳng ống kính tự tin, góc trái dưới thoáng để gắn giỏ hàng.
+Lời đọc  ─  Sắp đi tiệc hay hẹn tối thì bấm giỏ hàng góc trái xem size ngay nhé.
+
+PROMPT GOOGLE FLOW (R2V - 15s - 9:16)
+Vertical 9:16 TikTok Shop luxury evening fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the man; preserve his exact facial identity, natural proportions, and hairstyle, with NO sunglasses. Eye-level 50mm lens, waist-up or three-quarter framing. Use ONLY the black collarless sparkling tweed jacket from the product references; completely ignore all size chart text, tables, and logos on the reference image, with zero text on garment or background. Match exact black woven tweed fabric with fine subtle silver metallic sparkle flecks, collarless round crew neckline, silver-grey braided trim along the neckline, center placket, and sleeve cuffs, exactly three dark round front buttons, one subtle left-chest welt pocket, and structured boxy hip-length shoulders. [0–3s] Close-up on the man's shoulder and chest under warm ambient evening lounge light; as he shifts gently, the subtle silver flecks woven into the black tweed catch the light softly. [3–7s] Pull back to waist-up front framing, cleanly showing the braided collarless round neckline and three front buttons over a minimal dark inner top. [7–12s] He buttons the middle button and turns gently to a three-quarter pose paired with straight black tailored trousers, emphasizing the clean boxy shoulder drape. [12–15s] Confident waist-up front portrait with a subtle warm smile, lower-left corner clear. Quiet evening room ambience and soft fabric movement SFX. No dialogue, no on-screen text, no captions, no UI, no music.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S05-KB2-B   CẶP ĐÔI ALL-BLACK ĐI TIỆC CUỐI NĂM
+Ảnh tham chiếu (4 ảnh): MODEL_NU.png  •  MODEL_NAM.png  •  S05-TK01.png  •  S05-TK02.png
+
+0–3 giây  |  Mẫu nam và mẫu nữ cùng diện áo dạ viền đen ánh kim S05 bước sóng đôi dọc hành lang ánh đèn vàng ấm.
+Lời đọc  ─  Đi tiệc cuối năm với người thương mà chưa biết mặc đôi kiểu gì cho sang?
+
+3–7 giây  |  Khung cận vừa hai người đứng cạnh nhau: nam cài nút lịch lãm, nữ khoác mở trẻ trung ngoài áo thun trơn.
+Lời đọc  ─  Mẫu áo dạ viền đen này mặc đôi siêu hợp: bạn nam cài nút gọn vai, bạn nữ khoác mở vẫn cực tôn dáng.
+
+7–12 giây |  Hai mẫu bước vào sảnh tiệc tối có bokeh đèn ấm, ánh kim li ti và đường viền bện bắt sáng tinh tế.
+Lời đọc  ─  Lên đèn buổi tối mới thấy đường viền cổ tròn với thớ vải ánh kim nổi bật cỡ nào.
+
+12–15 giây|  Cả hai quay về ống kính cười ấm áp, mẫu nữ chỉ nhẹ xuống góc trái dưới.
+Lời đọc  ─  Đủ size từ M tới 2XL cho cả nam lẫn nữ, xem ngay trong giỏ nhé.
+
+PROMPT GOOGLE FLOW (R2V - 15s - 9:16)
+Vertical 9:16 TikTok Shop couple evening fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the woman, second image is the man; preserve exact facial identities, realistic proportions, and hairstyles, with NO sunglasses. Eye-level 50mm lens, waist-up or three-quarter framing. Use ONLY the black collarless sparkling tweed jacket from the product references; completely ignore all size chart text, tables, and logos. Match exact black woven tweed with fine silver sparkle flecks, braided silver-grey trim on the round collarless neckline, placket, and cuffs, three dark round buttons, left-chest welt pocket, and hip-length boxy cut. [0–3s] Man and woman walk side by side down a warm minimalist architectural corridor in evening light, both wearing the black sparkling tweed jacket with black tailored trousers (man buttoned neatly, woman wearing hers casually open over a minimal off-white tee). [3–7s] Medium two-shot framing both jackets clearly, highlighting the braided round collars and front buttons. [7–12s] Cut to a cozy upscale evening lounge entrance with soft warm bokeh lights catching the subtle silver flecks in the fabric as they step forward. [12–15s] Both face camera smiling warmly; woman gestures subtly toward the lower-left corner while keeping it clear. Soft footsteps and light fabric rustle SFX. No dialogue, no on-screen text, no captions, no UI, no music.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S05-KB3-C   VAI VUÔNG HACK DÁNG, KHÔNG BỊ GIÀ NHƯ VEST
+Ảnh tham chiếu (3 ảnh): MODEL_NAM.png  •  S05-TK01.png  •  S05-TK02.png
+
+0–3 giây  |  Trong studio sáng trung tính, mẫu nam đứng khung 3/4 mặc áo thun trơn + quần tây đen rồi khoác áo S05 lên vai.
+Lời đọc  ─  Muốn mặc lịch sự đi hẹn hò nhưng sợ mặc vest nhìn bị già?
+
+3–7 giây  |  Mẫu chỉnh vai áo vuông gọn và cài 3 nút, thấy rõ dáng boxy ngắn ngang hông không nuốt chiều cao.
+Lời đọc  ─  Thử đổi sang áo dạ cổ tròn dáng boxy này xem: vai đứng phom, chiều dài vừa ngang hông nên nhìn cao ráo hơn hẳn.
+
+7–12 giây |  Xoay nhẹ sang góc nghiêng 3/4 rồi chính diện, làm rõ phần cổ tròn thoáng cổ và viền bện cổ tay.
+Lời đọc  ─  Không có ve áo rườm rà, dễ phối nhất là quần tây đen ống đứng như mình đang mặc.
+
+12–15 giây|  Dừng khung waist-up tự tin, giữ trống góc trái dưới.
+Lời đọc  ─  Bấm giỏ hàng xem bảng số đo vai và dài áo để chọn chuẩn size nha.
+
+PROMPT GOOGLE FLOW (R2V - 15s - 9:16)
+Vertical 9:16 TikTok Shop try-on fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the man; preserve exact facial identity, realistic proportions, and hairstyle, with NO sunglasses. Eye-level 50mm lens, three-quarter and waist-up framing. Use ONLY the black collarless sparkling tweed jacket from the product references; completely ignore all size chart text, tables, and logos. Match exact black woven tweed with fine silver sparkle flecks, braided silver-grey trim on round collarless neckline, center placket, and cuffs, three dark round buttons, left-chest welt pocket, and structured boxy hip-length cut. [0–3s] Three-quarter studio mirror-style shot in clean neutral daylight: man in a plain off-white crew-neck tee and straight black trousers smoothly puts on the black tweed jacket. [3–7s] He adjusts the crisp boxy shoulders and fastens the buttons, clearly showing the flattering hip-length hem that keeps leg proportions long. [7–12s] Slow turn from front view to 3/4 profile highlighting the clean collarless neckline, braided front trim, and cuff detail. [12–15s] Confident waist-up front portrait with a relaxed smile, lower-left corner clear. Soft fabric drape and buttoning SFX. No dialogue, no on-screen text, no captions, no UI, no music.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S05-KB4-D   ASMR SOI CẬN THỚ DẠ ÁNH KIM & VIỀN BỆN
+Ảnh tham chiếu (1 ảnh sạch): S05-TK01.png
+
+0–4 giây  |  Macro cận bề mặt vải dạ đen có hạt ánh kim bạc lấp lánh dịu dưới ánh sáng xiên, đầu ngón tay vuốt chậm theo thớ vải.
+Âm thanh  ─  Tiếng chạm bề mặt dạ dệt chân thực (giữ tiếng động gốc, không lời đọc).
+
+4–8 giây  |  Đầu ngón tay lướt dọc đường viền bện ánh bạc quanh cổ tròn không ve và miệng túi ngực trái.
+Âm thanh  ─  Tiếng vuốt nhẹ dọc đường viền bện.
+
+8–12 giây |  Bàn tay cài gọn nút tròn trên cùng và nút giữa trên nẹp áo, nghe tiếng chạm nút khẽ.
+Âm thanh  ─  Tiếng cài nút êm, sắc gọn.
+
+12–15 giây|  Lùi máy từ trên xuống thấy trọn mặt trước áo trải phẳng trên bàn đá xám nhạt, lộ đủ 3 nút và viền cổ tay.
+Âm thanh  ─  Giữ âm thanh tĩnh gọn; chèn text mô tả ngắn và gắn giỏ hàng khi đăng.
+
+PROMPT GOOGLE FLOW (R2V - 15s - 9:16)
+Vertical 9:16 TikTok Shop tactile ASMR macro fashion film, 15 seconds. Use the provided image strictly as a garment reference image rather than a literal starting frame. Hands and garment only, no faces, no text, no logos. Match the exact black woven tweed collarless jacket with fine subtle silver metallic sparkle flecks, silver-grey braided trim around the round crew neckline, down the front placket, and around both sleeve cuffs, exactly three dark round front buttons, and one subtle left-chest welt pocket. [0–4s] Macro overhead close-up under soft directional side light on a matte light-grey stone surface: fingertips slowly stroke the textured black tweed fabric as tiny silver flecks shimmer subtly. [4–8s] Tight macro tracking shot as fingertips trace along the braided metallic trim on the collarless round neckline and tap the subtle left-chest welt pocket. [8–12s] Close-up of hands neatly fastening the top and middle dark round buttons along the braided placket. [12–15s] Smooth slow overhead pull-back revealing the full structured front silhouette of the jacket lying flat with cuffs angled inward, lower-left corner clear. Pure close-mic tactile ASMR SFX only (soft tweed brush, gentle button fasten). No dialogue, no on-screen text, no captions, no UI, no music.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S05-KB5-E   5 GIÂY NÂNG CẤP OUTFIT ĐI ĂN TỐI (GRWM)
+Ảnh tham chiếu (3 ảnh): MODEL_NAM.png  •  S05-TK01.png  •  S05-TK02.png
+
+0–3 giây  |  Trong phòng ánh sáng chiều ấm, mẫu nam mặc áo thun trơn + quần đen cầm móc áo S05 đưa sát ống kính chuyển cảnh.
+Lời đọc  ─  Từ áo thun cơ bản lên đồ đi ăn tối chỉ mất đúng 5 giây?
+
+3–7 giây  |  Match-cut mẫu đã khoác áo dạ viền S05, chỉnh nhẹ cổ tay viền bện và để mở nút trên cho thoáng cổ.
+Lời đọc  ─  Chỉ cần khoác thêm em áo dạ viền đen này là tổng thể gọn gàng, lịch sự hẳn ra.
+
+7–12 giây |  Mẫu bước ra sảnh nhà hàng/phố tối có đèn vàng bokeh, bề mặt ánh kim bắt sáng nhẹ tự nhiên.
+Lời đọc  ─  Đi ăn tối, đi tiệc hay hẹn hò đều hợp, lên hình dưới đèn tối cực ăn ảnh luôn.
+
+12–15 giây|  Dừng khung waist-up cười nhẹ tự tin, giữ rõ cổ tròn viền bện và góc trái dưới thoáng.
+Lời đọc  ─  Mình gắn sẵn link mẫu này ở giỏ hàng góc trái bên dưới nhé.
+
+PROMPT GOOGLE FLOW (R2V - 15s - 9:16)
+Vertical 9:16 TikTok Shop Get-Ready-With-Me fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the man; preserve exact facial identity, realistic proportions, and hairstyle, with NO sunglasses. Eye-level 50mm lens, waist-up or three-quarter framing. Use ONLY the black collarless sparkling tweed jacket from the product references; completely ignore all size chart text, tables, and logos. Match exact black woven tweed with fine silver sparkle flecks, braided silver-grey trim on the round collarless neckline, placket, and cuffs, three dark round buttons, left-chest welt pocket, and boxy hip-length cut. [0–3s] Modern minimalist room in late-afternoon light: man in a plain off-white crew-neck tee and straight black trousers lifts the black tweed jacket on a hanger toward camera to trigger a transition. [3–7s] Smooth match-cut to him wearing the jacket over the tee with the top button open, adjusting the braided sleeve cuff neatly. [7–12s] He walks out past glass doors onto an upscale evening restaurant street with warm golden bokeh lights, the subtle silver tweed flecks shimmering naturally as he moves. [12–15s] He pauses waist-up smiling warmly toward camera, braided neckline and buttons clearly visible, lower-left corner clear. Subtle hanger tap, fabric swish, and soft evening ambience SFX. No dialogue, no on-screen text, no captions, no UI, no music.

@@ -1,0 +1,78 @@
+[
+  {
+    "id": "S09-KB1-A",
+    "title": "Mặc mở hay kéo kín",
+    "prompt": "Vertical 9:16 TikTok Shop fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the man; preserve his exact facial identity, proportions, and hairstyle. Eye-level 50mm lens, waist-up or three-quarter framing when faces appear. Use ONLY the jacket design from the product reference images; ignore all brand text, logos, and color labels on the reference images, and place zero text or logos on the garment. Match exact matte black pebbled faux-leather texture, pointed shirt collar, horizontal chest yoke seam, chunky matte silver center metal zipper with trapezoidal pull tab, slanted welt side pockets, straight flat hem, and cuff tab with a single round silver snap button. [0–3s] Man walks into a clean warm-grey minimalist studio wearing the black jacket unzipped over a plain white crew-neck tee and black jeans, stopping waist-up. [3–7s] He smoothly zips the silver metal zipper all the way up and adjusts the pointed collar, clearly revealing the horizontal chest seam. [7–12s] Crisp close-up of the silver zipper teeth and pull tab, then cut to him tapping the single silver snap button on the sleeve cuff. [12–15s] Snappy match-cut alternating unzipped then zipped from the exact same waist-up camera angle, smiling slightly with the lower-left corner clear. Natural zipper zip and soft jacket rustle SFX. No dialogue, no on-screen text, no captions, no UI, no music.",
+    "image": [
+      "../../00_shared_models/MODEL_NAM.png",
+      "../01_images/S09-TK01.png",
+      "../01_images/S09-SP01-Den.png",
+      "../01_images/S09-TK05.png"
+    ],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "1080p",
+    "output": "S09-VD01-KB1-A.mp4"
+  },
+  {
+    "id": "S09-KB2-B",
+    "title": "Phối đôi Đen - Be - Nâu",
+    "prompt": "Vertical 9:16 TikTok Shop couple lifestyle fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the man, second image is the woman; preserve exact facial identities, realistic proportions, and hairstyles across every cut. Eye-level 50mm lens, waist-up or three-quarter framing. Use ONLY the jacket designs in black, beige, and brown from the product references; ignore all brand text, logos, and color labels, with zero text on garments. Match exact pebbled faux-leather texture, pointed shirt collar, horizontal chest yoke seam, silver metal center zipper, welt side pockets, flat straight hem, and single round silver cuff snap. [0–3s] Man left in black jacket over white tee, woman right in beige jacket over white tee; they step together in golden-hour sunlight beside a minimalist concrete wall. [3–7s] Medium two-shot showing both collars, silver zippers, and contrasting black-and-beige tones cleanly. [7–12s] Beat-synced cut to a warm outdoor cafe terrace: man now wears the dark espresso brown jacket while woman stays in beige, walking casually side by side. [12–15s] Both turn to camera smiling warmly; woman gestures subtly toward the lower-left corner while keeping it clear. Soft footsteps and light jacket movement SFX. No dialogue, no on-screen text, no captions, no UI, no music.",
+    "image": [
+      "../../00_shared_models/MODEL_NAM.png",
+      "../../00_shared_models/MODEL_NU.png",
+      "../01_images/S09-SP01-Den.png",
+      "../01_images/S09-SP03-Be.png",
+      "../01_images/S09-SP02-Nau.png"
+    ],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "1080p",
+    "output": "S09-VD02-KB2-B.mp4"
+  },
+  {
+    "id": "S09-KB3-C",
+    "title": "Form ngang hông gọn dáng",
+    "prompt": "Vertical 9:16 TikTok Shop try-on fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the man; preserve exact facial identity, natural proportions, and hairstyle. Eye-level 50mm lens, three-quarter and waist-up framing. Use ONLY the black and brown jackets from the product references; ignore all brand text, logos, and color labels, zero text on garments. Match exact pebbled faux-leather texture, pointed shirt collar, horizontal chest yoke seam, silver center zipper, slanted welt side pockets, straight flat hem without elastic ribbing, and single silver cuff snap button. [0–3s] Three-quarter view in a bright daylight dressing studio: man wears the black jacket unzipped over a white crew-neck tee and straight black jeans, hands casually in the welt side pockets. [3–7s] He removes his hands and turns smoothly from 3/4 angle to front view, clearly highlighting the clean hip-length flat hem and structured shoulder line. [7–12s] Seamless match-cut from identical camera position switching to the dark brown jacket over the same white tee and dark trousers, turning gently to show drape. [12–15s] Confident waist-up front view with a subtle nod and natural smile, lower-left corner clear. Soft fabric rustle SFX. No dialogue, no on-screen text, no captions, no UI, no music.",
+    "image": [
+      "../../00_shared_models/MODEL_NAM.png",
+      "../01_images/S09-TK01.png",
+      "../01_images/S09-SP01-Den.png",
+      "../01_images/S09-SP02-Nau.png"
+    ],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "1080p",
+    "output": "S09-VD03-KB3-C.mp4"
+  },
+  {
+    "id": "S09-KB4-D",
+    "title": "ASMR soi vân da khóa bạc 3 màu",
+    "prompt": "Vertical 9:16 TikTok Shop tactile ASMR macro fashion film, 15 seconds. Use all provided images strictly as garment reference images rather than literal starting frames. Hands and garments only, no faces. Use ONLY the black, brown, and beige jackets and hardware details from the references; ignore all brand text, logos, and color labels, zero text on garments or background. Match exact fine pebbled faux-leather texture, pointed shirt collar, horizontal chest yoke seam, chunky matte silver metal zipper with trapezoidal pull tab, and cuff tab with a single round silver snap button. [0–4s] Macro close-up under soft directional daylight: fingertips glide slowly over the matte black pebbled surface, then smoothly pull the silver metal zipper down and up with a crisp metallic zip sound. [4–8s] Tight close-up of the black sleeve cuff as fingers press the round silver snap button shut with a sharp click, then smooth the pointed collar. [8–12s] Clean overhead shots on a light oak studio table: hands neatly lay down the black jacket, match-cut to the dark brown jacket, match-cut to the soft beige jacket. [12–15s] Slow overhead reveal of all three jackets fanned side-by-side (black, brown, beige) highlighting their pointed collars and silver zippers, lower-left corner clear. Pure close-mic tactile ASMR SFX only (grain brush, metal zipper, snap click, fabric laydown). No dialogue, no on-screen text, no captions, no UI, no music.",
+    "image": [
+      "../01_images/S09-SP01-Den.png",
+      "../01_images/S09-SP02-Nau.png",
+      "../01_images/S09-SP03-Be.png",
+      "../01_images/S09-TK05.png"
+    ],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "1080p",
+    "output": "S09-VD04-KB4-D.mp4"
+  },
+  {
+    "id": "S09-KB5-E",
+    "title": "GRWM 10 giây chọn áo ra phố",
+    "prompt": "Vertical 9:16 TikTok Shop Get-Ready-With-Me fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the man; preserve exact facial identity, realistic proportions, and hairstyle. Eye-level 50mm lens, waist-up or three-quarter framing. Use ONLY the brown and beige jackets from the product references; ignore all brand text, logos, and color labels, zero text on garments. Match exact pebbled faux-leather texture, pointed shirt collar, horizontal chest yoke seam, silver metal center zipper, welt side pockets, flat straight hem, and single round silver cuff snap. [0–3s] Cozy modern bedroom in warm window light: man in a plain white crew-neck tee holds up the brown jacket and beige jacket on wooden hangers toward camera. [3–7s] Dynamic match-cut to him wearing the dark brown jacket unzipped over the white tee and black trousers, smoothing the collar and cuff before opening the door. [7–12s] Step onto an evening cafe street with warm golden bokeh lights in the brown jacket, then crisp motion cut to bright daytime street in the soft beige jacket. [12–15s] He pauses waist-up, smiling warmly at camera with lower-left corner clear. Subtle hanger clink, fabric movement, and gentle street ambience. No dialogue, no on-screen text, no captions, no UI, no music.",
+    "image": [
+      "../../00_shared_models/MODEL_NAM.png",
+      "../01_images/S09-TK01.png",
+      "../01_images/S09-SP02-Nau.png",
+      "../01_images/S09-SP03-Be.png"
+    ],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "1080p",
+    "output": "S09-VD05-KB5-E.mp4"
+  }
+]

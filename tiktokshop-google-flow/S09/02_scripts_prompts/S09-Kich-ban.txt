@@ -1,0 +1,109 @@
+S09  |  ÁO KHOÁC SEIXIDO VÂN DA KHÓA KÉO
+5 VIDEO TIKTOK SHOP  •  15 GIÂY / VIDEO  (CHUẨN S11+ / GOOGLE FLOW OMNI FLASH 1.2)
+
+CẤU HÌNH CHẠY GOOGLE FLOW / TOBYFLOW
+• Model khuyến nghị: Gemini Omni 1.2 Flash (chế độ R2V / Ingredients), tỷ lệ 9:16, thời lượng 15s (hoặc cắt thử 10s ở 360p để test nhanh tiết kiệm credit rồi upscale 1080p trên Google AI Pro).
+• Lời đọc tiếng Việt ghép ở bước hậu kỳ (riêng KB4-D giữ tiếng động ASMR vải & khóa kéo gốc).
+• Lưu ý chính sách TikTok Shop: Gọi đúng là "bề mặt vân da" / "áo khoác vân da khóa kéo", TUYỆT ĐỐI KHÔNG khẳng định "da thật", không ghi giá hoặc cam kết tồn kho cứng trong video AI.
+
+ĐẶC ĐIỂM SẢN PHẨM KHÓA CỨNG (ĐỐI CHIẾU TỪ 5 ẢNH GỐC)
+• 3 màu: S09-SP01-Den.png (Đen) · S09-SP02-Nau.png (Nâu trầm) · S09-SP03-Be.png (Be sáng).
+• Phối đồ mẫu: S09-TK01.png (Màu đen khoác mở ngoài áo thun trắng, quần jeans đen, sneaker trắng).
+• Cận chi tiết: S09-TK05.png (Cổ bẻ sơ mi gọn, khóa kéo kim loại bạc răng rõ + đầu kéo hình thang bạc mờ, đường may nối ngang ngực, 2 túi xẻ hông viền dày, cổ tay măng-sét có 1 nút bấm tròn kim loại bạc, gấu áo phẳng không bo thun).
+• Lưu ý ảnh tham khảo: 3 ảnh màu Đen/Nâu/Be đã được tách sạch chữ "SEIXIDO / MÀU..." sang bộ S09-SP01-Den.png, S09-SP02-Nau.png, S09-SP03-Be.png (giữ nguyên S09-TK02..04.png bản gốc). Riêng S09-TK01.png và S09-TK05.png vẫn có logo SEIXIDO ở góc trên — prompt đã khóa bỏ qua chữ & logo.
+• Bộ mẫu dùng chung: 00_shared_models/MODEL_NAM.png và 00_shared_models/MODEL_NU.png.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S09-KB1-A   MẶC MỞ HAY KÉO KÍN?
+Ảnh tham chiếu (4 ảnh): MODEL_NAM.png  •  S09-TK01.png  •  S09-SP01-Den.png  •  S09-TK05.png
+
+0–3 giây  |  Mẫu nam mặc áo khoác đen mở khóa ngoài áo thun trắng, bước tới dừng khung ngang hông.
+Lời đọc  ─  Cùng một chiếc áo khoác đen, bạn thích mặc mở hay kéo kín?
+
+3–7 giây  |  Tay kéo dứt khoát khóa kéo kim loại bạc từ dưới lên tận cổ, vuốt gọn cổ bẻ và lộ đường cắt ngang ngực.
+Lời đọc  ─  Mở khóa thì lộ áo thun trắng bên trong cho trẻ trung, kéo lên lại thấy rõ form cổ bẻ với đường cắt ngang ngực.
+
+7–12 giây |  Cắt cận khóa kéo kim loại bạc và cổ tay có nút bấm tròn bạc khi mẫu chỉnh tay áo.
+Lời đọc  ─  Nhìn kỹ phần khóa kim loại sáng với nút bấm ở cổ tay rất gọn mắt.
+
+12–15 giây|  Chuyển cắt nhanh 2 dáng mở khóa rồi kéo kín trên cùng góc máy, góc trái dưới thoáng.
+Lời đọc  ─  Bạn chọn mở hay kéo kín? Xem đủ 3 màu trong giỏ hàng góc trái nhé.
+
+PROMPT GOOGLE FLOW (R2V - 15s - 9:16)
+Vertical 9:16 TikTok Shop fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the man; preserve his exact facial identity, proportions, and hairstyle. Eye-level 50mm lens, waist-up or three-quarter framing when faces appear. Use ONLY the jacket design from the product reference images; ignore all brand text, logos, and color labels on the reference images, and place zero text or logos on the garment. Match exact matte black pebbled faux-leather texture, pointed shirt collar, horizontal chest yoke seam, chunky matte silver center metal zipper with trapezoidal pull tab, slanted welt side pockets, straight flat hem, and cuff tab with a single round silver snap button. [0–3s] Man walks into a clean warm-grey minimalist studio wearing the black jacket unzipped over a plain white crew-neck tee and black jeans, stopping waist-up. [3–7s] He smoothly zips the silver metal zipper all the way up and adjusts the pointed collar, clearly revealing the horizontal chest seam. [7–12s] Crisp close-up of the silver zipper teeth and pull tab, then cut to him tapping the single silver snap button on the sleeve cuff. [12–15s] Snappy match-cut alternating unzipped then zipped from the exact same waist-up camera angle, smiling slightly with the lower-left corner clear. Natural zipper zip and soft jacket rustle SFX. No dialogue, no on-screen text, no captions, no UI, no music.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S09-KB2-B   PHỐI ĐÔI ĐEN – BE – NÂU (UNISEX)
+Ảnh tham chiếu (5 ảnh): MODEL_NAM.png  •  MODEL_NU.png  •  S09-SP01-Den.png  •  S09-SP03-Be.png  •  S09-SP02-Nau.png
+
+0–3 giây  |  Mẫu nam mặc màu đen và mẫu nữ mặc màu be bước vào từ hai phía cạnh bức tường bê tông nắng chiều.
+Lời đọc  ─  Định mặc áo khoác đôi mà ngại trùng màu nhau?
+
+3–7 giây  |  Khung cận vừa hai mẫu đứng cạnh nhau, lộ rõ cổ bẻ và khóa kéo bạc trên hai tông đen – be tương phản.
+Lời đọc  ─  Cứ chọn một người màu đen, một người màu be sáng như này, đứng cạnh cực nổi luôn.
+
+7–12 giây |  Chuyển nhịp mượt sang mẫu nam đổi bản màu nâu trầm, mẫu nữ giữ màu be, cùng bước qua hiên quán cà phê.
+Lời đọc  ─  Còn ai thích tông ấm hơn thì đổi sang bản màu nâu, phối với be cực hợp mùa lạnh.
+
+12–15 giây|  Cả hai quay về ống kính cười tự nhiên, mẫu nữ chỉ nhẹ xuống góc trái dưới.
+Lời đọc  ─  Bạn thích cặp đen-be hay nâu-be? Cả 3 màu đều có trong giỏ nha.
+
+PROMPT GOOGLE FLOW (R2V - 15s - 9:16)
+Vertical 9:16 TikTok Shop couple lifestyle fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the man, second image is the woman; preserve exact facial identities, realistic proportions, and hairstyles across every cut. Eye-level 50mm lens, waist-up or three-quarter framing. Use ONLY the jacket designs in black, beige, and brown from the product references; ignore all brand text, logos, and color labels, with zero text on garments. Match exact pebbled faux-leather texture, pointed shirt collar, horizontal chest yoke seam, silver metal center zipper, welt side pockets, flat straight hem, and single round silver cuff snap. [0–3s] Man left in black jacket over white tee, woman right in beige jacket over white tee; they step together in golden-hour sunlight beside a minimalist concrete wall. [3–7s] Medium two-shot showing both collars, silver zippers, and contrasting black-and-beige tones cleanly. [7–12s] Beat-synced cut to a warm outdoor cafe terrace: man now wears the dark espresso brown jacket while woman stays in beige, walking casually side by side. [12–15s] Both turn to camera smiling warmly; woman gestures subtly toward the lower-left corner while keeping it clear. Soft footsteps and light jacket movement SFX. No dialogue, no on-screen text, no captions, no UI, no music.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S09-KB3-C   FORM NGANG HÔNG GỌN DÁNG, KHÔNG PHỒNG BỤNG
+Ảnh tham chiếu (4 ảnh): MODEL_NAM.png  •  S09-TK01.png  •  S09-SP01-Den.png  •  S09-SP02-Nau.png
+
+0–3 giây  |  Khung 3/4 trước gương phòng thử đồ sáng tự nhiên, mẫu nam mặc màu đen đút nhẹ tay vào túi xẻ hông.
+Lời đọc  ─  Ngại mặc áo khoác dáng dài bị lùn hoặc bo gấu phồng bụng?
+
+3–7 giây  |  Mẫu xoay từ góc 3/4 sang chính diện, thả tay để lộ độ dài gấu phẳng ngang hông và đường cắt ngang ngực đứng vai.
+Lời đọc  ─  Em này gấu phẳng ngang hông nên nhìn chân dài hơn hẳn, thêm đường cắt ngang ngực giúp vai đứng form.
+
+7–12 giây |  Chuyển cắt cùng tư thế sang màu nâu trầm phối quần tối màu để khách dễ so tông trên da.
+Lời đọc  ─  Đổi qua màu nâu trầm vẫn giữ đúng phom gọn gàng đó, mặc đi làm hay đi chơi đều lịch sự.
+
+12–15 giây|  Mẫu gật nhẹ tự tin, giữ chính diện waist-up và để thoáng góc trái dưới.
+Lời đọc  ─  Tham khảo bảng size chi tiết ngay ở giỏ hàng góc trái nhé.
+
+PROMPT GOOGLE FLOW (R2V - 15s - 9:16)
+Vertical 9:16 TikTok Shop try-on fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the man; preserve exact facial identity, natural proportions, and hairstyle. Eye-level 50mm lens, three-quarter and waist-up framing. Use ONLY the black and brown jackets from the product references; ignore all brand text, logos, and color labels, zero text on garments. Match exact pebbled faux-leather texture, pointed shirt collar, horizontal chest yoke seam, silver center zipper, slanted welt side pockets, straight flat hem without elastic ribbing, and single silver cuff snap button. [0–3s] Three-quarter view in a bright daylight dressing studio: man wears the black jacket unzipped over a white crew-neck tee and straight black jeans, hands casually in the welt side pockets. [3–7s] He removes his hands and turns smoothly from 3/4 angle to front view, clearly highlighting the clean hip-length flat hem and structured shoulder line. [7–12s] Seamless match-cut from identical camera position switching to the dark brown jacket over the same white tee and dark trousers, turning gently to show drape. [12–15s] Confident waist-up front view with a subtle nod and natural smile, lower-left corner clear. Soft fabric rustle SFX. No dialogue, no on-screen text, no captions, no UI, no music.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S09-KB4-D   ASMR SOI VÂN DA, KHÓA BẠC & ĐỦ 3 MÀU
+Ảnh tham chiếu (4 ảnh): S09-SP01-Den.png  •  S09-SP02-Nau.png  •  S09-SP03-Be.png  •  S09-TK05.png
+
+0–4 giây  |  Macro cận bề mặt vân da màu đen, đầu ngón tay lướt nhẹ rồi kéo khóa kim loại bạc lên xuống.
+Âm thanh  ─  Tiếng lướt bề mặt vân da và tiếng kéo khóa kim loại sắc gọn (không cần lời đọc, hoặc ghép nhạc nhẹ).
+
+4–8 giây  |  Cận cổ tay áo măng-sét, ngón tay bấm nút kim loại bạc nghe tiếng tách rồi vuốt nhẹ cổ bẻ.
+Âm thanh  ─  Tiếng nút bấm kim loại sắc nét.
+
+8–12 giây |  Góc từ trên xuống, bàn tay lần lượt đặt gọn bản màu đen → nâu → be lên bàn gỗ sáng.
+Âm thanh  ─  Ba nhịp đặt áo êm và rõ.
+
+12–15 giây|  Xếp quạt đủ 3 màu Đen – Nâu – Be trên bàn, lộ rõ 3 cổ bẻ và 3 hàng khóa kéo bạc thẳng tắp.
+Âm thanh  ─  Giữ tiếng động thật; chỉ chèn text tên 3 màu và gắn giỏ hàng khi đăng.
+
+PROMPT GOOGLE FLOW (R2V - 15s - 9:16)
+Vertical 9:16 TikTok Shop tactile ASMR macro fashion film, 15 seconds. Use all provided images strictly as garment reference images rather than literal starting frames. Hands and garments only, no faces. Use ONLY the black, brown, and beige jackets and hardware details from the references; ignore all brand text, logos, and color labels, zero text on garments or background. Match exact fine pebbled faux-leather texture, pointed shirt collar, horizontal chest yoke seam, chunky matte silver metal zipper with trapezoidal pull tab, and cuff tab with a single round silver snap button. [0–4s] Macro close-up under soft directional daylight: fingertips glide slowly over the matte black pebbled surface, then smoothly pull the silver metal zipper down and up with a crisp metallic zip sound. [4–8s] Tight close-up of the black sleeve cuff as fingers press the round silver snap button shut with a sharp click, then smooth the pointed collar. [8–12s] Clean overhead shots on a light oak studio table: hands neatly lay down the black jacket, match-cut to the dark brown jacket, match-cut to the soft beige jacket. [12–15s] Slow overhead reveal of all three jackets fanned side-by-side (black, brown, beige) highlighting their pointed collars and silver zippers, lower-left corner clear. Pure close-mic tactile ASMR SFX only (grain brush, metal zipper, snap click, fabric laydown). No dialogue, no on-screen text, no captions, no UI, no music.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S09-KB5-E   10 GIÂY CHỌN ÁO RA PHỐ TỐI NAY (GRWM)
+Ảnh tham chiếu (4 ảnh): MODEL_NAM.png  •  S09-TK01.png  •  S09-SP02-Nau.png  •  S09-SP03-Be.png
+
+0–3 giây  |  Trong phòng ánh sáng ấm, mẫu nam mặc áo thun trắng cầm 2 móc áo màu nâu và be đưa về phía ống kính.
+Lời đọc  ─  Chuẩn bị ra phố mà phân vân không biết khoác màu nâu hay màu be?
+
+3–7 giây  |  Cắt chuyển cảnh mẫu đã khoác bản màu nâu trầm, chỉnh nhẹ cổ bẻ và cổ tay có nút bạc trước cửa.
+Lời đọc  ─  Tối đi cà phê với bạn thì mình chọn nâu trầm cho ấm và dễ phối quần tối màu.
+
+7–12 giây |  Bước ra phố có ánh đèn vàng ấm, rồi chuyển cảnh ban ngày tươi sáng trong bản màu be trẻ trung.
+Lời đọc  ─  Còn ban ngày muốn sáng mặt, gọn gàng hơn thì lên ngay bản màu be này nhé.
+
+12–15 giây|  Mẫu dừng nhìn ống kính cười thân thiện, để trống góc trái dưới.
+Lời đọc  ─  Cả 3 màu đen, nâu, be mình gắn sẵn trong giỏ hàng góc trái nha.
+
+PROMPT GOOGLE FLOW (R2V - 15s - 9:16)
+Vertical 9:16 TikTok Shop Get-Ready-With-Me fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the man; preserve exact facial identity, realistic proportions, and hairstyle. Eye-level 50mm lens, waist-up or three-quarter framing. Use ONLY the brown and beige jackets from the product references; ignore all brand text, logos, and color labels, zero text on garments. Match exact pebbled faux-leather texture, pointed shirt collar, horizontal chest yoke seam, silver metal center zipper, welt side pockets, flat straight hem, and single round silver cuff snap. [0–3s] Cozy modern bedroom in warm window light: man in a plain white crew-neck tee holds up the brown jacket and beige jacket on wooden hangers toward camera. [3–7s] Dynamic match-cut to him wearing the dark brown jacket unzipped over the white tee and black trousers, smoothing the collar and cuff before opening the door. [7–12s] Step onto an evening cafe street with warm golden bokeh lights in the brown jacket, then crisp motion cut to bright daytime street in the soft beige jacket. [12–15s] He pauses waist-up, smiling warmly at camera with lower-left corner clear. Subtle hanger clink, fabric movement, and gentle street ambience. No dialogue, no on-screen text, no captions, no UI, no music.

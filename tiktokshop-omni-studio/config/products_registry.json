@@ -1,0 +1,125 @@
+{
+  "products": [
+    {
+      "code": "S01",
+      "slug": "S01-ao-len-rach-xuoc",
+      "name": "Áo len cổ tròn rách xước",
+      "drive_folder_id": "1nEsSj8uGCTFRgpzyYimKl7exfL-IVqAy",
+      "category": "unisex",
+      "existing_images": 7,
+      "existing_videos": 2,
+      "wave": "wave_2_upgrade",
+      "notes": "Hai video cũ có chữ giá/đặt trước -> dựng Omni mới từ ảnh SP/CT sạch không chữ."
+    },
+    {
+      "code": "S02",
+      "slug": "S02-ao-khoac-kaki-seixido",
+      "name": "Áo khoác kaki cài nút SEIXIDO",
+      "drive_folder_id": "15dzv8rEAyvjWbWX3IBfwMPJWrn2qscQ0",
+      "category": "nam",
+      "existing_images": 14,
+      "existing_videos": 2,
+      "wave": "wave_2_upgrade",
+      "notes": "Loại bỏ QC01/QC02 có giá khuyến mãi khi chọn ảnh tham chiếu."
+    },
+    {
+      "code": "S03",
+      "slug": "S03-blazer-den-chuoi-hat",
+      "name": "Blazer đen ánh kim đính chuỗi hạt",
+      "drive_folder_id": "1LmJ29IUJ2R84vLwrGvnZv4aGfm715cJa",
+      "category": "nam",
+      "existing_images": 10,
+      "existing_videos": 7,
+      "wave": "wave_2_upgrade",
+      "notes": "Đã có nhiều video sẵn; ưu tiên giữ đúng vị trí chuỗi hạt và hàng nút khi dùng Omni Flash."
+    },
+    {
+      "code": "S04",
+      "slug": "S04-ao-dai-tay-retro-loang",
+      "name": "Áo dài tay retro loang màu",
+      "drive_folder_id": "1QCZBiinJcXOp3XyWJbMJcHv7Dp4nTFTs",
+      "category": "unisex",
+      "existing_images": 12,
+      "existing_videos": 0,
+      "wave": "wave_1_no_video",
+      "notes": "Ưu tiên Đợt 1 (chưa có video). Có 2 màu đen xám và kem xám cực hợp kịch bản chọn A/B."
+    },
+    {
+      "code": "S05",
+      "slug": "S05-ao-khoac-tweed-den",
+      "name": "Áo khoác tweed đen ánh kim",
+      "drive_folder_id": "1cRz-yNOWXCy1sEE0JnjBUZtNnHkVrAUN",
+      "category": "nam",
+      "existing_images": 2,
+      "existing_videos": 0,
+      "wave": "wave_1_no_video",
+      "notes": "Mới có 2 ảnh TK01/TK02; nên bổ sung ảnh sạch trước khi render hàng loạt."
+    },
+    {
+      "code": "S06",
+      "slug": "S06-ao-khoa-keo-ngan-co",
+      "name": "Áo dài tay khóa kéo ngắn ở cổ",
+      "drive_folder_id": "1t2GPplAf0qoB3VH4bNqt1hFu19xntcYJ",
+      "category": "unisex",
+      "existing_images": 16,
+      "existing_videos": 5,
+      "wave": "wave_2_upgrade",
+      "notes": "4 màu rất rõ (trắng, xám, đen, navy) + ảnh SP/CT sạch."
+    },
+    {
+      "code": "S07",
+      "slug": "S07-giay-derby-de-day",
+      "name": "Giày Derby đen đế dày",
+      "drive_folder_id": "1HfSWOTxjVWdjXsTCpWRS3xzWCgsi1bXJ",
+      "category": "nam",
+      "existing_images": 15,
+      "existing_videos": 1,
+      "wave": "wave_2_upgrade",
+      "notes": "Nhấn mạnh góc ngang rãnh đế dày và cách phối quần denim ống rộng."
+    },
+    {
+      "code": "S08",
+      "slug": "S08-ao-vest-co-dung",
+      "name": "Áo vest đen cổ đứng cài nút",
+      "drive_folder_id": "1kozv3C0rnr0NGFklW8MC4XB5ilehJoIY",
+      "category": "nam",
+      "existing_images": 4,
+      "existing_videos": 1,
+      "wave": "wave_2_upgrade",
+      "notes": "Đối chiếu kỹ hàng đinh nhỏ ở cổ và hàng nút từ TK03."
+    },
+    {
+      "code": "S09",
+      "slug": "S09-ao-khoac-seixido-van-da",
+      "name": "Áo khoác SEIXIDO vân da khóa kéo",
+      "drive_folder_id": "1J3wkVLzPPspMmlmfUpy-XkXyPn-YyxRH",
+      "category": "nam",
+      "existing_images": 5,
+      "existing_videos": 0,
+      "wave": "wave_1_no_video",
+      "notes": "Ưu tiên Đợt 1 (0 video). Có 3 màu đen/nâu/be; lưu ý tránh khẳng định da thật trong voiceover."
+    },
+    {
+      "code": "S10",
+      "slug": "S10-sweater-polo",
+      "name": "Sweater cổ polo phối màu",
+      "drive_folder_id": "1VVAlRFOPq_SS-dMGwjuK0bxAf9QD0Azc",
+      "category": "unisex",
+      "existing_images": 10,
+      "existing_videos": 0,
+      "wave": "wave_1_no_video",
+      "notes": "ĐÃ LÊN XONG 5 KỊCH BẢN + JOBS.JSON MẪU. Gồm 3 dòng: Cổ denim RAINDROP, Cổ nâu HEAVEN BOUTIQUE, Viền cong sporty. TK01 và TK02 trùng nội dung."
+    },
+    {
+      "code": "S11",
+      "slug": "S11-mau-san-pham-moi",
+      "name": "[Mẫu] Tên sản phẩm S11",
+      "drive_folder_id": "1uQlcKut32N-4ztDG2Thj4RruW2Y_hxlB",
+      "category": "unisex",
+      "existing_images": 0,
+      "existing_videos": 0,
+      "wave": "wave_3_new",
+      "notes": "Thư mục mẫu chuẩn 4 thư mục con đã dựng trên Drive."
+    }
+  ]
+}

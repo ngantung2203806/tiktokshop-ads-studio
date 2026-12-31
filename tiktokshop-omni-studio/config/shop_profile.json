@@ -1,0 +1,96 @@
+{
+  "studio_name": "TikTok Shop Omni Flash 15s Production System",
+  "version": "1.0",
+  "drive": {
+    "root_folder_id": "1U9IDz9tqyUYebiOfgEtufshQTbdV-ooT",
+    "root_folder_name": "sản phẩm ",
+    "shared_models_folder_id": "1kVIBE-KdOOmpzF68gerT4iWnKhmwl2Rf",
+    "shared_models_folder_name": "00 - Bộ Model Dùng Chung (S11+)",
+    "sop_folder_id": "1KDrudq6d2B6YFMfPoiUsJSazedS_8Sj_",
+    "s01_s10_sheet_id": "1OSMLxJs8Qv1cPprIlFkNh0E-677Q2bWUPQbYxIlPN_M",
+    "s11_plus_sheet_id": "1B3Fm_JBpAPqdpAjmuFmQ4NaPHqLmbGJKW0BazXjCm7Q"
+  },
+  "shared_models": {
+    "local_dir": "00_MODELS",
+    "female": {
+      "filename": "MODEL_NU.png",
+      "drive_file_id": "1wWWkAwK2XcHEC3Mwo91DaJov2kcC5DIP",
+      "drive_original_name": "Woman_studio_portrait_editing_30410dd4.png",
+      "optional_34_filename": "MODEL_NU_34.png",
+      "identity_anchor_en": "young Vietnamese woman from the female reference image with long wavy dark brown hair, plain cream crew-neck t-shirt, bright friendly smile, oval face, natural waist-up proportions"
+    },
+    "male": {
+      "filename": "MODEL_NAM.png",
+      "drive_file_id": "1oihaYD6vm1lKEjjox-b5vN_-Sdfe1c73",
+      "drive_original_name": "Young_man_standing_in_studio_ea90a68d.png",
+      "optional_34_filename": "MODEL_NAM_34.png",
+      "identity_anchor_en": "young Vietnamese man from the male reference image with short textured natural black side-parted hair, warm natural skin texture, clean-shaven, friendly subtle smile, balanced proportions"
+    },
+    "proportion_lock_rules": [
+      "Eye-level 50mm standard portrait lens (zero wide-angle distortion)",
+      "Waist-up or three-quarter framing whenever faces appear (avoid tiny distant faces)",
+      "Neutral plain crew-neck base tee in reference portraits so collars never clash",
+      "Never use celebrity, idol, or supermodel prompt keywords"
+    ]
+  },
+  "omni_flash": {
+    "model": "gemini-omni-1.2-flash",
+    "aspect_ratio": "9:16",
+    "duration_seconds": 15,
+    "default_resolution": "360p",
+    "test_resolution": "360p",
+    "final_resolution": "360p",
+    "upscale_recommended_after_render": true,
+    "max_reference_images": 6,
+    "audio_mode": "bgm_sfx_only_no_dialogue",
+    "on_screen_text_mode": "post_production_capcut",
+    "generate_video_script": "scripts/video/generate_video.py"
+  },
+  "asset_filtering_rules": {
+    "include_prefixes": ["SP", "TK", "CT"],
+    "reference_only_prefixes": ["MD"],
+    "exclude_from_omni_prefixes": ["QC"],
+    "note": "Loại bỏ ảnh QC có chữ giá/sale khi đưa vào Omni Flash để tránh AI bị lặp chữ lỗi."
+  },
+  "five_script_matrix": [
+    {
+      "code": "A",
+      "label": "KB1 - Hook tính năng / Chi tiết ăn tiền",
+      "goal": "Giữ chân 3s đầu bằng thao tác vật lý nổi bật (kéo khóa, cài nút, chất liệu, chi tiết cổ/viền)",
+      "cast_rule_nam": "MODEL_NAM chính",
+      "cast_rule_unisex": "MODEL_NU + MODEL_NAM"
+    },
+    {
+      "code": "B",
+      "label": "KB2 - Cặp đôi / Unisex / Góc nhìn người đi cùng",
+      "goal": "Tăng AOV (mua combo 2 chiếc) hoặc tăng tương tác qua tương tác Nam–Nữ tự nhiên",
+      "cast_rule_nam": "MODEL_NAM mặc sản phẩm + MODEL_NU đi cùng / khen dáng / tặng quà",
+      "cast_rule_unisex": "MODEL_NU + MODEL_NAM mặc cặp 2 màu"
+    },
+    {
+      "code": "C",
+      "label": "KB3 - Hack dáng / Giải quyết nỗi lo người mặc",
+      "goal": "Xử lý rào cản mua online (sợ thùng thình, sợ ngắn/dài, sợ khó phối) bằng góc gương 3/4",
+      "cast_rule_nam": "MODEL_NAM chính (có thể kèm ảnh 3/4 nếu còn slot)",
+      "cast_rule_unisex": "MODEL_NU hoặc MODEL_NAM chính"
+    },
+    {
+      "code": "D",
+      "label": "KB4 - ASMR soi cận chất vải & Bảng màu",
+      "goal": "Tạo niềm tin chất lượng thật (macro đường may, khóa, thêu) + nhá nhanh các màu bán chạy (<= 6 ảnh/lượt hoặc extension 8s+7s)",
+      "cast_rule_nam": "0-5s tay macro + 5-15s MODEL_NAM lên các màu",
+      "cast_rule_unisex": "0-5s tay macro + 5-15s MODEL_NU & MODEL_NAM luân phiên 4 màu đại diện"
+    },
+    {
+      "code": "E",
+      "label": "KB5 - GRWM Ngữ cảnh thực tế / Dịp mặc & Mùa vụ",
+      "goal": "Đặt sản phẩm vào tình huống thật (đi làm, đi cà phê, đi tiệc, Noel/Tết) để khách hình dung ngay lúc mặc",
+      "cast_rule_nam": "MODEL_NAM chính + MODEL_NU bối cảnh",
+      "cast_rule_unisex": "MODEL_NU + MODEL_NAM theo 2 bối cảnh"
+    }
+  ],
+  "ab_testing_48h": {
+    "metrics": ["Lượt xem", "Tỷ lệ xem >= 3 giây", "Tỷ lệ bấm sản phẩm", "Đơn trên lượt bấm"],
+    "rule": "Đo sau đủ 48 giờ. Chỉ đổi Hook 0-3s (Mở A vs Mở B) và giữ nguyên 12s còn lại khi test lặp lại."
+  }
+}

@@ -1,0 +1,63 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+
+# Node & HyperFrames build/cache directories
+node_modules/
+.hyperframes/
+.thumbnails/
+.waveform-cache/
+.media/
+
+# Secrets & local environment files
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Heavy media binaries, raw renders, audio tracks & temp workspaces
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.flac
+s4-tiktok-video/work/
+s4-tiktok-video/work_v2/
+s4-tiktok-video/work_v3/
+s4-tiktok-video/output/
+s4-tiktokshop-video/renders/
+s4-tiktokshop-video/assets/bgm/
+s4-tiktokshop-video/assets/sfx/
+s4-tiktokshop-video/assets/voice/
+tiktokshop-flow-pipeline/04_raw_assets/*.mp4
+tiktokshop-flow-pipeline/04_raw_assets/*.mov
+tiktokshop-flow-pipeline/05_audio_subs/*.mp3
+tiktokshop-flow-pipeline/05_audio_subs/*.wav
+tiktokshop-flow-pipeline/06_exports/*.mp4
+tiktokshop-omni-studio/products/*/outputs/*.mp4
+
+# Heavy ML model caches, trained bundles, remediated outputs & feedback logs
+tiktokshop-aigc-compliance/artifacts/cache/
+tiktokshop-aigc-compliance/artifacts/remediated/
+*.joblib
+tiktokshop-aigc-compliance/data/*.jsonl
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

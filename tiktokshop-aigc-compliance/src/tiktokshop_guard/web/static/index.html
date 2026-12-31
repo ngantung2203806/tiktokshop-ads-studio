@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Shop AIGC Guard v2 — Kiểm duyệt, Tự sửa Video &amp; Kháng nghị</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #121821;
+      --surface-2: #18212d;
+      --border: #263244;
+      --text: #eef2f6;
+      --muted: #93a1b5;
+      --accent: #22d3ee;
+      --accent-2: #fe2c55;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --orange: #f97316;
+      --red: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #162235 0%, var(--bg) 48%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 20, 0.90);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; color: #0b0f14; font-size: 15px;
+    }
+    .brand h1 { margin: 0; font-size: 16.5px; font-weight: 700; }
+    .brand p { margin: 0; font-size: 11.5px; color: var(--muted); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(34, 211, 238, 0.14); color: var(--accent); border-color: rgba(34, 211, 238, 0.45);
+    }
+    main { max-width: 1320px; margin: 0 auto; padding: 22px 20px 60px; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 390px 1fr; gap: 20px; align-items: start; }
+    .grid-half { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 960px) { .grid-2, .grid-half { grid-template-columns: 1fr; } }
+    .dropzone {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 22px 14px;
+      text-align: center; cursor: pointer; background: var(--surface-2);
+    }
+    .dropzone.dragover { border-color: var(--accent); background: rgba(34, 211, 238, 0.08); }
+    .dropzone strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .dropzone span { font-size: 12px; color: var(--muted); }
+    video.preview {
+      width: 100%; max-height: 290px; border-radius: 10px; background: #000;
+      margin-top: 12px; display: none;
+    }
+    .control-group { margin-top: 14px; display: flex; flex-direction: column; gap: 9px; }
+    .toggle-row {
+      display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      cursor: pointer; font-size: 12.5px;
+    }
+    .toggle-row input { margin-top: 3px; accent-color: var(--accent); }
+    .toggle-row small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .input-field, select.input-field, textarea.input-field {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 13px; font-family: inherit;
+    }
+    .btn-primary {
+      width: 100%; margin-top: 14px; padding: 11px 16px; border: none; border-radius: 10px;
+      font-size: 13.5px; font-weight: 700; color: #091017;
+      background: linear-gradient(90deg, var(--accent), #38bdf8); cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .btn-danger {
+      background: rgba(239,68,68,0.14); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 8px; padding: 5px 10px; font-size: 11.5px; cursor: pointer;
+    }
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 800px) { .cards-3 { grid-template-columns: 1fr; } }
+    .stat-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .stat-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 20px; font-weight: 800; margin-top: 5px; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-safe { background: rgba(16,185,129,0.18); color: #34d399; }
+    .badge-warning { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .badge-high { background: rgba(249,115,22,0.2); color: #fb923c; }
+    .badge-critical { background: rgba(239,68,68,0.2); color: #f87171; }
+    .badge-info { background: rgba(34,211,238,0.16); color: var(--accent); }
+
+    .gauge-wrap {
+      display: flex; align-items: center; gap: 18px; margin-top: 12px; padding: 14px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; flex-wrap: wrap;
+    }
+    .finding-item {
+      border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px;
+      padding: 13px; margin-top: 9px;
+    }
+    .finding-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .finding-ev { font-size: 12.5px; color: #d4dde8; margin-top: 7px; }
+    .finding-fix { font-size: 12.5px; color: #86efac; margin-top: 5px; }
+    .section-title {
+      font-size: 14.5px; font-weight: 700; margin: 20px 0 9px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .kf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+    .kf-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; font-size: 11px; }
+    .kf-card img { width: 100%; display: block; aspect-ratio: 9 / 16; object-fit: cover; background: #000; }
+    .kf-body { padding: 7px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .bar-track { height: 7px; border-radius: 99px; background: #223042; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--orange)); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
+    .hidden { display: none !important; }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(0,0,0,0.25);
+      border-top-color: #091017; border-radius: 50%; animation: spin 0.8s linear infinite;
+      vertical-align: middle; margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    pre.codebox {
+      background: #090d12; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      font-size: 12px; white-space: pre-wrap; max-height: 280px; overflow: auto; color: #cbd5e1;
+    }
+    .quick-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .rule-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .rule-chip {
+      display: inline-flex; align-items: center; gap: 5px; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; font-size: 12px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <div class="logo-badge">TG2</div>
+        <div>
+          <h1>TikTok Shop AIGC Guard v2</h1>
+          <p>Kiểm duyệt theo điểm kênh (CHR) · Học từ Án phạt · Tự động sửa Video · Hồ sơ Kháng nghị</p>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="audit" onclick="switchTab('audit')">1. Kiểm tra Video</button>
+        <button class="tab-btn" data-tab="autofix" onclick="switchTab('autofix')">2. Tự động sửa (Auto-Fix)</button>
+        <button class="tab-btn" data-tab="feedback" onclick="switchTab('feedback')">3. Phản hồi Án phạt &amp; Học lại</button>
+        <button class="tab-btn" data-tab="appeal" onclick="switchTab('appeal')">4. Hồ sơ Kháng nghị</button>
+        <button class="tab-btn" data-tab="models" onclick="switchTab('models')">5. Mô hình ML &amp; Bộ luật</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: AUDIT -->
+    <section id="tab-audit">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="videoInput" accept=".mp4,.mov,.mkv,.webm" hidden />
+            <strong>Kéo thả hoặc chọn file Video MP4</strong>
+            <span id="fileLabel">Chỉ cần file video — tự động nhận diện tiếp thị &amp; quét AIGC</span>
+          </div>
+          <video id="videoPreview" class="preview" controls></video>
+
+          <div class="control-group">
+            <div class="stat-card" style="padding:11px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="field-label" style="margin:0;">Điểm sức khỏe kênh (CHR): <strong id="chrValLabel" style="color:var(--accent)">200</strong>/200</span>
+                <span id="chrTierBadge" class="badge badge-safe">Tiêu chuẩn</span>
+              </div>
+              <input type="range" id="chrScore" min="0" max="200" step="5" value="200" style="width:100%;margin-top:8px;" oninput="updateChrDisplay()" />
+              <select id="riskMode" class="input-field" style="margin-top:8px;">
+                <option value="auto">Chế độ bảo vệ: Tự động theo điểm CHR</option>
+                <option value="standard">Tiêu chuẩn (Standard — kênh khỏe)</option>
+                <option value="strict">Siết chặt (Strict — cảnh báo sớm)</option>
+                <option value="recovery">Khôi phục kênh (Recovery — bảo vệ tối đa)</option>
+              </select>
+            </div>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="declaredAiToggle" />
+              <div>
+                <strong>Sẽ bật công tắc "Nội dung do AI tạo" khi đăng</strong>
+                <small>Bắt buộc trên TikTok Shop nếu video dùng giọng AI, ảnh/cảnh AI hoặc avatar AI.</small>
+              </div>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="enableAsr" checked />
+              <div>
+                <strong>Phân tích lời thoại tiếng Việt (Whisper ASR)</strong>
+                <small>Bắt lỗi thổi phồng công dụng, giá lẻ cố định, CTA giỏ hàng theo mốc giây.</small>
+              </div>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="enableOcr" checked />
+              <div>
+                <strong>Quét chữ &amp; watermark khung hình (EasyOCR)</strong>
+                <small>Đọc chữ overlay trên video và phát hiện logo nền tảng/công cụ AI ngoài.</small>
+              </div>
+            </label>
+            <div class="stat-card" style="padding:11px;">
+              <label class="field-label" style="margin-bottom:5px;">AI Đám mây bổ sung (Tùy chọn)</label>
+              <select id="llmProvider" class="input-field" onchange="onCloudProviderChange()">
+                <option value="none">Chỉ chạy cục bộ miễn phí (Offline ML + DSP)</option>
+                <option value="gemini">Google Gemini Multimodal (Video gốc)</option>
+                <option value="openai">OpenAI / GPT-4o Vision (Keyframes + Transcript)</option>
+              </select>
+              <input type="password" id="geminiKey" class="input-field hidden" style="margin-top:8px;" placeholder="Nhập GEMINI_API_KEY (hoặc để trống nếu đã có .env)" />
+              <div id="openaiFields" class="hidden" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+                <input type="password" id="openaiKey" class="input-field" placeholder="Nhập OPENAI_API_KEY (hoặc để trống nếu đã có .env)" />
+                <input type="text" id="openaiModel" class="input-field" value="gpt-4o-mini" placeholder="Model OpenAI (vd: gpt-4o-mini, gpt-4.1-mini)" />
+              </div>
+            </div>
+          </div>
+
+          <button id="auditBtn" class="btn-primary" onclick="runAudit()" disabled>Phân tích &amp; Kiểm tra Chính sách</button>
+          <p id="statusMsg" style="font-size:12px;color:var(--muted);margin-top:8px;"></p>
+        </div>
+
+        <div class="panel">
+          <div id="emptyState" style="text-align:center;padding:60px 20px;color:var(--muted);">
+            <h2 style="margin:0 0 8px;color:var(--text);font-size:19px;">Sẵn sàng kiểm duyệt video trước khi đăng TikTok Shop</h2>
+            <p style="max-width:540px;margin:0 auto;font-size:13px;">
+              Hệ thống trích xuất metadata C2PA, phân tích chuyển động khung hình, phổ giọng AI TTS dưới nhạc nền, nhận dạng lời thoại &amp; chữ OCR tiếng Việt, sau đó chấm điểm rủi ro theo sức khỏe kênh (CHR) và gợi ý tự động sửa hoặc kháng nghị.
+            </p>
+          </div>
+
+          <div id="reportBody" class="hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <div>
+                <h2 id="rFilename" style="margin:0;font-size:17.5px;"></h2>
+                <span id="rMetaLine" style="font-size:12px;color:var(--muted);"></span>
+              </div>
+              <div style="display:flex;gap:7px;">
+                <button class="btn-secondary" onclick="downloadJson()">Tải JSON</button>
+                <button class="btn-secondary" onclick="downloadMarkdown()">Tải Báo cáo MD</button>
+              </div>
+            </div>
+
+            <div class="cards-3">
+              <div class="stat-card">
+                <div class="stat-label">Video Tiếp Thị TikTok Shop</div>
+                <div class="stat-val" id="rPromoVal">-</div>
+                <div class="stat-sub" id="rPromoSub">-</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Nội Dung Do AI Tạo (AIGC)</div>
+                <div class="stat-val" id="rAigcVal">-</div>
+                <div class="stat-sub" id="rAigcSub">-</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Dự Báo Trừ Điểm (CHR)</div>
+                <div class="stat-val" id="rPtsVal">-</div>
+                <div class="stat-sub" id="rStatusBadge">-</div>
+              </div>
+            </div>
+
+            <div class="gauge-wrap">
+              <svg width="102" height="102" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#243041" stroke-width="11"></circle>
+                <circle id="gaugeArc" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="11"
+                  stroke-dasharray="314.16" stroke-dashoffset="314.16" stroke-linecap="round"
+                  transform="rotate(-90 60 60)"></circle>
+                <text id="gaugeText" x="60" y="66" text-anchor="middle" fill="#eef2f6" font-size="26" font-weight="800">0</text>
+              </svg>
+              <div style="flex:1;min-width:240px;">
+                <div style="font-size:12.5px;color:var(--muted);" id="rModeLine">Điểm rủi ro tổng hợp (0 - 100)</div>
+                <div id="rSummaryText" style="font-size:14px;font-weight:600;margin-top:4px;"></div>
+                <div class="quick-actions">
+                  <button class="btn-secondary" onclick="sendCurrentToFix()">Tự động sửa video này →</button>
+                  <button class="btn-secondary" onclick="sendCurrentToFeedback()">Video bị TikTok phạt? Dạy lại AI →</button>
+                  <button class="btn-secondary" onclick="sendCurrentToAppeal()">Bị quét nhầm? Tạo Hồ sơ Kháng nghị →</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">Xác suất rủi ro theo từng nhóm chính sách (ML Multi-Label)</div>
+            <div class="metrics-grid" id="rCategoryBars"></div>
+
+            <div class="section-title">
+              <span>Cảnh báo &amp; Vi phạm chính sách phát hiện được</span>
+              <span id="rFindingCount" class="badge badge-info">0 lỗi</span>
+            </div>
+            <div id="rFindingsList"></div>
+
+            <div class="section-title">Checklist hành động trước khi bấm đăng</div>
+            <ul id="rChecklist" style="margin:0;padding-left:20px;font-size:13px;"></ul>
+
+            <div class="section-title">Chỉ số Kỹ thuật AI (Visual, Audio TTS &amp; Metadata)</div>
+            <div class="metrics-grid" id="rForensicsGrid"></div>
+
+            <div class="section-title">Khung hình trích xuất &amp; Văn bản OCR</div>
+            <div class="kf-grid" id="rKeyframes"></div>
+
+            <div class="section-title">Lời thoại nhận dạng (Whisper ASR) &amp; Giải thích Mô hình ML</div>
+            <div class="grid-half">
+              <div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:5px;">Lời thoại trích xuất</div>
+                <pre id="rTranscript" class="codebox"></pre>
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:5px;">Top đặc trưng tác động từ Mô hình ML</div>
+                <div id="rDrivers"></div>
+              </div>
+            </div>
+
+            <div id="rGeminiBox" class="hidden">
+              <div class="section-title">Đánh giá chuyên sâu từ Gemini Multimodal</div>
+              <pre id="rGeminiText" class="codebox"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AUTO-FIX REMEDIATION -->
+    <section id="tab-autofix" class="hidden">
+      <div class="grid-2">
+        <div class="panel">
+          <h2 style="margin:0 0 6px;font-size:17px;">Tự động khắc phục lỗi trên Video (FFmpeg Auto-Fix)</h2>
+          <p style="margin:0 0 14px;font-size:12.5px;color:var(--muted);">Tự động dọn metadata AI, crop sạch góc delogo/watermark, tắt tiếng câu thoại cấm theo timestamp, chèn nhãn khai báo AI và chèn xen clip quay sản phẩm thật.</p>
+
+          <label class="field-label">1. Video MP4 cần sửa (mặc định dùng video đang chọn ở Tab 1 nếu đã tải lên)</label>
+          <input type="file" id="fixVideoInput" class="input-field" accept=".mp4,.mov,.mkv,.webm" />
+          <div id="fixSelectedNote" style="font-size:11.5px;color:var(--accent);margin-top:4px;"></div>
+
+          <label class="field-label" style="margin-top:12px;">2. Clip quay sản phẩm thật để chèn xen kẽ (tùy chọn — tối đa 3 clip chữa lỗi AIGC-03)</label>
+          <input type="file" id="realClipsInput" class="input-field" accept=".mp4,.mov,.mkv,.webm" multiple />
+
+          <div class="control-group">
+            <label class="toggle-row">
+              <input type="checkbox" id="optStripMeta" checked />
+              <div><strong>Xóa sạch metadata/tag công cụ AI (-map_metadata -1)</strong><small>Loại bỏ tag Kling/Runway/Sora/encoder cũ trong container MP4.</small></div>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="optCropCorners" checked />
+              <div><strong>Zoom-crop 12% sạch góc/viền khi phát hiện delogo hoặc watermark</strong><small>Loại bỏ vùng làm mờ góc thô và logo nền tảng ngoài.</small></div>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="optAddBadge" checked />
+              <div><strong>Chèn nhãn khai báo minh bạch AI trong vùng an toàn TikTok</strong><small>Tự động gắn nhãn rõ ràng giúp thỏa mãn yêu cầu AIGC-01.</small></div>
+            </label>
+            <input type="text" id="optBadgeText" class="input-field" value="Nội dung có sử dụng AI · Xem sản phẩm tại giỏ hàng" />
+            <label class="toggle-row">
+              <input type="checkbox" id="optMuteRisky" checked />
+              <div><strong>Tự động giảm âm (mute) đoạn lời thoại vi phạm MKT-01/02/03</strong><small>Căn theo mốc giây Whisper để tắt tiếng câu chốt giá mồi hoặc cam kết y tế.</small></div>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="optRefreshFp" />
+              <div><strong>Làm mới chữ ký video (chống gắn cờ MKT-04 Unoriginal)</strong><small>Chỉnh nhẹ màu sắc và tốc độ 1.03x để tránh trùng lặp khung hình.</small></div>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="optFixFast" />
+              <div><strong>Chế độ sửa nhanh (bỏ qua Whisper ASR / OCR khi kiểm tra lại)</strong><small>Nhanh hơn trên CPU; bỏ tích nếu muốn chạy full Whisper + OCR trước và sau khi sửa.</small></div>
+            </label>
+          </div>
+
+          <button id="fixBtn" class="btn-primary" onclick="runAutoFix()">Chạy Tự động sửa &amp; So sánh Trước / Sau</button>
+          <p id="fixStatusMsg" style="font-size:12px;color:var(--muted);margin-top:8px;"></p>
+        </div>
+
+        <div class="panel">
+          <div id="fixEmpty" style="text-align:center;padding:60px 20px;color:var(--muted);">
+            <h3 style="margin:0 0 8px;color:var(--text);">Kết quả Video Sau Khi Sửa (Before vs After)</h3>
+            <p style="font-size:13px;">Sau khi xử lý FFmpeg, hệ thống tự động chấm điểm lại bản video mới để bạn đối chiếu mức giảm rủi ro và tải về đăng ngay.</p>
+          </div>
+          <div id="fixResultBody" class="hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <h3 style="margin:0;">So sánh Trước &amp; Sau khi khắc phục</h3>
+              <a id="fixDownloadBtn" class="btn-primary" style="width:auto;margin:0;text-decoration:none;padding:9px 16px;" download>Tải Video Đã Sửa (.mp4)</a>
+            </div>
+            <div class="cards-3" style="margin-top:14px;">
+              <div class="stat-card"><div class="stat-label">Rủi ro TRƯỚC</div><div class="stat-val" id="fxBeforeScore">-</div><div class="stat-sub" id="fxBeforeStatus">-</div></div>
+              <div class="stat-card"><div class="stat-label">Rủi ro SAU khi sửa</div><div class="stat-val" id="fxAfterScore" style="color:var(--green)">-</div><div class="stat-sub" id="fxAfterStatus">-</div></div>
+              <div class="stat-card"><div class="stat-label">Mã lỗi đã xử lý</div><div class="stat-val" id="fxResolved" style="font-size:16px;">-</div><div class="stat-sub" id="fxRemaining">-</div></div>
+            </div>
+            <video id="fxPreviewVideo" class="preview" style="display:block;max-height:360px;" controls></video>
+            <div class="section-title">Các thao tác đã áp dụng</div>
+            <ul id="fxActionsList" style="margin:0;padding-left:20px;font-size:13px;"></ul>
+            <div id="fxMutedWrap" class="hidden">
+              <div class="section-title">Các đoạn lời thoại đã tắt tiếng &amp; câu thay thế gợi ý</div>
+              <div id="fxMutedList"></div>
+            </div>
+            <div class="section-title">Lưu ý bổ sung trước khi đăng lại</div>
+            <ul id="fxManualList" style="margin:0;padding-left:20px;font-size:13px;color:#fde68a;"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FEEDBACK LOOP & RETRAIN -->
+    <section id="tab-feedback" class="hidden">
+      <div class="grid-2">
+        <div class="panel">
+          <h2 style="margin:0 0 6px;font-size:17px;">Ghi nhận Án phạt Thực tế từ TikTok Shop (Feedback Loop)</h2>
+          <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">Tải ảnh chụp thông báo vi phạm hoặc dán lý do từ Seller/Creator Center. Hệ thống sẽ trích xuất mã lỗi và dạy lại mô hình ML với trọng số cao hơn (4x–6x).</p>
+
+          <label class="field-label">Bước 1: Ảnh chụp thông báo phạt TikTok Shop (tùy chọn — OCR đọc tự động)</label>
+          <input type="file" id="ticketImgInput" class="input-field" accept=".png,.jpg,.jpeg,.webp" />
+          <label class="field-label" style="margin-top:10px;">Hoặc dán nội dung thông báo lỗi từ TikTok Shop:</label>
+          <textarea id="ticketTextInput" class="input-field" rows="3" placeholder="Ví dụ: Video bị gỡ giỏ hàng và trừ 6 điểm do Nội dung AI chất lượng thấp / Sản phẩm không khớp..."></textarea>
+          <button class="btn-secondary" style="margin-top:8px;width:100%;" onclick="parseTicket()">Đọc &amp; Phân tích Thông báo Vi phạm (OCR / Parser)</button>
+          <div id="ticketParseResult" style="font-size:12px;color:var(--accent);margin-top:6px;"></div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+          <label class="field-label">Bước 2: Video tương ứng (để trống nếu dùng chính video vừa kiểm tra ở Tab 1)</label>
+          <input type="file" id="fbVideoInput" class="input-field" accept=".mp4,.mov,.mkv,.webm" />
+          <div id="fbLinkedNote" style="font-size:11.5px;color:var(--green);margin-top:4px;"></div>
+
+          <div class="grid-half" style="margin-top:10px;">
+            <div>
+              <label class="field-label">Kết quả từ TikTok Shop</label>
+              <select id="fbOutcome" class="input-field">
+                <option value="points_deducted">Bị trừ điểm vi phạm</option>
+                <option value="cart_removed">Bị gỡ giỏ hàng / link sản phẩm</option>
+                <option value="low_reach">Bị bóp tương tác / hạn chế đề xuất</option>
+                <option value="account_restricted">Bị hạn chế bán hàng / khóa Affiliate</option>
+                <option value="passed">Đăng đạt / Không bị phạt</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Số điểm bị trừ</label>
+              <input type="number" id="fbPoints" class="input-field" min="0" max="48" value="4" />
+            </div>
+          </div>
+
+          <label class="field-label" style="margin-top:10px;">Mã lỗi TikTok Shop (chọn các lỗi áp dụng):</label>
+          <div class="rule-chips" id="fbRuleChips"></div>
+
+          <div class="control-group">
+            <label class="toggle-row">
+              <input type="checkbox" id="fbFalsePositive" />
+              <div><strong>Đây là ca bị quét nhầm / đã kháng nghị thành công</strong><small>Giúp mô hình giảm cảnh báo giả cho các video tương tự.</small></div>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="fbAutoRetrain" checked />
+              <div><strong>Tự động huấn luyện lại mô hình ML ngay sau khi lưu</strong><small>Cập nhật trọng số cho cả 3 mô hình chính và 4 mô hình nhóm lỗi.</small></div>
+            </label>
+          </div>
+
+          <button id="fbSubmitBtn" class="btn-primary" onclick="submitFeedback()">Lưu Án phạt Thực tế &amp; Nâng cấp AI</button>
+          <p id="fbStatusMsg" style="font-size:12px;color:var(--muted);margin-top:8px;"></p>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="margin:0;">Lịch sử Án phạt Thực tế &amp; Thống kê Kênh</h3>
+            <button class="btn-secondary" onclick="loadFeedbackList()">Làm mới</button>
+          </div>
+          <div class="cards-3" id="fbSummaryCards" style="margin-top:12px;"></div>
+          <div id="fbTableWrap" style="margin-top:14px;">Đang tải danh sách phản hồi...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: APPEAL KIT -->
+    <section id="tab-appeal" class="hidden">
+      <div class="grid-2">
+        <div class="panel">
+          <h2 style="margin:0 0 6px;font-size:17px;">Tạo Hồ sơ Kháng nghị TikTok Shop (Appeal Kit)</h2>
+          <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">Dùng khi video gốc của bạn bị hệ thống tự động quét nhầm (Unoriginal, Low Quality AIGC, Sai lệch giá/sản phẩm). Tự động tổng hợp bằng chứng kỹ thuật + đơn song ngữ Việt/Anh gửi trong 30 ngày.</p>
+
+          <div id="appealLinkedNote" style="font-size:12px;color:var(--accent);margin-bottom:10px;"></div>
+          <label class="field-label">Video cần kháng nghị (bỏ qua nếu dùng báo cáo từ Tab 1)</label>
+          <input type="file" id="appealVideoInput" class="input-field" accept=".mp4,.mov,.mkv,.webm" />
+
+          <div class="control-group">
+            <div><label class="field-label">Mã Ticket vi phạm (từ Seller/Creator Center)</label><input id="apTicketId" class="input-field" placeholder="VD: TTS-VN-20261211-88921" /></div>
+            <div><label class="field-label">Tên kênh / Gian hàng TikTok Shop</label><input id="apShopName" class="input-field" placeholder="VD: @thoitrangnam_s4" /></div>
+            <div><label class="field-label">Tên sản phẩm gắn giỏ hàng</label><input id="apProductName" class="input-field" placeholder="VD: Áo tay dài Retro Tie-Dye cổ khoét chữ V" /></div>
+            <div><label class="field-label">Giá niêm yết thực tế trên giỏ hàng (nếu bị lỗi giá)</label><input id="apPrice" class="input-field" placeholder="VD: 139.000đ (sau voucher sàn 125.000đ)" /></div>
+            <div><label class="field-label">Lý do bị TikTok báo lỗi</label><input id="apReason" class="input-field" placeholder="VD: Nội dung AI chất lượng thấp / Nội dung không nguyên bản" /></div>
+            <div><label class="field-label">Ghi chú nguồn quay dựng thật</label><textarea id="apNotes" class="input-field" rows="2" placeholder="VD: Toàn bộ ảnh/clip sản phẩm đều do shop tự chụp/quay tại studio, còn giữ file RAW gốc."></textarea></div>
+          </div>
+
+          <button id="appealBtn" class="btn-primary" onclick="runAppealKit()">Sinh Hồ sơ Kháng nghị &amp; Mẫu Đơn Song Ngữ</button>
+          <p id="appealStatusMsg" style="font-size:12px;color:var(--muted);margin-top:8px;"></p>
+        </div>
+
+        <div class="panel">
+          <div id="appealEmpty" style="text-align:center;padding:60px 20px;color:var(--muted);">
+            <h3 style="margin:0 0 8px;color:var(--text);">Hồ sơ Kháng nghị Chuẩn TikTok Shop</h3>
+            <p style="font-size:13px;">Hệ thống sẽ đánh giá xem video có đủ điều kiện kháng nghị hay nên tự động sửa trước, sau đó tạo đơn kháng nghị tiếng Việt + tiếng Anh cùng danh sách ảnh chứng từ cần đính kèm.</p>
+          </div>
+          <div id="appealBody" class="hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <h3 style="margin:0;">Kết quả Hồ sơ Kháng nghị</h3>
+              <button class="btn-secondary" onclick="downloadAppealMd()">Tải Hồ sơ (.md)</button>
+            </div>
+            <div id="apEligibilityBox" class="finding-item" style="border-color:rgba(34,211,238,0.45);margin-top:12px;"></div>
+            <div class="section-title">Bằng chứng kỹ thuật đo được từ video</div>
+            <ul id="apEvidenceList" style="margin:0;padding-left:20px;font-size:13px;"></ul>
+            <div class="section-title"><span>Mẫu đơn kháng nghị (Tiếng Việt)</span><button class="btn-secondary" onclick="copyText('apLetterVi')">Copy Tiếng Việt</button></div>
+            <pre id="apLetterVi" class="codebox"></pre>
+            <div class="section-title"><span>Appeal Draft (English)</span><button class="btn-secondary" onclick="copyText('apLetterEn')">Copy English</button></div>
+            <pre id="apLetterEn" class="codebox"></pre>
+            <div class="section-title">Danh sách chứng từ bắt buộc đính kèm</div>
+            <ul id="apAttachList" style="margin:0;padding-left:20px;font-size:13px;color:#86efac;"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: MODELS & POLICIES -->
+    <section id="tab-models" class="hidden">
+      <div class="panel" style="margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2 style="margin:0;font-size:17.5px;">Bộ Mô hình Học Máy Adaptive Ensemble (v2)</h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:12.5px;">3 mô hình Ensemble chính + 4 mô hình dự đoán từng nhóm lỗi TikTok Shop (tự động nạp trọng số cao cho dữ liệu án phạt thực tế).</p>
+          </div>
+          <button class="btn-secondary" onclick="retrainModels()">Huấn luyện lại toàn bộ mô hình</button>
+        </div>
+        <div id="modelMetricsContent" style="margin-top:16px;">Đang tải dữ liệu mô hình...</div>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin:0 0 6px;font-size:17.5px;">Danh mục Chính sách Bán hàng &amp; AIGC TikTok Shop</h2>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:12.5px;">9 nhóm quy tắc được đối chiếu tự động để bảo vệ điểm Creator Health Rating (CHR) và quyền gắn giỏ hàng.</p>
+        <div id="policyTableWrap">Đang tải bộ luật...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ALL_RULE_IDS = ["AIGC-01","AIGC-02","AIGC-03","UNENG-01","AIGC-04","AIGC-05","MKT-01","MKT-02","MKT-03","MKT-04"];
+    const CAT_LABELS = {
+      undisclosed_aigc: "Chưa khai báo AI / Dấu vết công cụ",
+      low_quality_aigc: "AI chất lượng thấp / Unoriginal",
+      misleading_claims: "Thổi phồng công dụng / Mạo danh",
+      price_or_product_risk: "Lệch giá / Sai lệch sản phẩm AI",
+    };
+
+    let selectedFile = null;
+    let lastReport = null;
+    let lastAppealKit = null;
+
+    // Init rule chips in Feedback tab
+    document.getElementById("fbRuleChips").innerHTML = ALL_RULE_IDS.map(rid =>
+      `<label class="rule-chip"><input type="checkbox" class="fb-rule-cb" value="${rid}" /> ${rid}</label>`
+    ).join("");
+
+    function switchTab(tab) {
+      document.querySelectorAll("section[id^='tab-']").forEach(el => el.classList.add("hidden"));
+      document.getElementById("tab-" + tab).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "models") { loadModelMetrics(); loadPolicies(); }
+      if (tab === "feedback") { loadFeedbackList(); refreshLinkedHints(); }
+      if (tab === "autofix" || tab === "appeal") { refreshLinkedHints(); }
+    }
+
+    function refreshLinkedHints() {
+      const fxNote = document.getElementById("fixSelectedNote");
+      fxNote.textContent = selectedFile ? `Đang liên kết sẵn video từ Tab 1: ${selectedFile.name}` : "";
+      const fbNote = document.getElementById("fbLinkedNote");
+      fbNote.textContent = lastReport ? `Đang có sẵn đặc trưng (34 features) từ báo cáo: ${lastReport.video_filename}` : "";
+      const apNote = document.getElementById("appealLinkedNote");
+      apNote.textContent = lastReport ? `Đang liên kết báo cáo kiểm duyệt của: ${lastReport.video_filename} (Risk ${lastReport.risk_score}/100)` : "";
+    }
+
+    function updateChrDisplay() {
+      const val = parseInt(document.getElementById("chrScore").value, 10);
+      document.getElementById("chrValLabel").textContent = val;
+      const b = document.getElementById("chrTierBadge");
+      if (val < 120) { b.className = "badge badge-critical"; b.textContent = "Khôi phục kênh"; }
+      else if (val < 160) { b.className = "badge badge-warning"; b.textContent = "Siết chặt"; }
+      else { b.className = "badge badge-safe"; b.textContent = "Tiêu chuẩn"; }
+    }
+
+    const dropzone = document.getElementById("dropzone");
+    const videoInput = document.getElementById("videoInput");
+    const videoPreview = document.getElementById("videoPreview");
+    const llmProviderSel = document.getElementById("llmProvider");
+    const geminiKeyInput = document.getElementById("geminiKey");
+    const openaiFields = document.getElementById("openaiFields");
+
+    function onCloudProviderChange() {
+      const p = llmProviderSel.value;
+      geminiKeyInput.classList.toggle("hidden", p !== "gemini");
+      openaiFields.classList.toggle("hidden", p !== "openai");
+    }
+    dropzone.addEventListener("click", () => videoInput.click());
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault(); dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]);
+    });
+    videoInput.addEventListener("change", e => { if (e.target.files.length) handleFileSelect(e.target.files[0]); });
+
+    function handleFileSelect(file) {
+      selectedFile = file;
+      document.getElementById("fileLabel").textContent = `${file.name} (${(file.size / 1048576).toFixed(2)} MB)`;
+      videoPreview.src = URL.createObjectURL(file);
+      videoPreview.style.display = "block";
+      document.getElementById("auditBtn").disabled = false;
+      refreshLinkedHints();
+    }
+
+    function sendCurrentToFix() { switchTab("autofix"); }
+    function sendCurrentToFeedback() {
+      switchTab("feedback");
+      if (lastReport && lastReport.findings) {
+        const ids = new Set(lastReport.findings.map(f => f.rule_id));
+        document.querySelectorAll(".fb-rule-cb").forEach(cb => cb.checked = ids.has(cb.value));
+      }
+    }
+    function sendCurrentToAppeal() {
+      switchTab("appeal");
+      if (lastReport && lastReport.findings.length) {
+        document.getElementById("apReason").value = lastReport.findings.map(f => f.title_vi).join("; ");
+      }
+    }
+
+    function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;" }[c])); }
+    function statusBadge(st) {
+      const m = { SAFE:["badge-safe","AN TOÀN"], WARNING:["badge-warning","CẦN LƯU Ý"], HIGH_RISK:["badge-high","RỦI RO CAO"], CRITICAL:["badge-critical","VI PHẠM NẶNG"] };
+      const [cls, txt] = m[st] || ["badge-info", st];
+      return `<span class="badge ${cls}">${txt}</span>`;
+    }
+    function sevBadge(sev) {
+      const m = { critical:"badge-critical", high:"badge-high", medium:"badge-warning", low:"badge-info" };
+      return `<span class="badge ${m[sev] || 'badge-info'}">${sev}</span>`;
+    }
+
+    async function runAudit() {
+      if (!selectedFile) return;
+      const btn = document.getElementById("auditBtn");
+      const statusMsg = document.getElementById("statusMsg");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Đang phân tích đa phương thức...';
+      statusMsg.textContent = "Đang trích xuất khung hình, phổ TTS, lời thoại Whisper & chữ OCR...";
+
+      const form = new FormData();
+      form.append("video", selectedFile);
+      form.append("declared_aigc_toggle", document.getElementById("declaredAiToggle").checked);
+      form.append("enable_asr", document.getElementById("enableAsr").checked);
+      form.append("enable_ocr", document.getElementById("enableOcr").checked);
+      const prov = llmProviderSel.value;
+      form.append("llm_provider", prov);
+      form.append("use_gemini", prov === "gemini");
+      form.append("chr_score", document.getElementById("chrScore").value);
+      form.append("risk_mode", document.getElementById("riskMode").value);
+      if (prov === "gemini" && geminiKeyInput.value.trim()) form.append("gemini_api_key", geminiKeyInput.value.trim());
+      if (prov === "openai") {
+        const ok = document.getElementById("openaiKey").value.trim();
+        const om = document.getElementById("openaiModel").value.trim();
+        if (ok) form.append("openai_api_key", ok);
+        if (om) form.append("openai_model", om);
+      }
+
+      try {
+        const res = await fetch("/api/audit", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Lỗi máy chủ");
+        lastReport = data;
+        renderReport(data);
+        refreshLinkedHints();
+        statusMsg.textContent = "Hoàn tất kiểm tra!";
+      } catch (err) { statusMsg.textContent = "Lỗi: " + err.message; }
+      finally { btn.disabled = false; btn.textContent = "Phân tích & Kiểm tra Chính sách"; }
+    }
+
+    function renderReport(r) {
+      document.getElementById("emptyState").classList.add("hidden");
+      document.getElementById("reportBody").classList.remove("hidden");
+
+      document.getElementById("rFilename").textContent = r.video_filename;
+      document.getElementById("rMetaLine").textContent =
+        `${r.metadata.duration_sec}s · ${r.metadata.width}×${r.metadata.height} · ${r.metadata.fps} fps · Bảo vệ: ${r.risk_mode.toUpperCase()} (CHR=${r.chr_score}) · Mức xử lý: ${r.remediation_tier}`;
+
+      document.getElementById("rPromoVal").textContent = r.is_tiktokshop_promo ? "CÓ — Video Tiếp Thị" : "KHÔNG rõ ràng";
+      document.getElementById("rPromoVal").style.color = r.is_tiktokshop_promo ? "var(--accent)" : "var(--muted)";
+      document.getElementById("rPromoSub").textContent = `Độ tin cậy: ${(r.tiktokshop_promo_confidence * 100).toFixed(1)}%`;
+
+      document.getElementById("rAigcVal").textContent = r.is_aigc_present ? "CÓ yếu tố AI" : "Không / Ít AI";
+      document.getElementById("rAigcVal").style.color = r.is_aigc_present ? "var(--yellow)" : "var(--green)";
+      document.getElementById("rAigcSub").textContent = `Tin cậy: ${(r.aigc_confidence * 100).toFixed(1)}% · TTS: ${(r.audio.estimated_tts_probability * 100).toFixed(0)}%`;
+
+      const [pMin, pMax] = r.estimated_violation_points_range;
+      document.getElementById("rPtsVal").textContent = pMax > 0 ? `${pMin}–${pMax} điểm` : "0 điểm";
+      document.getElementById("rStatusBadge").innerHTML = statusBadge(r.overall_status);
+
+      const circ = 314.16;
+      const arc = document.getElementById("gaugeArc");
+      arc.style.strokeDashoffset = circ - (r.risk_score / 100) * circ;
+      arc.style.stroke = r.risk_score >= 80 ? "var(--red)" : r.risk_score >= 60 ? "var(--orange)" : r.risk_score >= 30 ? "var(--yellow)" : "var(--green)";
+      document.getElementById("gaugeText").textContent = r.risk_score;
+      document.getElementById("rModeLine").textContent = `Điểm rủi ro tổng hợp (0–100) · Chế độ ${r.risk_mode.toUpperCase()}`;
+      document.getElementById("rSummaryText").textContent = r.chr_impact_summary_vi;
+
+      // Category risk bars
+      const catProbs = r.ml_prediction.category_risk_probs || {};
+      document.getElementById("rCategoryBars").innerHTML = Object.entries(catProbs).map(([k, p]) => `
+        <div class="stat-card" style="padding:11px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <span>${esc(CAT_LABELS[k] || k)}</span><strong>${(p * 100).toFixed(1)}%</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(p * 100)}%"></div></div>
+        </div>
+      `).join("") || `<div style="color:var(--muted);font-size:12.5px;">Chưa có dữ liệu phân loại theo nhóm lỗi.</div>`;
+
+      // Findings
+      document.getElementById("rFindingCount").textContent = `${r.findings.length} cảnh báo`;
+      const fWrap = document.getElementById("rFindingsList");
+      fWrap.innerHTML = r.findings.length ? r.findings.map(f => `
+        <div class="finding-item">
+          <div class="finding-head">
+            <strong>[${esc(f.rule_id)}] ${esc(f.title_vi)}</strong>
+            <div>${sevBadge(f.severity)} <span class="badge badge-info">${esc(f.evidence_source)} · ${(f.confidence*100).toFixed(0)}%</span> ${f.timestamp_sec !== null ? `<span class="badge badge-info">@ ${f.timestamp_sec}s</span>` : ""}</div>
+          </div>
+          <div class="finding-ev">Bằng chứng: ${esc(f.evidence_text)}</div>
+          <div class="finding-fix">Cách sửa: ${esc(f.remediation_vi)}</div>
+        </div>`).join("") : `<div class="finding-item" style="border-color:rgba(16,185,129,0.4);">Không phát hiện lỗi vi phạm chính sách AIGC hay bán hàng nào.</div>`;
+
+      document.getElementById("rChecklist").innerHTML = r.action_checklist_vi.map(c => `<li style="margin-bottom:5px;">${esc(c)}</li>`).join("");
+
+      const v = r.visual, a = r.audio, m = r.metadata;
+      const forensics = [
+        ["Tỷ lệ ảnh tĩnh / Zoompan", `${(v.static_frame_ratio*100).toFixed(0)}% tĩnh · ${(v.affine_ken_burns_ratio*100).toFixed(0)}% zoompan`, `Chuyển động thật: ${(v.organic_motion_ratio*100).toFixed(0)}%`],
+        ["Dấu vết hình ảnh AI", `FFT decay: ${v.fft_high_freq_decay} · Flicker: ${v.temporal_flicker_score}`, `Nghi vấn Delogo: ${v.delogo_suspect_regions.length} vùng`],
+        ["Giọng đọc AI (TTS)", `${(a.estimated_tts_probability*100).toFixed(1)}% xác suất TTS`, `Rolloff ${(a.spectral_rolloff_hz/1000).toFixed(1)}kHz · Đều nhịp ${a.pause_regularity_score}`],
+        ["Metadata / C2PA", m.has_c2pa_manifest ? "Có C2PA" : "Không có C2PA", `Công cụ: ${m.creation_tool_hits.join(", ") || "Không ghi nhận"}`],
+      ];
+      document.getElementById("rForensicsGrid").innerHTML = forensics.map(x => `
+        <div class="stat-card"><div class="stat-label">${esc(x[0])}</div><div style="font-size:14.5px;font-weight:700;margin-top:5px;">${esc(x[1])}</div><div class="stat-sub">${esc(x[2])}</div></div>`).join("");
+
+      document.getElementById("rKeyframes").innerHTML = (v.sampled_keyframes || []).map(kf => `
+        <div class="kf-card">${kf.thumbnail_b64 ? `<img src="data:image/jpeg;base64,${kf.thumbnail_b64}" alt="${esc(kf.label)}" />` : ""}
+        <div class="kf-body"><strong>${esc(kf.label)}</strong> ${kf.flags.map(fl => `<span class="badge badge-warning">${esc(fl)}</span>`).join(" ")}
+        <div style="color:var(--muted);margin-top:3px;word-break:break-word;">${esc(kf.ocr_snippet || "(Không có chữ)")}</div></div></div>`).join("");
+
+      document.getElementById("rTranscript").textContent = r.text.full_transcript || `(Chưa trích xuất được lời thoại — ${r.text.asr_engine})`;
+      document.getElementById("rDrivers").innerHTML = `<div style="background:#090d12;border:1px solid var(--border);border-radius:10px;">` +
+        (r.ml_prediction.top_violation_drivers || []).map(d => `
+          <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 10px;border-bottom:1px solid var(--border);">
+            <span>${esc(d.label_vi)} <small style="color:var(--muted)">(${d.value})</small></span>
+            <strong style="color:${d.direction === 'increases_risk' ? 'var(--orange)' : 'var(--green)'}">${d.contribution > 0 ? '+' : ''}${d.contribution}</strong>
+          </div>`).join("") + `</div>`;
+
+      const gBox = document.getElementById("rGeminiBox");
+      if (r.gemini_audit && r.gemini_audit.enabled) {
+        gBox.classList.remove("hidden");
+        document.getElementById("rGeminiText").textContent = JSON.stringify(r.gemini_audit, null, 2);
+      } else { gBox.classList.add("hidden"); }
+    }
+
+    // --- AUTO-FIX ---
+    async function runAutoFix() {
+      const manualFile = document.getElementById("fixVideoInput").files[0];
+      const srcFile = manualFile || selectedFile;
+      if (!srcFile) { alert("Vui lòng chọn file video MP4 cần sửa (ở Tab 1 hoặc ô chọn video)."); return; }
+
+      const btn = document.getElementById("fixBtn");
+      const msg = document.getElementById("fixStatusMsg");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Đang xử lý FFmpeg & kiểm tra lại...';
+      msg.textContent = "Đang render bản video đã làm sạch và đối chiếu điểm rủi ro Trước / Sau...";
+
+      const form = new FormData();
+      form.append("video", srcFile);
+      for (const f of document.getElementById("realClipsInput").files) form.append("real_clips", f);
+      form.append("strip_metadata", document.getElementById("optStripMeta").checked);
+      form.append("crop_corners", document.getElementById("optCropCorners").checked);
+      form.append("add_ai_disclosure_badge", document.getElementById("optAddBadge").checked);
+      form.append("disclosure_badge_text", document.getElementById("optBadgeText").value);
+      form.append("mute_risky_audio", document.getElementById("optMuteRisky").checked);
+      form.append("refresh_fingerprint", document.getElementById("optRefreshFp").checked);
+      form.append("declared_aigc_toggle", document.getElementById("declaredAiToggle").checked);
+      const fastMode = document.getElementById("optFixFast").checked;
+      form.append("enable_asr", !fastMode);
+      form.append("enable_ocr", !fastMode);
+      form.append("chr_score", document.getElementById("chrScore").value);
+      form.append("risk_mode", document.getElementById("riskMode").value);
+
+      try {
+        const res = await fetch("/api/remediate", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Lỗi sửa video");
+
+        document.getElementById("fixEmpty").classList.add("hidden");
+        document.getElementById("fixResultBody").classList.remove("hidden");
+        document.getElementById("fxBeforeScore").textContent = `${data.before_risk_score}/100`;
+        document.getElementById("fxBeforeStatus").innerHTML = statusBadge(data.before_status);
+        document.getElementById("fxAfterScore").textContent = `${data.after_risk_score}/100`;
+        document.getElementById("fxAfterStatus").innerHTML = statusBadge(data.after_status);
+        document.getElementById("fxResolved").textContent = data.resolved_rule_ids.join(", ") || "Đã làm sạch";
+        document.getElementById("fxRemaining").textContent = data.remaining_rule_ids.length ? `Còn lại: ${data.remaining_rule_ids.join(", ")}` : "Không còn mã lỗi";
+
+        const dl = document.getElementById("fixDownloadBtn");
+        dl.href = data.download_url;
+        dl.download = data.output_filename;
+        document.getElementById("fxPreviewVideo").src = data.download_url;
+        document.getElementById("fxActionsList").innerHTML = data.applied_actions.map(a => `<li>${esc(a)}</li>`).join("");
+        document.getElementById("fxManualList").innerHTML = data.manual_actions_remaining_vi.map(a => `<li>${esc(a)}</li>`).join("");
+
+        const mWrap = document.getElementById("fxMutedWrap");
+        if (data.muted_audio_spans && data.muted_audio_spans.length) {
+          mWrap.classList.remove("hidden");
+          document.getElementById("fxMutedList").innerHTML = data.muted_audio_spans.map(s => `
+            <div class="finding-item"><strong>[${esc(s.matched_rule_id)}] ${s.start_sec}s – ${s.end_sec}s</strong>
+            <div class="finding-ev">Câu gốc: "${esc(s.original_text)}"</div>
+            <div class="finding-fix">Gợi ý thay thế: ${esc(s.safe_replacement_vi)}</div></div>`).join("");
+        } else { mWrap.classList.add("hidden"); }
+
+        msg.textContent = "Đã sửa video thành công!";
+      } catch (err) { msg.textContent = "Lỗi: " + err.message; }
+      finally { btn.disabled = false; btn.textContent = "Chạy Tự động sửa & So sánh Trước / Sau"; }
+    }
+
+    // --- FEEDBACK LOOP ---
+    async function parseTicket() {
+      const img = document.getElementById("ticketImgInput").files[0];
+      const txt = document.getElementById("ticketTextInput").value.trim();
+      if (!img && !txt) { alert("Hãy tải lên ảnh thông báo phạt hoặc dán nội dung vi phạm."); return; }
+
+      const out = document.getElementById("ticketParseResult");
+      out.textContent = "Đang đọc & nhận diện mã lỗi...";
+      const form = new FormData();
+      form.append("ticket_text", txt);
+      if (img) form.append("ticket_image", img);
+
+      try {
+        const res = await fetch("/api/feedback/parse-ticket", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Không đọc được thông báo");
+        if (data.raw_text && !txt) document.getElementById("ticketTextInput").value = data.raw_text;
+        document.getElementById("fbOutcome").value = data.suggested_outcome;
+        if (data.detected_points_deducted > 0) document.getElementById("fbPoints").value = data.detected_points_deducted;
+        const setIds = new Set(data.mapped_rule_ids || []);
+        document.querySelectorAll(".fb-rule-cb").forEach(cb => cb.checked = setIds.has(cb.value));
+        out.textContent = data.summary_vi;
+      } catch (err) { out.textContent = "Lỗi: " + err.message; }
+    }
+
+    async function submitFeedback() {
+      const manualVid = document.getElementById("fbVideoInput").files[0];
+      const btn = document.getElementById("fbSubmitBtn");
+      const msg = document.getElementById("fbStatusMsg");
+
+      const form = new FormData();
+      form.append("tiktok_outcome", document.getElementById("fbOutcome").value);
+      form.append("points_deducted", document.getElementById("fbPoints").value);
+      form.append("tiktok_reason_raw", document.getElementById("ticketTextInput").value);
+      const checkedRules = Array.from(document.querySelectorAll(".fb-rule-cb:checked")).map(c => c.value);
+      form.append("mapped_rule_ids", checkedRules.join(","));
+      form.append("is_false_positive_appeal", document.getElementById("fbFalsePositive").checked);
+      form.append("declared_aigc_toggle", document.getElementById("declaredAiToggle").checked);
+      form.append("auto_retrain", document.getElementById("fbAutoRetrain").checked);
+
+      if (manualVid) {
+        form.append("video", manualVid);
+      } else if (lastReport && lastReport.feature_vector) {
+        form.append("video_filename", lastReport.video_filename);
+        form.append("feature_vector_json", JSON.stringify(lastReport.feature_vector));
+      } else {
+        alert("Vui lòng chọn file video hoặc chạy Kiểm tra ở Tab 1 trước để lấy đặc trưng video.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Đang lưu & huấn luyện lại ML...';
+      msg.textContent = "";
+      try {
+        const res = await fetch("/api/feedback", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Lỗi lưu phản hồi");
+        msg.textContent = `Đã lưu án phạt thật (ID ${data.record.feedback_id})` + (data.retrained_metrics ? ` và retrain xong (${data.retrained_metrics.real_feedback_samples} mẫu thực tế).` : ".");
+        await loadFeedbackList();
+      } catch (err) { msg.textContent = "Lỗi: " + err.message; }
+      finally { btn.disabled = false; btn.textContent = "Lưu Án phạt Thực tế & Nâng cấp AI"; }
+    }
+
+    async function loadFeedbackList() {
+      const res = await fetch("/api/feedback");
+      const data = await res.json();
+      const s = data.summary;
+      document.getElementById("fbSummaryCards").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Tổng mẫu thật đã học</div><div class="stat-val">${s.total_records}</div></div>
+        <div class="stat-card"><div class="stat-label">Tổng điểm đã bị trừ</div><div class="stat-val" style="color:var(--orange)">${s.total_points_deducted}</div></div>
+        <div class="stat-card"><div class="stat-label">Lỗi gặp nhiều nhất</div><div class="stat-val" style="font-size:15px;">${Object.entries(s.by_rule).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>`${x[0]} (${x[1]})`).join(", ") || "Chưa có"}</div></div>
+      `;
+      const wrap = document.getElementById("fbTableWrap");
+      if (!data.records.length) {
+        wrap.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:16px 0;">Chưa có bản ghi án phạt thực tế nào. Hãy gửi phản hồi khi video lên sàn bị TikTok Shop báo lỗi hoặc đạt chuẩn để mô hình tự thích nghi.</div>`;
+        return;
+      }
+      wrap.innerHTML = `<table><thead><tr><th>Video</th><th>Kết quả</th><th>Điểm</th><th>Mã lỗi</th><th></th></tr></thead><tbody>` +
+        data.records.map(r => `<tr>
+          <td><strong>${esc(r.video_filename)}</strong><br><small style="color:var(--muted)">${esc(r.tiktok_reason_raw.slice(0,80))}</small></td>
+          <td>${esc(r.tiktok_outcome)} ${r.is_false_positive_appeal ? '<span class="badge badge-info">Quét nhầm</span>' : ''}</td>
+          <td>${r.points_deducted}</td>
+          <td>${esc(r.mapped_rule_ids.join(", ") || "-")}</td>
+          <td><button class="btn-danger" onclick="deleteFeedbackItem('${esc(r.feedback_id)}')">Xóa</button></td>
+        </tr>`).join("") + `</tbody></table>`;
+    }
+
+    async function deleteFeedbackItem(id) {
+      await fetch(`/api/feedback/${id}`, { method: "DELETE" });
+      await loadFeedbackList();
+    }
+
+    // --- APPEAL KIT ---
+    async function runAppealKit() {
+      const manualVid = document.getElementById("appealVideoInput").files[0];
+      const btn = document.getElementById("appealBtn");
+      const msg = document.getElementById("appealStatusMsg");
+
+      const form = new FormData();
+      form.append("ticket_id", document.getElementById("apTicketId").value);
+      form.append("creator_or_shop_name", document.getElementById("apShopName").value);
+      form.append("product_name", document.getElementById("apProductName").value);
+      form.append("listing_price_vnd", document.getElementById("apPrice").value);
+      form.append("violation_reason_vi", document.getElementById("apReason").value);
+      form.append("shooting_notes_vi", document.getElementById("apNotes").value);
+
+      if (manualVid) {
+        form.append("video", manualVid);
+      } else if (lastReport) {
+        form.append("report_json", JSON.stringify(lastReport));
+      } else {
+        alert("Vui lòng kiểm tra video ở Tab 1 hoặc chọn file video MP4 cần kháng nghị.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Đang tạo Hồ sơ Kháng nghị...';
+      try {
+        const res = await fetch("/api/appeal", { method: "POST", body: form });
+        const kit = await res.json();
+        if (!res.ok) throw new Error(kit.detail || "Lỗi tạo hồ sơ");
+        lastAppealKit = kit;
+        document.getElementById("appealEmpty").classList.add("hidden");
+        document.getElementById("appealBody").classList.remove("hidden");
+        document.getElementById("apEligibilityBox").innerHTML = `<strong>Đánh giá khả năng kháng nghị:</strong><div style="margin-top:4px;font-size:13px;">${esc(kit.appeal_eligibility_vi)}</div>`;
+        document.getElementById("apEvidenceList").innerHTML = kit.technical_evidence_points_vi.map(p => `<li style="margin-bottom:4px;">${esc(p)}</li>`).join("");
+        document.getElementById("apLetterVi").textContent = kit.appeal_letter_vi;
+        document.getElementById("apLetterEn").textContent = kit.appeal_letter_en;
+        document.getElementById("apAttachList").innerHTML = kit.required_attachments_vi.map(a => `<li style="margin-bottom:4px;">${esc(a)}</li>`).join("");
+        msg.textContent = "Đã tạo xong Hồ sơ Kháng nghị!";
+      } catch (err) { msg.textContent = "Lỗi: " + err.message; }
+      finally { btn.disabled = false; btn.textContent = "Sinh Hồ sơ Kháng nghị & Mẫu Đơn Song Ngữ"; }
+    }
+
+    function copyText(elId) {
+      navigator.clipboard.writeText(document.getElementById(elId).textContent);
+    }
+
+    function downloadAppealMd() {
+      if (!lastAppealKit) return;
+      const blob = new Blob([lastAppealKit.markdown_document], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `appeal_kit_${lastAppealKit.video_filename}.md`;
+      a.click();
+    }
+
+    function downloadJson() {
+      if (!lastReport) return;
+      const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${lastReport.video_filename}_audit.json`; a.click();
+    }
+    function downloadMarkdown() {
+      if (!lastReport) return;
+      const r = lastReport;
+      const md = [
+        `# Báo cáo kiểm duyệt TikTok Shop AIGC — ${r.video_filename}`,
+        `- Chế độ bảo vệ: **${r.risk_mode.toUpperCase()}** (CHR=${r.chr_score})`,
+        `- Trạng thái: **${r.overall_status}** (${r.risk_score}/100)`,
+        `- Tiếp thị TikTok Shop: **${r.is_tiktokshop_promo ? 'Có' : 'Không'}** (${(r.tiktokshop_promo_confidence*100).toFixed(1)}%)`,
+        `- Nội dung AI (AIGC): **${r.is_aigc_present ? 'Có' : 'Không'}** (${(r.aigc_confidence*100).toFixed(1)}%)`,
+        `- Dự báo trừ điểm: **${r.estimated_violation_points_range[0]}–${r.estimated_violation_points_range[1]} điểm**`,
+        `\n## Tóm tắt\n${r.chr_impact_summary_vi}`,
+        `\n## Chi tiết vi phạm\n` + (r.findings.length ? r.findings.map(f => `- **[${f.rule_id}] ${f.title_vi}** (${f.severity}): ${f.evidence_text}\n  - Sửa: ${f.remediation_vi}`).join("\n") : "- Không phát hiện lỗi."),
+        `\n## Checklist hành động\n` + r.action_checklist_vi.map(c => `- [ ] ${c}`).join("\n"),
+      ].join("\n");
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${r.video_filename}_audit.md`; a.click();
+    }
+
+    async function loadModelMetrics() {
+      const wrap = document.getElementById("modelMetricsContent");
+      try {
+        const res = await fetch("/api/model-info");
+        const m = await res.json();
+        const tasks = Object.entries(m.tasks).map(([k, t]) => `
+          <div class="stat-card" style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong>${esc(t.task)}</strong>
+              <span class="badge badge-info">Train ${t.train_samples} / Test ${t.test_samples}</span>
+            </div>
+            <div class="metrics-grid" style="margin-top:8px;">
+              <div><small style="color:var(--muted)">5-Fold CV F1 / AUC</small><div style="font-size:17px;font-weight:700">${(t.cv_5fold.f1*100).toFixed(2)}% / ${(t.cv_5fold.roc_auc*100).toFixed(2)}%</div></div>
+              <div><small style="color:var(--muted)">Holdout Accuracy</small><div style="font-size:17px;font-weight:700">${(t.holdout_test.accuracy*100).toFixed(2)}%</div></div>
+              <div><small style="color:var(--muted)">Holdout F1 / AUC</small><div style="font-size:17px;font-weight:700">${(t.holdout_test.f1*100).toFixed(2)}% / ${(t.holdout_test.roc_auc*100).toFixed(2)}%</div></div>
+              <div><small style="color:var(--muted)">Confusion Matrix</small><div style="font-size:13.5px;font-weight:600">${JSON.stringify(t.holdout_test.confusion_matrix)}</div></div>
+            </div>
+          </div>`).join("");
+        const cats = m.category_models ? `<div class="section-title">4 Mô hình Dự đoán Rủi ro theo Nhóm Lỗi</div><div class="metrics-grid">` +
+          Object.entries(m.category_models).map(([k, c]) => `<div class="stat-card"><div class="stat-label">${esc(c.label_vi)}</div><div style="font-size:16px;font-weight:700;margin-top:5px;">F1 ${(c.test_f1*100).toFixed(1)}% · AUC ${(c.test_roc_auc*100).toFixed(1)}%</div></div>`).join("") + `</div>` : "";
+        wrap.innerHTML = `<div style="margin-bottom:10px;font-size:12.5px;color:var(--muted);">Phiên bản: <strong>${esc(m.model_version)}</strong> · Tổng mẫu: ${m.dataset_total_samples} · <strong style="color:var(--accent)">Mẫu án phạt thật đã học: ${m.real_feedback_samples || 0}</strong></div>` + tasks + cats;
+      } catch (e) { wrap.textContent = "Lỗi tải chỉ số mô hình: " + e.message; }
+    }
+
+    async function retrainModels() {
+      document.getElementById("modelMetricsContent").innerHTML = "Đang huấn luyện lại mô hình...";
+      const form = new FormData(); form.append("samples", "1800");
+      await fetch("/api/train", { method: "POST", body: form });
+      await loadModelMetrics();
+    }
+
+    async function loadPolicies() {
+      const res = await fetch("/api/policies");
+      const data = await res.json();
+      document.getElementById("policyTableWrap").innerHTML = `<table><thead><tr><th>Mã</th><th>Quy tắc</th><th>Mức độ</th><th>Điểm trừ</th><th>Cách khắc phục</th></tr></thead><tbody>` +
+        data.rules.map(r => `<tr><td><strong>${esc(r.rule_id)}</strong></td><td><strong>${esc(r.title_vi)}</strong><br><small style="color:var(--muted)">${esc(r.description_vi)}</small></td><td>${sevBadge(r.severity)}</td><td>${r.points_impact[0]}–${r.points_impact[1]}</td><td>${esc(r.remediation_vi)}</td></tr>`).join("") + `</tbody></table>`;
+    }
+  </script>
+</body>
+</html>

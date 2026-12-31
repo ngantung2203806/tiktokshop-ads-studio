@@ -1,0 +1,131 @@
+{
+  "version": "2026.12",
+  "platform": "TikTok Shop (Vietnam Seller University Policy + Affiliate / AIGC Guidelines)",
+  "official_references": [
+    {
+      "knowledge_id": "6837787798488834",
+      "title_vi": "Nội dung không tương tác - Cách tránh vi phạm",
+      "updated_at": "2026-12-09",
+      "url": "https://seller-vn.tiktok.com/university/essay?knowledge_id=6837787798488834&course_type=1&lang=vi-VN"
+    }
+  ],
+  "points_note_vi": "Các khoảng điểm trừ dưới đây là ước lượng tham khảo nội bộ; tài liệu Chính sách 'Nội dung không tương tác' của TikTok Shop VN nêu chung là Hành động thực thi đối với nội dung hoặc tài khoản và phạt nặng hơn nếu vi phạm nhiều lần (không công bố bảng điểm cụ thể trong bài viết này).",
+  "chr_thresholds": {
+    "safe": { "max_risk_score": 29, "label": "An toàn / Rủi ro thấp", "expected_points": "0 điểm" },
+    "warning": { "min_risk_score": 30, "max_risk_score": 59, "label": "Cảnh báo - Cần chỉnh sửa trước khi đăng", "expected_points": "2 - 6 điểm (nguy cơ bóp reach / gỡ giỏ hàng)" },
+    "high_risk": { "min_risk_score": 60, "max_risk_score": 79, "label": "Rủi ro cao - Dễ bị quét vi phạm", "expected_points": "6 - 12 điểm (nguy cơ khóa giỏ hàng 3-7 ngày)" },
+    "critical": { "min_risk_score": 80, "max_risk_score": 100, "label": "Vi phạm nghiêm trọng - Không nên đăng", "expected_points": "12 - 24 điểm (nguy cơ hạn chế bán hàng / khóa Affiliate)" }
+  },
+  "rules": [
+    {
+      "rule_id": "AIGC-01",
+      "category": "AIGC_DISCLOSURE",
+      "title_vi": "Chưa khai báo nhãn Nội dung do AI tạo (AIGC Disclosure)",
+      "title_en": "Undisclosed AI-Generated Content",
+      "severity": "high",
+      "points_impact": [4, 12],
+      "enforcement_vi": "Gắn nhãn tự động bởi hệ thống, giảm phân phối, trừ điểm tình trạng nhà sáng tạo nếu AI đóng vai trò chính mà không bật nút khai báo.",
+      "description_vi": "Video có dấu hiệu sử dụng giọng đọc AI (TTS), hình ảnh/video AI hoặc nhân vật ảo nhưng chưa có khai báo rõ ràng trên video và chưa xác nhận bật công tắc 'Nội dung do AI tạo' khi đăng.",
+      "remediation_vi": "Bật công tắc 'Nội dung do AI tạo' (AI-generated content toggle) ở màn hình đăng TikTok, hoặc thêm chữ minh họa/lời nhắc minh bạch khi sử dụng giọng/cảnh AI."
+    },
+    {
+      "rule_id": "AIGC-02",
+      "category": "AIGC_DISCLOSURE",
+      "title_vi": "Xóa/che watermark công cụ AI hoặc lộ dấu vết can thiệp che logo",
+      "title_en": "AI Tool Watermark Stripping / Delogo Artifact",
+      "severity": "medium",
+      "points_impact": [3, 8],
+      "enforcement_vi": "Hệ thống kiểm duyệt nhận diện vùng làm mờ góc (delogo) hoặc metadata công cụ AI kết hợp thiếu khai báo AIGC -> tăng nghi ngờ lách kiểm duyệt.",
+      "description_vi": "Phát hiện vùng làm mờ tĩnh bất thường (delogo/inpaint) ở góc khung hình hoặc chữ ký metadata từ công cụ tạo video AI (Kling, Runway, Sora, HeyGen, Edge-TTS...).",
+      "remediation_vi": "Không che mờ thô bằng delogo; xuất nguồn sạch hợp pháp hoặc crop khung hình tự nhiên và vẫn bật khai báo nhãn AIGC trung thực."
+    },
+    {
+      "rule_id": "AIGC-03",
+      "category": "LOW_QUALITY_AIGC",
+      "title_vi": "Nội dung AI chất lượng thấp / Slideshow tĩnh lặp lại (Low-Quality AIGC)",
+      "title_en": "Low-Quality AIGC / Unengaging Static Loop",
+      "severity": "high",
+      "points_impact": [4, 10],
+      "enforcement_vi": "Bị gắn cờ 'Low Quality AIGC' hoặc 'Nội dung không tương tác/thiếu nguyên bản', bóp tương tác nặng, không được vào tab mua sắm.",
+      "description_vi": "Video chỉ ghép ảnh tĩnh/zoompan đơn điệu hoặc clip AI lặp lại đi kèm giọng đọc TTS máy móc, thiếu chuyển động thực tế hoặc thiếu cảnh trải nghiệm sản phẩm thật.",
+      "remediation_vi": "Kết hợp ít nhất 40-60% cảnh quay cầm/mặc/thử sản phẩm thật (human-touch), tăng nhịp cắt cảnh, thêm góc cận chất liệu thật và giữ giọng đọc tự nhiên."
+    },
+    {
+      "rule_id": "UNENG-01",
+      "category": "NON_INTERACTIVE_CONTENT",
+      "title_vi": "Nội dung không tương tác (Ảnh tĩnh >=50%, Lặp GIF, Bản ghi màn hình, Thiếu lời nói hoặc Xúc phạm)",
+      "title_en": "Non-Interactive / Low-Quality Content (TikTok Shop VN Policy)",
+      "severity": "high",
+      "points_impact": [4, 12],
+      "enforcement_vi": "Hành động thực thi đối với nội dung hoặc tài khoản; vi phạm nhiều lần dẫn đến hình phạt nghiêm khắc hơn (kháng nghị qua ứng dụng TikTok nếu áp dụng nhầm).",
+      "description_vi": "Theo bài 'Nội dung không tương tác' (09/12/2026): video dùng ảnh tĩnh chiếm >=50% màn hình hoặc che mặt người quay, bản ghi/chụp màn hình, GIF/cảnh lặp lại, ghép cảnh không liên quan, chỉ có nhạc nền/giọng máy không demo thật, hoặc chứa ngôn từ/cử chỉ xúc phạm.",
+      "remediation_vi": "Giữ ảnh tĩnh <50% màn hình và không che mặt người nói; dùng cảnh quay demo sản phẩm thật đa góc, tránh GIF lặp/bàn xoay thụ động/bản ghi màn hình, thêm lời giới thiệu sản phẩm rõ ràng (hoặc dùng tính năng Ảnh gắn link bán hàng khi chỉ chia sẻ ảnh)."
+    },
+    {
+      "rule_id": "AIGC-04",
+      "category": "PRODUCT_INTEGRITY",
+      "title_vi": "Nguy cơ sai lệch sản phẩm thực tế / Biến dạng vật thể bởi AI",
+      "title_en": "Inconsistent or AI-Distorted Product Representation",
+      "severity": "critical",
+      "points_impact": [6, 18],
+      "enforcement_vi": "Vi phạm lỗi 'Sản phẩm không khớp' (Inconsistent Product Promotion): gỡ giỏ hàng, trừ điểm nặng và có thể khóa quyền gắn sản phẩm.",
+      "description_vi": "Video có cảnh AI sinh ra chi tiết trang phục/sản phẩm biến dạng, sai màu/họa tiết giữa các cảnh, hoặc trình diễn hình ảnh sản phẩm hoàn toàn bằng AI không khớp hàng thật trong giỏ.",
+      "remediation_vi": "Chỉ dùng ảnh/video quay sản phẩm thật cho mọi khung hình thể hiện kiểu dáng, màu sắc, chất liệu và bao bì; tránh dùng AI tạo lại hình dáng sản phẩm."
+    },
+    {
+      "rule_id": "AIGC-05",
+      "category": "IMPERSONATION_RIGHTS",
+      "title_vi": "Mạo danh chuyên gia/bác sĩ/KOL hoặc Avatar AI đóng giả người dùng thật",
+      "title_en": "Unauthorized Likeness / Fake AI Expert or Reviewer",
+      "severity": "critical",
+      "points_impact": [8, 24],
+      "enforcement_vi": "Khóa video ngay lập tức, trừ điểm cực nặng vì vi phạm quyền nhân thân và gian lận review giả.",
+      "description_vi": "Sử dụng nhân vật AI/avatar nói như trải nghiệm thật ('tôi đã dùng khỏi ngay') hoặc mạo danh bác sĩ, dược sĩ, người nổi tiếng tư vấn sản phẩm.",
+      "remediation_vi": "Không dùng danh xưng bác sĩ/chuyên gia ảo hoặc kịch bản AI tự nhận là người tiêu dùng thật; ghi chú rõ minh họa AI nếu dùng avatar dẫn chuyện."
+    },
+    {
+      "rule_id": "MKT-01",
+      "category": "MISLEADING_CLAIMS",
+      "title_vi": "Thổi phồng công dụng, cam kết tuyệt đối hoặc Before-After giả",
+      "title_en": "Exaggerated Claims / Fake Before-After / Medical Claims",
+      "severity": "critical",
+      "points_impact": [6, 18],
+      "enforcement_vi": "Vi phạm 'Nội dung gây hiểu lầm' (Misleading Content): xóa video, thu hồi hoa hồng liên kết và trừ điểm nặng.",
+      "description_vi": "Lời thoại hoặc chữ trên màn hình chứa từ ngữ khẳng định tuyệt đối ('trị dứt điểm', 'hiệu quả 100%', 'trắng bật tông sau 3 ngày', 'giảm cân cấp tốc') hoặc so sánh Before-After phi thực tế.",
+      "remediation_vi": "Thay bằng mô tả trải nghiệm khách quan (phom dáng, chất vải, cảm giác sử dụng), bỏ từ ngữ cam kết tuyệt đối/y tế và thêm lưu ý kết quả tùy cơ địa nếu cần."
+    },
+    {
+      "rule_id": "MKT-02",
+      "category": "PRICE_PROMO_MISMATCH",
+      "title_vi": "Rủi ro lệch giá bán cố định / Khuyến mãi hết hạn (Price Mismatch)",
+      "title_en": "Hard-Coded Price or Unqualified Promo Claim",
+      "severity": "medium",
+      "points_impact": [3, 8],
+      "enforcement_vi": "Gắn cờ 'Giá không khớp giỏ hàng' nếu giá trong video/giọng đọc thấp hơn hoặc khác giá hiển thị thực tế khi khách bấm vào giỏ hàng.",
+      "description_vi": "Video chèn giá cụ thể quá chi tiết (ví dụ 'chỉ 99k', '135.477đ', 'giảm 90%') mà không kèm điều kiện voucher/flash sale hoặc dễ lệch khi giá sàn thay đổi.",
+      "remediation_vi": "Dùng cách nói khoảng giá an toàn (ví dụ 'chỉ hơn 100K', 'giá đang ưu đãi tại giỏ hàng góc trái') thay vì chốt con số lẻ cố định."
+    },
+    {
+      "rule_id": "MKT-03",
+      "category": "SENSATIONAL_MANIPULATION",
+      "title_vi": "Kịch bản giật gân, bịa đặt hoàn cảnh bi kịch để ép mua hàng",
+      "title_en": "Sensationalist / Fabricated Tragedy Manipulation",
+      "severity": "high",
+      "points_impact": [6, 16],
+      "enforcement_vi": "Vi phạm thao túng cảm xúc người tiêu dùng bằng nội dung dàn dựng/AI, bị hạn chế hiển thị và trừ điểm.",
+      "description_vi": "Sử dụng tình huống tai nạn, thiên tai, bệnh tật, hoàn cảnh thương tâm hoặc câu chuyện kịch tính giả tạo để thúc ép người xem bấm mua hàng.",
+      "remediation_vi": "Chuyển sang kịch bản tập trung vào giá trị thật, cách phối đồ/công năng và ưu điểm thực tế của sản phẩm."
+    },
+    {
+      "rule_id": "MKT-04",
+      "category": "UNORIGINAL_SPAM",
+      "title_vi": "Dấu hiệu reup/sao chép hoặc spam hàng loạt thiếu giá trị gốc",
+      "title_en": "Unoriginal / Reuploaded / Spam Marketing Pattern",
+      "severity": "medium",
+      "points_impact": [4, 10],
+      "enforcement_vi": "Bị đánh lỗi 'Nội dung không nguyên bản' (Unoriginal Content), mất đề xuất và hạn chế gắn link.",
+      "description_vi": "Chứa logo nền tảng khác (Douyin, Shopee, Reels, CapCut template thô), khung viền reup hoặc lặp khung hình quá cao.",
+      "remediation_vi": "Quay dựng mới tỷ lệ chuẩn 9:16, loại bỏ logo nền tảng khác và thêm giọng bình luận/góc quay cá nhân riêng."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "provider": "heygen",
+  "voice": "22ce2d72e112489c9b2339b9f7e7db00",
+  "lang": "Vietnamese",
+  "speed": 1.08,
+  "lines": [
+    {
+      "id": "s1_hook",
+      "text": "Đừng vội đoán giá chiếc áo này, xem hết hai mươi giây để thấy cú lật kèo."
+    },
+    {
+      "id": "s2_den_xam",
+      "text": "Bản Đen Xám vệt loang cực ngầu, mặc lên bụi bặm, gọn dáng và rất dễ phối."
+    },
+    {
+      "id": "s3_kem_xam",
+      "text": "Còn bản Kem Xám dưới nắng lại cực sáng da, nổi bật chuẩn gu retro."
+    },
+    {
+      "id": "s4_details",
+      "text": "Cổ khoét chữ V nhỏ thoáng cổ, phom rộng vai trễ, đủ size từ M đến 5XL."
+    },
+    {
+      "id": "s5_compare",
+      "text": "Đen Xám cá tính hay Kem Xám dễ phối, bạn chọn màu nào?"
+    },
+    {
+      "id": "s6_cta",
+      "text": "Nhìn như local brand bốn năm trăm nghìn, nhưng chỉ hơn một trăm cành. Bấm giỏ hàng góc trái ngay nhé!"
+    }
+  ],
+  "bgm": {
+    "mode": "retrieve",
+    "query": "stylish minimal hip hop beat modern fashion groove 115 bpm"
+  }
+}

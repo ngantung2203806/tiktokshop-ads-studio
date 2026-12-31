@@ -1,0 +1,46 @@
+{
+  "campaign_id": "sample_tumbler_900ml",
+  "variant": "hook_a",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "keep_clip_audio": false,
+  "clip_audio_volume": 0.25,
+  "voiceover": "05_audio_subs/sample_tumbler_900ml_hook_a.mp3",
+  "bgm": null,
+  "bgm_volume": 0.12,
+  "subtitles": "05_audio_subs/sample_tumbler_900ml_hook_a.srt",
+  "output": "06_exports/sample_tumbler_900ml_hook_a_1080x1920.mp4",
+  "clips": [
+    {
+      "scene_id": "hook_a",
+      "path": "04_raw_assets/hook_a.mp4",
+      "trim_start": 0.0,
+      "duration": 4.0
+    },
+    {
+      "scene_id": "scene_02_reveal",
+      "path": "04_raw_assets/scene_02_reveal.mp4",
+      "trim_start": 0.0,
+      "duration": 5.0
+    },
+    {
+      "scene_id": "scene_03_demo_handle",
+      "path": "04_raw_assets/scene_03_demo_handle.mp4",
+      "trim_start": 0.0,
+      "duration": 5.0
+    },
+    {
+      "scene_id": "scene_04_proof_drink",
+      "path": "04_raw_assets/scene_04_proof_drink.mp4",
+      "trim_start": 0.0,
+      "duration": 5.0
+    },
+    {
+      "scene_id": "scene_05_cta",
+      "path": "04_raw_assets/scene_05_cta.mp4",
+      "trim_start": 0.0,
+      "duration": 5.0
+    }
+  ]
+}

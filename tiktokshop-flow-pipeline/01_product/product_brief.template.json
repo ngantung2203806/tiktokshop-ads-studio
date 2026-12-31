@@ -1,0 +1,30 @@
+{
+  "product_name": "Tên sản phẩm của bạn (VD: Bình giữ nhiệt inox 316 900ml)",
+  "brand_name": "Tên thương hiệu (để trống nếu hàng phổ thông)",
+  "category": "Gia dụng / Mỹ phẩm / Thời trang / Phụ kiện công nghệ...",
+  "price_vnd": 199000,
+  "promo_offer": "Freeship + Voucher giảm 20K trong giỏ hàng góc trái",
+  "target_audience": "Dân văn phòng, sinh viên 18-30 tuổi hay uống nước đá/trà sữa",
+  "pain_points": [
+    "Bình thường nhanh tan đá, đọng hơi nước ướt bàn làm việc",
+    "Miệng bình nhỏ khó rửa sạch, dễ ám mùi cà phê/trà"
+  ],
+  "usp_list": [
+    "Lõi inox 316 dày dặn, giữ lạnh nhiều giờ liền",
+    "Vỏ ngoài sơn nhám chống trượt, không đọng sương",
+    "Quai xách gấp gọn + ống hút kèm nắp bật tiện mang đi học/đi làm"
+  ],
+  "visual_lock": {
+    "exact_colors": "Matte cream white body with brushed silver lid and subtle minimalist black logo centered near the bottom",
+    "shape_and_material": "Tall tapered cylindrical stainless steel tumbler, 900ml size, matte powder-coated finish",
+    "reference_images": [
+      "01_product/product_front.jpg",
+      "01_product/product_angle.jpg"
+    ]
+  },
+  "creator_persona": {
+    "style": "Realistic Vietnamese young woman (~23 years old), casual everyday outfit, natural daylight home/desk background, handheld smartphone UGC look",
+    "voice_preference": "vi-VN-HoaiMyNeural"
+  },
+  "extra_banned_words": []
+}

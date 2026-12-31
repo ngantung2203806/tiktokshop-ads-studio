@@ -1,0 +1,72 @@
+[
+  {
+    "prompt": "Vertical 9:16 TikTok Shop fashion commercial, 15 seconds total. Use all five provided images strictly as character and garment reference images rather than literal starting frames. Maintain exact facial identity, natural realistic facial proportions, and head-to-shoulder scale of the young Vietnamese woman in the first image (long wavy dark brown hair swept neatly behind her shoulders so the polo collar and chest embroidery stay fully visible, bright warm smile) and the young Vietnamese man in the second image (short textured black side-parted hair, warm natural skin texture, clean-shaven, relaxed smile). Dress them naturally in the reference sweaters, preserving every textured dark denim polo collar with white contrast stitching, metallic half-zipper, horizontal chest seam, ribbed cuffs, and left-chest embroidery. [0-3s] Medium close-up shot (50mm natural lens) of the woman from the first image wearing the light heather grey denim-collar sweater from the third image; her hand smoothly zips down the half-zip collar to reveal a crisp white crew-neck tee layered underneath in warm studio daylight. [3-7s] Smooth pull-back to a natural waist-to-knee three-quarter lifestyle shot outside a sunlit cafe; she steps slightly forward in the same light grey sweater paired with light blue jeans, keeping her face sharp and naturally proportioned while showcasing the collar stitching and boxy drape. [7-12s] Beat-synced cuts: first cut to a waist-up shot of the man from the second image outdoors wearing the dark navy denim-collar sweater from the fourth image paired with charcoal trousers; second cut to a medium shot of the woman from the first image smiling brightly on a city sidewalk in the burgundy-red denim-collar sweater from the fifth image. [12-15s] Medium portrait shot back in the light grey denim-collar sweater; the woman from the first image smiles warmly at eye level and points toward the bottom-left corner of the frame. Style & audio: Natural 50mm handheld smartphone lookbook aesthetic, crisp cotton fleece texture, consistent character proportions across every cut. Audio: Upbeat pop-chill TikTok beat with a crisp metallic zipper sound at 1s and soft street ambience. No dialogue, no on-screen text.",
+    "image": [
+      "../../00_MODELS/MODEL_NU.png",
+      "../../00_MODELS/MODEL_NAM.png",
+      "assets/TK03.png",
+      "assets/TK04.png",
+      "assets/TK10.png"
+    ],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "360p",
+    "output": "outputs/S10-VD01-KB1-halfzip-2in1.mp4"
+  },
+  {
+    "prompt": "Vertical 9:16 lifestyle couple fashion ad, 15 seconds total. Use all five provided images strictly as character and garment reference images rather than literal starting frames. Keep consistent facial identity and accurate natural head-to-shoulder proportions for the woman in the first image (long wavy dark brown hair swept behind her shoulders, natural everyday proportions) and the man in the second image (short black side-parted hair, clean-shaven) across every shot, preserving their exact natural features. Match the exact solid dark brown polo collars, silver half-zippers, horizontal chest seams, and \"HEAVEN BOUTIQUE\" shield crest embroidery from the fourth and fifth images, and the matching light-and-dark denim-collar pair from the third image. [0-3s] Medium eye-level tracking shot (50mm lens) along a tree-lined autumn sidewalk: the woman from the first image wears the off-white brown-collar sweater from the fourth image, walking beside the man from the second image wearing the deep navy brown-collar sweater from the fifth image; both turn toward the camera with natural friendly smiles. [3-7s] Medium close-up framing both hosts side-by-side at an outdoor cafe table, keeping both faces clear and well-proportioned while highlighting the contrast brown polo collars, gleaming silver zippers, and embroidered shield crests. [7-12s] Clean lifestyle cut to a waist-up shot of the same woman and man wearing the light off-white and dark navy denim-collar sweater pair from the third image, showing comfortable oversized drape and ribbed cuffs. [12-15s] Warm golden-hour two-shot back in the brown-collar pair; both look toward the camera, smile naturally, and gesture toward the bottom-left corner of the frame. Style & audio: Warm golden-hour daylight, shallow depth of field, authentic TikTok couple vlog feel. Audio: Feel-good indie acoustic pop melody with soft cafe ambience. No dialogue, no on-screen text.",
+    "image": [
+      "../../00_MODELS/MODEL_NU.png",
+      "../../00_MODELS/MODEL_NAM.png",
+      "assets/TK02.png",
+      "assets/TK05.png",
+      "assets/TK09.png"
+    ],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "360p",
+    "output": "outputs/S10-VD02-KB2-couple-preppy.mp4"
+  },
+  {
+    "prompt": "Vertical 9:16 mirror-try-on TikTok fashion ad, 15 seconds total. Use all four provided images strictly as character and garment reference images rather than literal starting frames. Maintain exact facial likeness, long wavy dark brown hair swept neatly behind her shoulders so the collar and piping stay unobstructed, and accurate head-to-body proportions of the woman in the first image across all cuts. Faithfully preserve the raglan shoulder seams, contrast polo collar, contrast zipper placket trim, cursive left-chest embroidery, and the two curved contrast side-piping seams running down the front torso to the ribbed hem on each sweater. [0-3s] Three-quarter length (head to mid-thigh) mirror shot in a bright clean dressing studio on a natural 50mm lens: the woman from the first image wears the charcoal-black sweater with cream-white collar and curved white side-piping from the second image, smoothly tracing one hand down the curved white piping line to show the slimming waist contour. [3-7s] She steps slightly closer toward the mirror into a waist-up framing so her face remains natural and sharp while turning slightly side-to-side to highlight the contrast collar, white zipper placket trim, and raglan fit. [7-12s] Beat-synced studio transitions: on a hand clap, her sweater switches cleanly to the off-white sweater with dark navy collar and dark curved piping from the third image; on the next beat, it switches to the deep navy sweater with crisp white collar and vibrant red curved side-piping from the fourth image. [12-15s] Waist-up portrait shot in the navy white-collar red-piping sweater; she smiles naturally, adjusts the collar cleanly, and points toward the bottom-left corner of the frame. Style & audio: Bright clean indoor studio daylight, sharp focus on curved piping lines and fleece drape, no wide-angle distortion. Audio: Punchy upbeat R&B hip-hop beat with crisp finger-snap and soft cloth-whoosh transitions. No dialogue, no on-screen text.",
+    "image": [
+      "../../00_MODELS/MODEL_NU.png",
+      "assets/TK07.png",
+      "assets/TK06.png",
+      "assets/TK08.png"
+    ],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "360p",
+    "output": "outputs/S10-VD03-KB3-sporty-piping.mp4"
+  },
+  {
+    "prompt": "Vertical 9:16 macro product quality and multi-colorway showcase ad, 15 seconds total. Use all six provided images strictly as character and garment reference images rather than literal starting frames. Maintain exact facial identity, natural realistic proportions, and consistent features of the woman in the first image (long wavy dark brown hair kept behind her shoulders, natural everyday proportions) and the man in the second image (short textured black hair, clean-shaven) whenever faces appear, and faithfully reproduce every collar texture, piping seam, zipper, and embroidered chest logo from the third through sixth images. [0-5s] Extreme macro close-up on a sunlit wooden studio table (hands only, no faces): a hand gently strokes the dense soft cotton fleece of the light grey denim-collar sweater from the third image and pulls the metallic half-zipper, then pans cleanly across the brown collar and raised \"HEAVEN BOUTIQUE\" embroidered shield crest of the white brown-collar sweater from the fourth image. [5-12s] Clean rhythmic waist-up lookbook cuts on a neutral 50mm lens in a bright studio: 5-6.8s the woman from the first image wears the light grey denim-collar sweater (third image); 6.8-8.6s the man from the second image wears the black white-collar curved-piping sweater (fifth image); 8.6-10.3s the woman wears the white brown-collar sweater (fourth image); 10.3-12s the man wears the burgundy-red denim-collar sweater (sixth image). [12-15s] Warm waist-up two-shot in front of a tidy boutique clothing rack showing multiple S10 sweaters: the woman in the burgundy-red denim-collar sweater and the man in the white brown-collar sweater smile naturally and gesture toward the bottom-left corner. Style & audio: Ultra-sharp commercial textile detail, true-to-life colors, zero facial distortion. Audio: Crisp ASMR fabric brush and zipper click during 0-5s, transitioning into a bright rhythmic upbeat electronic beat synced to the lookbook cuts from 5s onward. No dialogue, no on-screen text.",
+    "image": [
+      "../../00_MODELS/MODEL_NU.png",
+      "../../00_MODELS/MODEL_NAM.png",
+      "assets/TK03.png",
+      "assets/TK05.png",
+      "assets/TK07.png",
+      "assets/TK10.png"
+    ],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "360p",
+    "output": "outputs/S10-VD04-KB4-macro-4colors.mp4"
+  },
+  {
+    "prompt": "Vertical 9:16 festive year-end Get-Ready-With-Me fashion ad, 15 seconds total. Use all five provided images strictly as character and garment reference images rather than literal starting frames. Maintain exact facial identity, long wavy dark brown hair swept behind shoulders for the woman in the first image, short natural black hair for the man in the second image, and natural everyday proportions across all shots. Keep the exact burgundy-red sweater with dark denim collar and \"RAINDROP\" embroidery from the third image, the off-white brown-collar shield-crest sweater from the fourth image, and the deep navy sweater with white collar and red curved side-piping from the fifth image. [0-3s] Medium waist-up shot in a cozy room with soft warm amber fairy lights: the woman from the first image wearing a plain grey crew-neck tee holds up the burgundy-red denim-collar sweater from the third image on a wooden hanger, smiling playfully before tossing it gently toward the lens for a transition. [3-7s] Smooth match-cut to a medium-three-quarter shot on an evening festive street (50mm lens): the same woman now wears the burgundy-red denim-collar sweater styled with light-wash jeans as warm shop-window lights illuminate the rich wine-red fleece and indigo denim collar. [7-12s] Cozy seasonal cuts: first, a waist-up cafe shot of the woman from the first image wearing the white brown-collar sweater from the fourth image while holding a warm ceramic mug; second, a waist-up night-walk street shot of the man from the second image wearing the deep navy white-collar red-piping sweater from the fifth image. [12-15s] Medium portrait shot back with the woman from the first image in the burgundy-red denim-collar sweater under soft bokeh street lights; she waves warmly and points clearly to the bottom-left corner of the frame. Style & audio: Warm festive lighting balanced with crisp true-to-life garment colors and natural facial proportions. Audio: Cozy upbeat festive jazz-pop beat with a soft sparkle transition sound at 3s and gentle evening street ambience. No dialogue, no on-screen text.",
+    "image": [
+      "../../00_MODELS/MODEL_NU.png",
+      "../../00_MODELS/MODEL_NAM.png",
+      "assets/TK10.png",
+      "assets/TK05.png",
+      "assets/TK08.png"
+    ],
+    "aspect_ratio": "9:16",
+    "duration": 15,
+    "resolution": "360p",
+    "output": "outputs/S10-VD05-KB5-festive-grwm.mp4"
+  }
+]

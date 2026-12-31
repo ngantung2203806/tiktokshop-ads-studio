@@ -1,0 +1,200 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #21241e;
+    }
+    .s4-hero-box {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1080px;
+      height: 736px;
+      overflow: hidden;
+      border-bottom: 5px solid #e6edb6;
+    }
+    .s4-photo {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1080px;
+      height: 1120px;
+      object-fit: cover;
+      object-position: 50% 62%;
+      transform-origin: 50% 60%;
+    }
+    .s4-photo-scrim {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1080px;
+      height: 290px;
+      background: linear-gradient(
+        to bottom,
+        rgba(33, 36, 30, 0.72) 0%,
+        rgba(33, 36, 30, 0) 100%
+      );
+      pointer-events: none;
+    }
+    .s4-collar-tag {
+      position: absolute;
+      left: 120px;
+      top: 305px;
+      padding: 12px 24px;
+      background: #21241e;
+      border-left: 6px solid #e6edb6;
+    }
+    .s4-collar-tag span {
+      font-family: "Inter", sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #e6edb6;
+      text-transform: uppercase;
+    }
+    .s4-specs {
+      position: absolute;
+      left: 138px;
+      top: 768px;
+      width: 636px;
+    }
+    .s4-row {
+      padding: 18px 0 20px;
+      border-bottom: 2px solid rgba(230, 237, 182, 0.24);
+    }
+    .s4-row:last-child {
+      border-bottom: none;
+    }
+    .s4-row-title {
+      font-family: "Oswald", sans-serif;
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      color: #f4f3e8;
+      text-transform: uppercase;
+    }
+    .s4-row-title.accent {
+      color: #e6edb6;
+    }
+    .s4-row-sub {
+      margin-top: 8px;
+      font-family: "Inter", sans-serif;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.25;
+      color: #d7dcc8;
+    }
+    .s4-shutter-top,
+    .s4-shutter-bot {
+      position: absolute;
+      left: 0;
+      width: 1080px;
+      height: 960px;
+      background: #21241e;
+      z-index: 20;
+    }
+    .s4-shutter-top {
+      top: 0;
+    }
+    .s4-shutter-bot {
+      top: 960px;
+    }
+    .s4-exit-wipe {
+      position: absolute;
+      inset: 0;
+      background: #21241e;
+      z-index: 25;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-04-details" data-width="1080" data-height="1920">
+    <div class="s4-hero-box" data-layout-allow-overflow>
+      <img
+        id="s4-img"
+        class="s4-photo"
+        src="assets/images/model-kem-closeup.jpg"
+        alt="Cận cảnh cổ khoét chữ V và chất vải tie-dye retro"
+      />
+      <div class="s4-photo-scrim" data-layout-ignore></div>
+    </div>
+
+    <div id="s4-tag" class="s4-collar-tag">
+      <span>3 ĐIỂM ĂN TIỀN</span>
+    </div>
+
+    <div class="s4-specs">
+      <div id="s4-row1" class="s4-row">
+        <h3 class="s4-row-title accent">CỔ KHOÉT CHỮ V NHỎ</h3>
+        <p class="s4-row-sub">Thoáng cổ · Tôn dáng cao hơn</p>
+      </div>
+      <div id="s4-row2" class="s4-row">
+        <h3 class="s4-row-title">PHOM RỘNG VAI TRỄ</h3>
+        <p class="s4-row-sub">Che khuyết điểm · Mặc cực êm</p>
+      </div>
+      <div id="s4-row3" class="s4-row">
+        <h3 class="s4-row-title accent">FULL SIZE M – 5XL</h3>
+        <p class="s4-row-sub">Nam nữ đều cân dáng streetwear</p>
+      </div>
+    </div>
+
+    <div id="s4-shutter-top" class="s4-shutter-top" data-layout-ignore data-layout-allow-overflow></div>
+    <div id="s4-shutter-bot" class="s4-shutter-bot" data-layout-ignore data-layout-allow-overflow></div>
+    <div id="s4-exit-wipe" class="s4-exit-wipe" data-layout-ignore data-layout-allow-overflow></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Shutter splits open vertically continuing Scene 3's handoff
+    tl.fromTo("#s4-shutter-top", { y: 0 }, { y: -960, duration: 0.32, ease: "power3.out" }, 0);
+    tl.fromTo("#s4-shutter-bot", { y: 0 }, { y: 960, duration: 0.32, ease: "power3.out" }, 0);
+
+    // Slow macro push onto the split V-neck collar & distressed fabric grain (matches 5.5s slot)
+    tl.fromTo(
+      "#s4-img",
+      { scale: 1.06, y: -150 },
+      { scale: 1.22, y: -235, duration: 5.15, ease: "power1.inOut" },
+      0
+    );
+
+    tl.fromTo(
+      "#s4-tag",
+      { opacity: 0, x: -32 },
+      { opacity: 1, x: 0, duration: 0.28, ease: "expo.out" },
+      0.16
+    );
+
+    // Three architectural spec rows synced directly to voiceover phrases ("Cổ khoét chữ V", "vai trễ phom rộng", "size M tới 5XL")
+    tl.fromTo(
+      "#s4-row1",
+      { opacity: 0, x: -16 },
+      { opacity: 1, x: 0, duration: 0.34, ease: "expo.out" },
+      0.2
+    );
+    tl.fromTo(
+      "#s4-row2",
+      { opacity: 0, x: -16 },
+      { opacity: 1, x: 0, duration: 0.34, ease: "expo.out" },
+      1.65
+    );
+    tl.fromTo(
+      "#s4-row3",
+      { opacity: 0, x: -16 },
+      { opacity: 1, x: 0, duration: 0.34, ease: "expo.out" },
+      3.35
+    );
+
+    // Horizontal dark sweep into Scene 5 (matches 5.5s slot)
+    tl.fromTo(
+      "#s4-exit-wipe",
+      { x: -1080 },
+      { x: 0, duration: 0.28, ease: "power3.in" },
+      5.2
+    );
+
+    window.__timelines["scene-04-details"] = tl;
+  </script>
+</template>

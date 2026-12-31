@@ -1,0 +1,76 @@
+{
+  "campaign_id": "sample_tumbler_900ml",
+  "product_name": "Bình giữ nhiệt Inox 316 900ml (Mẫu minh họa)",
+  "aspect_ratio": "9:16",
+  "recommended_flow_model": "veo-3.1-lite",
+  "target_resolution": "1080p",
+  "style_anchor": "Vertical 9:16 framing, natural Vietnamese daytime home and office lighting, realistic smartphone UGC camera texture, crisp focus on product, no on-screen text or watermarks",
+  "product_visual_lock": "tall matte cream-white 900ml stainless steel insulated tumbler with brushed silver lid, foldable carry handle, and minimal clean surface matching the reference product photo exactly",
+  "hooks": [
+    {
+      "hook_id": "hook_a",
+      "angle": "Nỗi đau thực tế (đọng nước ướt bàn)",
+      "duration_sec": 4,
+      "voiceover_vi": "Đi làm mà để ly nước đá ướt nhẹp hết cả bàn giấy tờ như này thì khó chịu thật sự!",
+      "caption_vi": "Ly nước đá làm ướt hết bàn làm việc?",
+      "image_prompt": "Close-up vertical 9:16 photo of a cluttered office desk with a wet condensation ring from a plastic iced coffee cup soaking a notebook, natural morning window light, realistic smartphone photography, shallow depth of field, no text.",
+      "video_prompt": "Subtle handheld vertical 9:16 smartphone shot slowly pushing in on a plastic iced cup dripping condensation onto a notebook on a wooden desk, realistic natural window light, slight annoyed hand gesture entering frame to wipe the desk, smooth natural motion, no text."
+    },
+    {
+      "hook_id": "hook_b",
+      "angle": "Tò mò / Khoảnh khắc thỏa mãn ASMR đá lạnh",
+      "duration_sec": 4,
+      "voiceover_vi": "Nghe tiếng đá lạnh leng keng từ sáng tới chiều mà vỏ bình vẫn khô ráo không một giọt nước!",
+      "caption_vi": "Đá lạnh cả buổi, vỏ bình vẫn khô ráo!",
+      "image_prompt": "Vertical 9:16 crisp close-up of a tall matte cream-white 900ml stainless steel insulated tumbler with brushed silver lid open showing crystal-clear ice cubes inside on a bright minimalist Vietnamese desk, clean dry matte exterior, natural sunlight, smartphone UGC look, no text.",
+      "video_prompt": "Vertical 9:16 smooth slow-motion close-up of crystal-clear ice cubes dropping into a tall matte cream-white 900ml stainless steel tumbler on a sunlit desk, crisp natural daylight, exterior stays completely dry and matte, gentle camera tilt up, no text."
+    },
+    {
+      "hook_id": "hook_c",
+      "angle": "Thẳng vào nhu cầu dân văn phòng/sinh viên",
+      "duration_sec": 4,
+      "voiceover_vi": "Ai hay uống trà đá, cà phê nguyên ngày ở văn phòng thì nhất định phải thử chiếc bình 900ml này.",
+      "caption_vi": "Dân văn phòng mê uống đá nên thử ngay!",
+      "image_prompt": "Vertical 9:16 portrait of a friendly 23-year-old Vietnamese woman in a casual beige blouse at a sunlit desk holding a tall matte cream-white 900ml stainless steel insulated tumbler with brushed silver lid toward the camera, realistic smartphone selfie look, natural lighting, no text.",
+      "video_prompt": "Vertical 9:16 natural handheld UGC video of a smiling young Vietnamese woman at her desk lifting a tall matte cream-white 900ml stainless steel tumbler slightly toward the lens while speaking naturally, warm daylight, steady framing so product shape stays exact, no text."
+    }
+  ],
+  "body_scenes": [
+    {
+      "scene_id": "scene_02_reveal",
+      "role": "Giới thiệu sản phẩm & thiết kế ngoài",
+      "duration_sec": 5,
+      "voiceover_vi": "Từ lúc đổi sang bình giữ nhiệt lõi inox 316 dung tích 900ml này, bàn làm việc lúc nào cũng khô ráo gọn gàng.",
+      "caption_vi": "Lõi Inox 316 - Dung tích 900ml gọn đẹp",
+      "image_prompt": "Vertical 9:16 clean lifestyle shot of a tall matte cream-white 900ml stainless steel insulated tumbler with brushed silver lid standing next to a laptop and notebook on a tidy sunlit wooden desk, realistic natural photography, exact product match, no text.",
+      "video_prompt": "Vertical 9:16 slow smooth orbital camera pan around a tall matte cream-white 900ml stainless steel tumbler standing beside a laptop on a clean wooden desk, soft daylight highlighting the matte texture, minimal movement to keep product details sharp, no text."
+    },
+    {
+      "scene_id": "scene_03_demo_handle",
+      "role": "Demo tính năng thực tế (quai xách & miệng rộng)",
+      "duration_sec": 5,
+      "voiceover_vi": "Thiết kế sơn nhám cầm chắc tay, miệng bình rộng dễ vệ sinh, lại có thêm quai xách gấp gọn mang đi học hay đi làm đều tiện.",
+      "caption_vi": "Sơn nhám chống trượt, quai xách gấp gọn",
+      "image_prompt": "Vertical 9:16 close-up of a young woman's hand lifting a tall matte cream-white 900ml stainless steel tumbler by its foldable carry handle while walking near a bright modern cafe window, realistic daylight UGC style, exact product match, no text.",
+      "video_prompt": "Vertical 9:16 natural close-up of a woman's hand smoothly unfolding the carry handle and lifting the tall matte cream-white 900ml stainless steel tumbler off a table, soft natural daylight, smooth steady hand movement, exact product fidelity, no text."
+    },
+    {
+      "scene_id": "scene_04_proof_drink",
+      "role": "Trải nghiệm sử dụng thực tế",
+      "duration_sec": 5,
+      "voiceover_vi": "Dung tích lớn đựng đủ nước cho cả buổi, nhấp một ngụm vẫn mát lạnh sảng khoái mà không hề đọng sương bên ngoài.",
+      "caption_vi": "Giữ lạnh lâu, thoải mái dùng cả buổi",
+      "image_prompt": "Vertical 9:16 mid-shot of a 23-year-old Vietnamese woman smiling and sipping cold water through the straw of a tall matte cream-white 900ml stainless steel tumbler at a bright home desk, natural smartphone UGC lighting, no text.",
+      "video_prompt": "Vertical 9:16 authentic UGC shot of a young Vietnamese woman taking a refreshing sip from the tall matte cream-white 900ml stainless steel tumbler and nodding happily, soft natural window light, slight handheld realism, exact tumbler appearance, no text."
+    },
+    {
+      "scene_id": "scene_05_cta",
+      "role": "Chốt đơn CTA TikTok Shop",
+      "duration_sec": 5,
+      "voiceover_vi": "Mình để sẵn link sản phẩm kèm mã ưu đãi ở giỏ hàng góc trái bên dưới, bạn bấm vào chọn màu mình thích nhé!",
+      "caption_vi": "Bấm giỏ hàng góc trái săn ưu đãi ngay!",
+      "image_prompt": "Vertical 9:16 bright clean hero shot of a tall matte cream-white 900ml stainless steel tumbler placed on a minimalist pastel desk with a hand gently pointing toward the bottom-left corner of the frame, crisp natural daylight, no text.",
+      "video_prompt": "Vertical 9:16 clean closing shot slowly zooming slightly out from the tall matte cream-white 900ml stainless steel tumbler on a tidy sunlit desk, warm inviting daylight, steady framing leaving bottom-left clean for shopping anchor, no text."
+    }
+  ]
+}

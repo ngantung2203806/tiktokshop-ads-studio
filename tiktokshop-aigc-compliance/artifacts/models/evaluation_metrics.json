@@ -1,0 +1,312 @@
+{
+  "model_version": "2.0.0-adaptive-ensemble",
+  "trained_at": "2026-12-11T09:11:48.190164+00:00",
+  "dataset_total_samples": 1800,
+  "real_feedback_samples": 0,
+  "feature_count": 34,
+  "bundle_path": "artifacts/models/tiktokshop_guard_bundle.joblib",
+  "tasks": {
+    "promo_recognition": {
+      "task": "tiktokshop_promo_recognition",
+      "train_samples": 1440,
+      "test_samples": 360,
+      "positive_rate": 0.78,
+      "cv_5fold": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0
+      },
+      "holdout_test": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "confusion_matrix": [
+          [
+            79,
+            0
+          ],
+          [
+            0,
+            281
+          ]
+        ]
+      },
+      "top_features": [
+        {
+          "feature": "cta_keyword_count",
+          "label_vi": "Số nhóm từ khóa kêu gọi giỏ hàng/mua ngay",
+          "importance": 0.41439,
+          "direction_corr": 0.732
+        },
+        {
+          "feature": "promo_keyword_count",
+          "label_vi": "Số nhóm từ khóa giới thiệu sản phẩm",
+          "importance": 0.36588,
+          "direction_corr": 0.7763
+        },
+        {
+          "feature": "ocr_entry_density",
+          "label_vi": "Mật độ chữ trên khung hình (OCR)",
+          "importance": 0.05014,
+          "direction_corr": 0.6414
+        },
+        {
+          "feature": "digital_silence_ratio",
+          "label_vi": "Tỷ lệ khoảng lặng số tuyệt đối (không tạp âm phòng)",
+          "importance": 0.03162,
+          "direction_corr": 0.5372
+        },
+        {
+          "feature": "estimated_tts_probability",
+          "label_vi": "Điểm xác suất giọng đọc AI (TTS)",
+          "importance": 0.02765,
+          "direction_corr": 0.5832
+        },
+        {
+          "feature": "pause_regularity_score",
+          "label_vi": "Độ đều đặn bất thường của nhịp ngắt câu",
+          "importance": 0.01679,
+          "direction_corr": 0.5536
+        },
+        {
+          "feature": "pitch_jitter_ratio",
+          "label_vi": "Độ dao động tự nhiên của cao độ giọng (jitter)",
+          "importance": 0.01612,
+          "direction_corr": -0.54
+        },
+        {
+          "feature": "speech_duration_ratio",
+          "label_vi": "Tỷ lệ thời lượng có lời thoại",
+          "importance": 0.01434,
+          "direction_corr": 0.593
+        },
+        {
+          "feature": "affine_ken_burns_ratio",
+          "label_vi": "Tỷ lệ zoom/pan trên ảnh tĩnh (Ken Burns)",
+          "importance": 0.01332,
+          "direction_corr": 0.4907
+        },
+        {
+          "feature": "price_mention_count",
+          "label_vi": "Số lần nhắc đến giá/ưu đãi",
+          "importance": 0.01127,
+          "direction_corr": 0.4627
+        }
+      ]
+    },
+    "aigc_detection": {
+      "task": "aigc_content_detection",
+      "train_samples": 1440,
+      "test_samples": 360,
+      "positive_rate": 0.58,
+      "cv_5fold": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0
+      },
+      "holdout_test": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "confusion_matrix": [
+          [
+            151,
+            0
+          ],
+          [
+            0,
+            209
+          ]
+        ]
+      },
+      "top_features": [
+        {
+          "feature": "estimated_tts_probability",
+          "label_vi": "Điểm xác suất giọng đọc AI (TTS)",
+          "importance": 0.64927,
+          "direction_corr": 0.9258
+        },
+        {
+          "feature": "digital_silence_ratio",
+          "label_vi": "Tỷ lệ khoảng lặng số tuyệt đối (không tạp âm phòng)",
+          "importance": 0.06944,
+          "direction_corr": 0.862
+        },
+        {
+          "feature": "pause_regularity_score",
+          "label_vi": "Độ đều đặn bất thường của nhịp ngắt câu",
+          "importance": 0.05027,
+          "direction_corr": 0.8559
+        },
+        {
+          "feature": "pitch_jitter_ratio",
+          "label_vi": "Độ dao động tự nhiên của cao độ giọng (jitter)",
+          "importance": 0.04409,
+          "direction_corr": -0.7999
+        },
+        {
+          "feature": "spectral_rolloff_khz",
+          "label_vi": "Tần số cắt phổ âm thanh (kHz)",
+          "importance": 0.03653,
+          "direction_corr": -0.8195
+        },
+        {
+          "feature": "affine_ken_burns_ratio",
+          "label_vi": "Tỷ lệ zoom/pan trên ảnh tĩnh (Ken Burns)",
+          "importance": 0.03332,
+          "direction_corr": 0.7767
+        },
+        {
+          "feature": "breath_event_rate",
+          "label_vi": "Tần suất lấy hơi tự nhiên khi nói",
+          "importance": 0.0327,
+          "direction_corr": -0.8083
+        },
+        {
+          "feature": "temporal_flicker_score",
+          "label_vi": "Độ rung/nhiễu chi tiết AI theo thời gian",
+          "importance": 0.01467,
+          "direction_corr": 0.6817
+        },
+        {
+          "feature": "organic_motion_ratio",
+          "label_vi": "Tỷ lệ chuyển động thực tế tự nhiên",
+          "importance": 0.01447,
+          "direction_corr": -0.7483
+        },
+        {
+          "feature": "fft_high_freq_decay",
+          "label_vi": "Độ suy hao tần số cao FFT (dấu vết ảnh AI)",
+          "importance": 0.01008,
+          "direction_corr": 0.7098
+        }
+      ]
+    },
+    "policy_violation_risk": {
+      "task": "policy_violation_risk_prediction",
+      "train_samples": 1440,
+      "test_samples": 360,
+      "positive_rate": 0.4,
+      "cv_5fold": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0
+      },
+      "holdout_test": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "confusion_matrix": [
+          [
+            216,
+            0
+          ],
+          [
+            0,
+            144
+          ]
+        ]
+      },
+      "top_features": [
+        {
+          "feature": "organic_motion_ratio",
+          "label_vi": "Tỷ lệ chuyển động thực tế tự nhiên",
+          "importance": 0.53029,
+          "direction_corr": -0.8592
+        },
+        {
+          "feature": "temporal_flicker_score",
+          "label_vi": "Độ rung/nhiễu chi tiết AI theo thời gian",
+          "importance": 0.08739,
+          "direction_corr": 0.805
+        },
+        {
+          "feature": "face_blur_anomaly_score",
+          "label_vi": "Độ mịn da mặt bất thường (avatar/filter)",
+          "importance": 0.06737,
+          "direction_corr": 0.8099
+        },
+        {
+          "feature": "static_frame_ratio",
+          "label_vi": "Tỷ lệ khung hình tĩnh",
+          "importance": 0.0475,
+          "direction_corr": 0.7816
+        },
+        {
+          "feature": "fft_high_freq_decay",
+          "label_vi": "Độ suy hao tần số cao FFT (dấu vết ảnh AI)",
+          "importance": 0.04299,
+          "direction_corr": 0.7673
+        },
+        {
+          "feature": "risky_claim_count",
+          "label_vi": "Số nhóm câu khẳng định y tế/thổi phồng/giật gân",
+          "importance": 0.0389,
+          "direction_corr": 0.5127
+        },
+        {
+          "feature": "spatial_static_area_ratio",
+          "label_vi": "Tỷ lệ diện tích màn hình đứng yên (>=50% là vi phạm)",
+          "importance": 0.03606,
+          "direction_corr": 0.7331
+        },
+        {
+          "feature": "affine_ken_burns_ratio",
+          "label_vi": "Tỷ lệ zoom/pan trên ảnh tĩnh (Ken Burns)",
+          "importance": 0.02745,
+          "direction_corr": 0.7967
+        },
+        {
+          "feature": "loop_repetition_ratio",
+          "label_vi": "Tỷ lệ khung hình/GIF phát lặp chu kỳ",
+          "importance": 0.02351,
+          "direction_corr": 0.6756
+        },
+        {
+          "feature": "digital_silence_ratio",
+          "label_vi": "Tỷ lệ khoảng lặng số tuyệt đối (không tạp âm phòng)",
+          "importance": 0.01908,
+          "direction_corr": 0.7126
+        }
+      ]
+    }
+  },
+  "category_models": {
+    "undisclosed_aigc": {
+      "label_vi": "Chưa khai báo nhãn AI / Dấu vết công cụ (AIGC-01/02)",
+      "positive_rate": 0.3594,
+      "test_f1": 1.0,
+      "test_roc_auc": 1.0
+    },
+    "low_quality_aigc": {
+      "label_vi": "Nội dung AI chất lượng thấp / Thiếu nguyên bản (AIGC-03/MKT-04)",
+      "positive_rate": 0.3961,
+      "test_f1": 1.0,
+      "test_roc_auc": 1.0
+    },
+    "misleading_claims": {
+      "label_vi": "Thổi phồng công dụng / Mạo danh / Giật gân (MKT-01/03/AIGC-05)",
+      "positive_rate": 0.18,
+      "test_f1": 1.0,
+      "test_roc_auc": 1.0
+    },
+    "price_or_product_risk": {
+      "label_vi": "Rủi ro lệch giá / Sai lệch sản phẩm AI (MKT-02/AIGC-04)",
+      "positive_rate": 0.2272,
+      "test_f1": 1.0,
+      "test_roc_auc": 1.0
+    }
+  }
+}

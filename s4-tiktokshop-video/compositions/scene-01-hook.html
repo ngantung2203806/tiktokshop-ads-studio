@@ -1,0 +1,169 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #21241e;
+    }
+    .s1-photo-wrap {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+    }
+    .s1-photo {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+      object-position: 50% 24%;
+      transform-origin: 50% 42%;
+    }
+    .s1-scrim-bottom {
+      position: absolute;
+      left: 0;
+      top: 760px;
+      width: 1080px;
+      height: 1160px;
+      background: linear-gradient(
+        to bottom,
+        rgba(33, 36, 30, 0) 0%,
+        rgba(33, 36, 30, 0.78) 28%,
+        rgba(33, 36, 30, 0.94) 100%
+      );
+      pointer-events: none;
+    }
+    .s1-top-kicker {
+      position: absolute;
+      left: 120px;
+      top: 302px;
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 20px;
+      background: #21241e;
+      border-left: 6px solid #e6edb6;
+    }
+    .s1-top-kicker span {
+      font-family: "Inter", sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #e6edb6;
+      text-transform: uppercase;
+    }
+    .s1-copy-block {
+      position: absolute;
+      left: 120px;
+      top: 856px;
+      width: 650px;
+    }
+    .s1-headline {
+      font-family: "Oswald", sans-serif;
+      font-size: 66px;
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: #f4f3e8;
+    }
+    .s1-headline-accent {
+      display: block;
+      margin-top: 8px;
+      color: #e6edb6;
+    }
+    .s1-rule {
+      margin-top: 24px;
+      width: 120px;
+      height: 5px;
+      background: #e6edb6;
+      transform-origin: left center;
+    }
+    .s1-sub {
+      margin-top: 22px;
+      font-family: "Inter", sans-serif;
+      font-size: 34px;
+      font-weight: 600;
+      line-height: 1.32;
+      color: #f4f3e8;
+    }
+    .s1-wipe {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      background: #21241e;
+      z-index: 20;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-01-hook" data-width="1080" data-height="1920">
+    <div class="s1-photo-wrap" data-layout-allow-overflow>
+      <img
+        id="s1-hero-img"
+        class="s1-photo"
+        src="assets/images/model-den-concrete.jpg"
+        alt="Áo tay dài retro Đen Xám"
+      />
+    </div>
+
+    <div class="s1-scrim-bottom" data-layout-ignore></div>
+
+    <div id="s1-kicker" class="s1-top-kicker">
+      <span>RETRO TIE-DYE</span>
+    </div>
+
+    <div class="s1-copy-block">
+      <h1 id="s1-h1" class="s1-headline">
+        <span data-var-text="hookLine1">ÁO TRƠN QUÁ NHẠT?</span>
+        <span class="s1-headline-accent" data-var-text="hookLine2">THỬ NGAY LOANG RETRO</span>
+      </h1>
+      <div id="s1-rule" class="s1-rule" data-layout-ignore></div>
+      <p id="s1-sub" class="s1-sub">Không sến như áo in hình · Có gu ngay</p>
+    </div>
+
+    <div id="s1-wipe" class="s1-wipe" data-layout-ignore data-layout-allow-overflow></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Frame 0 already shows hero photo zoomed on tie-dye texture & split V-neck + main hook headline
+    tl.fromTo(
+      "#s1-hero-img",
+      { scale: 1.42, y: -60 },
+      { scale: 1.04, y: 0, duration: 1.55, ease: "expo.out" },
+      0
+    );
+    tl.to("#s1-hero-img", { scale: 1.09, y: -14, duration: 2.35, ease: "power1.inOut" }, 1.55);
+
+    tl.fromTo("#s1-kicker", { opacity: 1, x: 0 }, { opacity: 1, x: 0, duration: 0.1 }, 0);
+    tl.fromTo("#s1-h1", { opacity: 1, y: 0 }, { opacity: 1, y: 0, duration: 0.1 }, 0);
+
+    tl.fromTo(
+      "#s1-rule",
+      { scaleX: 0 },
+      { scaleX: 1, duration: 0.35, ease: "power4.out" },
+      0.35
+    );
+    tl.fromTo(
+      "#s1-sub",
+      { opacity: 0, filter: "blur(8px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.24, ease: "power4.out" },
+      0.52
+    );
+
+    // Clean vertical matte curtain sweep into Scene 2 (matches 4.2s slot)
+    tl.fromTo(
+      "#s1-wipe",
+      { y: 1920 },
+      { y: 0, duration: 0.3, ease: "power3.in" },
+      3.88
+    );
+
+    window.__timelines["scene-01-hook"] = tl;
+  </script>
+</template>

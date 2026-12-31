@@ -1,0 +1,107 @@
+S11  |  JERSEY BOXY CỔ V HABOSTU 18
+5 VIDEO TIKTOK SHOP  •  15 GIÂY / VIDEO
+
+Dùng gemini-omni-1.2-flash ở chế độ R2V, 9:16, 1080p. Mỗi lần chạy một mục trong jobs.json. Giải nén ZIP, dùng thư mục giải nén làm thư mục làm việc. Tạo thư mục đầu ra theo trường output nếu công cụ yêu cầu. Có thể nhập thủ công prompt kèm ảnh theo thứ tự dưới đây.
+
+Lời đọc ghép sau khi dựng. D giữ nguyên tiếng động. Chỉ gắn giỏ hàng khi đăng. Không thêm giá hoặc cam kết tồn kho.
+
+ẢNH THAM CHIẾU
+SP01 chính diện · SP02 mặt lưng · SP03 góc 3/4 · CT01 cổ V · MD01 phối đôi. Đây là ảnh AI minh họa. Đối chiếu chữ nhỏ, nhãn, đường may và màu với ảnh gốc trước khi đăng. Cảnh ASMR là mô phỏng, không dùng để chứng minh chất liệu.
+TK01 xanh than (IMG_3502) · TK02 be nâu (IMG_3499) · TK03 đen (IMG_3500) · TK04 xám (IMG_3501). Chỉ lấy thiết kế áo ở giữa ảnh chụp màn hình. Kiểm tra tình trạng màu be nâu trước khi đăng B, D, E vì ảnh chọn màu có ô mờ.
+MODEL_NU và MODEL_NAM là bản sao đổi tên của Woman_studio_portrait_editing_30410dd4.png và Young_man_standing_in_studio_ea90a68d.png.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S11-KB1-A   QUAY LƯNG MỚI THẤY SỐ 18
+MODEL_NAM.png  •  S11-SP01.png  •  S11-SP02.png  •  S11-SP03.png  •  S11-CT01.png
+
+0–3 giây  |  Mở sát số 18, lùi máy để thấy trọn lưng áo.
+Lời đọc  ─  Đố bạn, mặt trước áo này có số không?
+
+3–7 giây  |  Mẫu nam xoay qua vai phải, dừng chính diện.
+Lời đọc  ─  Không nhé! Đằng trước là chữ Habostu.
+
+7–12 giây  |  Cắt cận cổ V rồi lia theo sọc vai xuống tay.
+Lời đọc  ─  Viền kem chạy từ cổ chữ V tới hai sọc trên vai.
+
+12–15 giây  |  Mẫu xoay lưng, giữ số 18 giữa khung.
+Lời đọc  ─  Thích xanh than thì xem giỏ hàng nha.
+
+PROMPT R2V
+Vertical 9:16 TikTok Shop fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the man. Preserve identity, proportions and hairstyle. Eye-level 50mm lens, waist-up or three-quarter framing when faces appear. Use the jersey only from shopping screenshots, ignore UI. Match original boxy fit, stripes and Habostu print, 18 only on back. [0–3s] Start tight on the cream 18, pull back to reveal the man's navy jersey back in a warm grey studio. [3–7s] He turns through right profile to face camera, revealing only chest script. [7–12s] Cut to cream V neckline, track along the twin shoulder stripes to sleeve. [12–15s] Cut back to rear pose. Hold 18 centered, lower left clear. Soft fabric swish. No dialogue, no on-screen text, no captions, no UI, no music. Preserve existing garment graphics only.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S11-KB2-B   HẸN NHAU MẶC CÙNG MẪU
+MODEL_NU.png  •  MODEL_NAM.png  •  S11-MD01.png  •  S11-TK02.png  •  S11-TK01.png  •  S11-SP02.png
+
+0–3 giây  |  Hai mẫu bước vào từ hai phía, chạm nhẹ vai.
+Lời đọc  ─  Mặc đôi mà mỗi người thích một màu?
+
+3–7 giây  |  Máy theo mẫu nữ, thấy gấu áo và jeans sáng.
+Lời đọc  ─  Mình chọn be nâu với jeans sáng.
+
+7–12 giây  |  Mẫu nam mặc quần xám đậm bước lên rồi xoay lưng.
+Lời đọc  ─  Còn bạn ấy chọn xanh than, quay lại khoe số mười tám.
+
+12–15 giây  |  Cả hai quay về máy, nữ chỉ nhẹ góc trái dưới.
+Lời đọc  ─  Bạn chọn cặp màu nào trong giỏ?
+
+PROMPT R2V
+Vertical 9:16 TikTok Shop fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the woman, second is the man. Preserve identity, proportions and hairstyle. Eye-level 50mm lens, waist-up or three-quarter framing when faces appear. Use the jersey only from shopping screenshots, ignore UI. Match original boxy fit, stripes and Habostu print, 18 only on back. [0–3s] Woman left in beige brown, man right in navy cream. They step together and touch shoulders by a sunlit cafe wall. [3–7s] Follow her half step forward, show untucked hem over pale jeans. [7–12s] He steps up in charcoal trousers and turns to reveal back number 18. She stays facing front. [12–15s] Both face camera, smile and she gestures down left. Quiet footsteps. No dialogue, no on-screen text, no captions, no UI, no music. Preserve existing garment graphics only.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S11-KB3-C   MỘT GẤU ÁO, HAI CÁCH MẶC
+MODEL_NU.png  •  S11-SP01.png  •  S11-SP03.png  •  S11-TK01.png
+
+0–3 giây  |  Mẫu nữ mặc áo xanh than thả ngoài quần cạp cao, góc 3/4.
+Lời đọc  ─  Áo boxy rộng, muốn thấy eo hơn?
+
+3–7 giây  |  Chính diện, để tay dọc thân cho thấy gấu áo.
+Lời đọc  ─  Thả ngoài thế này thì dáng suông.
+
+7–12 giây  |  Cắt cùng vị trí, sơ vin nhẹ một đoạn giữa thân trước, giữ hai bên thả.
+Lời đọc  ─  Thử sơ vin một chút ở giữa, hai bên cứ thả tự nhiên.
+
+12–15 giây  |  Lặp nhanh hai dáng tại cùng góc máy.
+Lời đọc  ─  Bạn thích kiểu nào? Xem size trong giỏ nhé.
+
+PROMPT R2V
+Vertical 9:16 TikTok Shop fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the woman. Preserve identity, proportions and hairstyle. Eye-level 50mm lens, waist-up or three-quarter framing when faces appear. Use the jersey only from shopping screenshots, ignore UI. Match original boxy fit, stripes and Habostu print, 18 only on back. [0–3s] Woman in navy jersey untucked over high waist stone jeans, three-quarter side view, daylight studio. [3–7s] Face front with hands at sides. Show straight loose hem at hip. [7–12s] Match cut to same pose with only center front tucked, sides loose. Turn slightly to show waistband. Keep body and shirt size constant. [12–15s] Match cut untucked then tucked from identical camera position. Soft denim rustle. No dialogue, no on-screen text, no captions, no UI, no music. Preserve existing garment graphics only.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S11-KB4-D   NGHE TIẾNG VẢI, CHỌN MÀU
+S11-TK01.png  •  S11-TK02.png  •  S11-TK03.png  •  S11-TK04.png
+
+0–3 giây  |  Cận cổ V xanh than, đầu ngón tay lướt viền kem.
+Âm thanh  ─  Chỉ tiếng chạm vải nhẹ.
+
+3–7 giây  |  Đổi sang be nâu, vuốt phẳng tay áo theo hai sọc.
+Âm thanh  ─  Tiếng vuốt nhẹ từ trái sang phải.
+
+7–12 giây  |  Cắt từ áo đen viền kem sang xám viền đen, cùng vị trí.
+Âm thanh  ─  Hai nhịp đặt áo xuống bàn.
+
+12–15 giây  |  Bốn áo xếp quạt, để lộ cả bốn cổ V.
+Âm thanh  ─  Giữ tiếng vải. Gắn giỏ hàng khi đăng.
+
+PROMPT R2V
+Vertical 9:16 TikTok Shop fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. Hands and garments only. Preserve identity, proportions and hairstyle. Eye-level 50mm lens, waist-up or three-quarter framing when faces appear. Use the jersey only from shopping screenshots, ignore UI. Match original boxy fit, stripes and Habostu print, 18 only on back. [0–3s] Overhead macro navy cream V collar. Fingertips brush the trim. Close dry fabric sound only. [3–7s] Match cut to beige with brown trim. Smooth the striped sleeve left to right with a soft swish. [7–12s] Two overhead cuts, black with cream trim then grey with black trim laid down on oak. Two muted taps. [12–15s] Reveal four folded jerseys fanned out, navy, beige, black, grey. Hold on collars. No music or voices. No dialogue, no on-screen text, no captions, no UI, no music. Preserve existing garment graphics only.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+S11-KB5-E   HẸN CÀ PHÊ SAU GIỜ HỌC
+MODEL_NU.png  •  S11-TK02.png
+
+0–3 giây  |  Nữ cầm hai chiếc quần trước áo be nâu trên giường.
+Lời đọc  ─  Mười phút nữa đi cà phê, mặc gì đây?
+
+3–7 giây  |  Chọn jeans sáng, cắt sang mẫu đã mặc áo, chỉnh cổ V.
+Lời đọc  ─  Mình lấy jeans sáng với áo cổ V be nâu.
+
+7–12 giây  |  Cầm túi nâu thấp bên hông, bước qua cửa, cắt sang quán.
+Lời đọc  ─  Thêm túi nâu cho cùng màu với sọc tay áo.
+
+12–15 giây  |  Nghiêng người chào bạn, giữ mặt áo rõ.
+Lời đọc  ─  Xong rồi! Mẫu áo mình để trong giỏ nha.
+
+PROMPT R2V
+Vertical 9:16 TikTok Shop fashion film, 15 seconds. Use all provided images strictly as character and garment reference images rather than literal starting frames. First image is the woman. Preserve identity, proportions and hairstyle. Eye-level 50mm lens, waist-up or three-quarter framing when faces appear. Use the jersey only from shopping screenshots, ignore UI. Match original boxy fit, stripes and Habostu print, 18 only on back. [0–3s] Overhead, woman holds pale jeans and black trousers below a beige brown jersey on white linen. [3–7s] Match cut to her wearing beige jersey with pale jeans, smoothing the V collar in window light. [7–12s] Carry small brown handbag low by hip matching sleeve stripes. Walk through door, cut on motion to cafe terrace. [12–15s] She waves at a friend off-camera, chest visible, lower left clear. Subtle cafe cup clink. No dialogue, no on-screen text, no captions, no UI, no music. Preserve existing garment graphics only.
+
