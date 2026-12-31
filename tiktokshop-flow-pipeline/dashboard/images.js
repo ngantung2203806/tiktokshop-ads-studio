@@ -20,6 +20,7 @@ function imagesPage(){
   page.innerHTML=`<section class="pair imagePick">
     <label>Sản phẩm<select id="imageSku">${choose(products(),code)}</select></label>
     <label>Kịch bản<select id="imageVariant"></select></label>
+    ${link('#new',icon('plus')+' Tạo sản phẩm mới')}
     </section><div id="photoWorkspace" class="photoWorkspace"></div>`;
   const sku=$('#imageSku'), kb=$('#imageVariant'), box=$('#photoWorkspace');
   let data, previous={}, choices={}, working=false, note='', problems=[];
@@ -72,7 +73,8 @@ function imagesPage(){
 
   function slotRow(slot,i){
     const key=choices[slot.base], name=key||slot.base;
-    const options={'':'Ảnh gốc · '+slot.base,...Object.fromEntries(data.photos.map(p=>[p.key,p.label]))};
+    const options={'':'Ảnh gốc · '+(photo(slot.base)?.label||slot.base),
+      ...Object.fromEntries(data.photos.filter(p=>p.key!==slot.base).map(p=>[p.key,p.label]))};
     const kind=slot.model?'Người mẫu':slot.ending?'Sản phẩm · Ảnh kết':'Sản phẩm';
     return `<div class="refLine ${key?'picked':''}">
       <span class="refNo">${String(i+1).padStart(2,'0')}</span>
@@ -83,7 +85,7 @@ function imagesPage(){
         ${choose(options,key||'')}</select>`}</div></div>`;
   }
   function galleryItem(p){
-    const used=p.used.length?'Đã lưu · '+p.used.join(', '):'';
+    const used=p.original?'Ảnh gốc':p.used.length?'Đã lưu · '+p.used.join(', '):'';
     return `<div class="photoItem">
       <button class="refThumb" data-preview="${p.key}" aria-label="Xem ${esc(p.label)}">
         <img loading="lazy" src="${esc(imageURL(code,p.key))}" alt=""></button>
@@ -110,9 +112,9 @@ function imagesPage(){
       </section>
       <section class="stack photoOrder">
         ${title('Thứ tự ảnh trên Flow',ready?tag(code+' · '+variant):'')}
-        ${ready?`<p class="muted">Studio tự xếp ảnh mới vào vị trí còn dùng ảnh gốc. Chọn lại bên dưới để đổi thứ tự. Giữ đúng màu và góc chụp của mẫu.</p>
+        ${ready?`<p class="muted">${data.custom?'Ảnh đầu tiên là ảnh chính và ảnh kết. Chọn ảnh bên dưới để thay hoặc đổi chỗ cho kịch bản này.':'Studio tự xếp ảnh mới vào vị trí còn dùng ảnh gốc. Chọn lại bên dưới để đổi thứ tự. Giữ đúng màu và góc chụp của mẫu.'}</p>
           <div class="refList">${data.slots.map(slotRow).join('')}</div>
-          ${originalCount&&Object.keys(choices).length?`<p class="warning">Bộ này vẫn dùng ${originalCount} ảnh sản phẩm gốc. Kiểm tra xem các ảnh có cùng mẫu hàng không.</p>`:''}
+          ${!data.custom&&originalCount&&Object.keys(choices).length?`<p class="warning">Bộ này vẫn dùng ${originalCount} ảnh sản phẩm gốc. Kiểm tra xem các ảnh có cùng mẫu hàng không.</p>`:''}
           <div class="row"><small class="photoStatus">${dirty()?'Chưa lưu thay đổi':Object.keys(choices).length?'Đã lưu bộ ảnh':'Đang dùng ảnh gốc'}</small>
           ${Object.keys(choices).length?'<button class="plain" id="resetPhotos">Dùng lại ảnh gốc</button>':''}</div>
           <div class="actions">
@@ -120,7 +122,7 @@ function imagesPage(){
             <button id="photosQuick" class="primary">${icon('quick')} ${dirty()?'Lưu và tạo nhanh':'Tạo nhanh'}</button>
           </div>
           ${sub('Ảnh kết dùng cho 5 giây cuối của bản 15 giây. Thay đổi chỉ áp dụng cho '+code+'-'+variant+'.')}
-          `:sub('Mã này chưa có kịch bản. Bạn có thể lưu ảnh tại đây hoặc chọn S05, S09, S10 để dùng với Tạo nhanh.')}
+          `:sub('Mã này chưa có kịch bản. Chọn Tạo sản phẩm mới để viết 5 kịch bản từ tên và ảnh của bạn.')}
       </section>`;
     const input=$('#photoFiles'), drop=$('#dropPhotos');
     drop.onclick=()=>input.click();
@@ -140,13 +142,14 @@ function imagesPage(){
   }
   box.onchange=e=>{
     if(!e.target.matches('[data-slot]'))return;
-    const base=data.slots[Number(e.target.dataset.slot)].base, key=e.target.value;
-    const other=Object.keys(choices).find(b=>choices[b]===key);
+    const base=data.slots[Number(e.target.dataset.slot)].base, key=e.target.value||base;
+    const other=data.slots.find(s=>s.base!==base&&(choices[s.base]||s.base)===key);
     if(other){
-      if(choices[base])choices[other]=choices[base];
-      else delete choices[other];
+      const previousKey=choices[base]||base;
+      if(previousKey!==other.base&&photo(previousKey))choices[other.base]=previousKey;
+      else delete choices[other.base];
     }
-    if(key)choices[base]=key;
+    if(key!==base)choices[base]=key;
     else delete choices[base];
     note='';
     draw();
@@ -173,7 +176,7 @@ function imagesPage(){
   async function uploadPhotos(files){
     let count=0, duplicate=0, assigned=0;
     problems=[];
-    const free=data.slots.filter(s=>!s.model&&!choices[s.base]);
+    const free=data.custom?[]:data.slots.filter(s=>!s.model&&!choices[s.base]);
     for(const file of files){
       if(active())box.querySelector('#photoNote').textContent='Đang thêm ảnh '+(count+duplicate+problems.length+1)+' / '+files.length+'…';
       try{

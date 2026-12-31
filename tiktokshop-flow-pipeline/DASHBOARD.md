@@ -17,9 +17,28 @@ Bấm đúp `FlowDashboard.cmd` hoặc chạy `python scripts/dashboard.py`. Gi�
 
 Nếu chỉ dùng thư mục Drive có sẵn, bạn có thể cài `python -m pip install -r requirements-studio.txt "Pillow>=10,<14"`. Nút **Hậu kỳ AI** mở [trình xử lý hàng loạt](FLOW_STUDIO.md) với cấu hình GPU của giai đoạn 1. Tính năng ghép ảnh chạy bằng FFmpeg và Pillow, không cần GPU.
 
+## Tạo sản phẩm mới
+
+1. Chọn **Tạo sản phẩm** trên thanh bên hoặc chạy `FlowDashboard.cmd --new-product`.
+2. Nhập tên, kéo thả hoặc chọn 1–6 ảnh tĩnh JPG, PNG hoặc WebP khác nhau của cùng một sản phẩm. Mỗi ảnh tối đa 12 MB. Dùng mũi tên để đưa ảnh chính lên đầu. Studio cũng dùng ảnh đầu tiên làm ảnh kết cho bản 15 giây ghép trên máy.
+3. Bấm **Tạo 5 kịch bản A–E**. Studio tự cấp mã từ `P001`, thêm sản phẩm vào **Tổng quan**, lưu cả bộ trong **Kịch bản đã lưu** và mở ngay năm bản. Nếu có ảnh lỗi hoặc trùng, hãy thay hoặc bỏ ảnh đó rồi bấm lại.
+4. Đọc từng kịch bản, kiểm tra ảnh và mở **Prompt cho Flow**. Để thay ảnh cho một bản, chọn đúng bản A–E và mở **Ảnh sản phẩm**. Để thử một bản, dùng **Tạo nhanh** ngay bên cạnh tên kịch bản. Studio chưa gửi ảnh hoặc tạo video ở bước viết kịch bản.
+
+| Bản | Ý tưởng |
+|---|---|
+| A | Mở bằng chi tiết rồi lùi máy để lộ toàn bộ sản phẩm |
+| B | Đặt sản phẩm trong một bối cảnh đời thường theo nhóm hàng |
+| C | So sánh góc chính diện và góc nghiêng |
+| D | Cận cảnh bề mặt, âm thanh tự nhiên, không đọc lời |
+| E | Đặt câu hỏi về màu sắc và hình dáng, kết cảnh nối về đầu |
+
+Studio dùng mẫu có sẵn trên máy. Từ khóa trong tên gợi ý nhóm hàng, độ sáng và tỉ lệ của ảnh chính gợi ý nền và khung hình. Hãy kiểm tra lại bối cảnh, mẫu hàng và chi tiết trong ảnh trước khi tạo video. Prompt tiếng Anh hướng dẫn quay hình. Phần tiếng Việt là gợi ý hậu kỳ. Viết kịch bản không tốn credit Google Flow.
+
+Mã P chỉ dùng trong Flow Studio tại thư mục dữ liệu đang mở. Tên, ảnh, kịch bản, lịch và video liên quan được giữ cục bộ và bỏ qua khi Studio đồng bộ Drive. Để sao lưu, đóng Studio rồi sao chép cả thư mục dữ liệu, mặc định là `.flow-dashboard`. Gói ZIP tải từ kịch bản có chứa ảnh đã chọn.
+
 ## Ảnh sản phẩm
 
-1. Mở **Ảnh sản phẩm** trên thanh bên, hoặc chạy `FlowDashboard.cmd --images`. Chọn mã hàng và kịch bản. Kho ảnh hỗ trợ S01–S10. S05, S09 và S10 có sẵn kịch bản A–E để dùng với Flow.
+1. Mở **Ảnh sản phẩm** trên thanh bên, hoặc chạy `FlowDashboard.cmd --images`. Chọn mã hàng và kịch bản. Kho ảnh hỗ trợ sản phẩm mới và S01–S10. S05, S09 và S10 có sẵn kịch bản A–E để dùng với Flow.
 2. Kéo thả một hoặc nhiều ảnh tĩnh hoặc bấm **chọn từ máy**. Mỗi ảnh JPG, PNG hoặc WebP có thể nặng tối đa 12 MB, tối đa 24 megapixel và 12.000 px mỗi cạnh. Studio tự xoay ảnh theo hướng chụp, bỏ EXIF, loại ảnh trùng trong kho và giữ nguyên tệp trên máy bạn.
 3. Bấm ảnh để xem lớn. Studio điền ảnh mới vào các vị trí sản phẩm còn dùng ảnh gốc. Chọn ảnh trong từng danh sách để thay thế hoặc đổi chỗ. Ảnh người mẫu được giữ cố định. Ví dụ, S05-A dùng ảnh người mẫu, áo chính diện và dáng mặc. S05-D chỉ cần một ảnh sản phẩm. Ảnh có nhãn **Ảnh kết** được ghép vào 5 giây cuối nếu bạn chọn phương án ảnh thật.
 4. Kiểm tra đúng mẫu, màu và góc chụp. Thay ảnh vẫn giữ nguyên mô tả trong prompt. **Lưu bộ ảnh** áp dụng cho đúng mã hàng và kịch bản đang chọn, gồm cả khi tải ZIP hoặc ghép ảnh. **Lưu và tạo nhanh** mở trang chuẩn bị để bạn xem lại. Để khôi phục, chọn **Dùng lại ảnh gốc** rồi lưu. Để xóa ảnh khỏi kho, bỏ ảnh đó khỏi các kịch bản đang dùng, lưu và bấm dấu × trên ảnh.

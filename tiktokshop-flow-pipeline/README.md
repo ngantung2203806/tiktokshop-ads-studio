@@ -1,5 +1,7 @@
 # TikTok Shop với ChatGPT và Google Flow
 
+**[Tạo sản phẩm mới](DASHBOARD.md#tạo-sản-phẩm-mới)** cần tên và 1–6 ảnh. Mở `FlowDashboard.cmd --new-product` để tự tạo và lưu năm kịch bản A–E trên máy, sau đó chọn bản muốn thử trong Google Flow.
+
 **[Tạo nhanh · Giai đoạn 4](QUICK_FLOW.md)** hỗ trợ điền bản nháp bằng tiện ích Chrome, nhận MP4 từ Downloads, xử lý dấu sao nhìn thấy và xuất video 1080p trên máy. Mở `FlowDashboard.cmd` và chọn **Tạo nhanh** để bắt đầu.
 
 **[Hiệu quả 48 giờ · Giai đoạn 3](ANALYTICS_48H.md)** hỗ trợ nhập kết quả từng bài hoặc bằng CSV, so sánh theo sản phẩm, đề xuất kịch bản và xuất cặp MP4 thử nghiệm A/B trên máy. Mở `FlowDashboard.cmd` sau khi cài đặt.

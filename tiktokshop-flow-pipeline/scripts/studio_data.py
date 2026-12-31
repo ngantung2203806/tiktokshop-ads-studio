@@ -18,6 +18,7 @@ from flow_direct import stage
 from flow_finish import inspect
 from flow_savings import join, STORIES
 from product_images import ProductImages
+from product_scripts import LOCAL_CODE, generate, product_name, stories
 from analytics48 import VN, insights, revision, validate_links, validate_result, validate_test
 
 PRODUCTS = [p for p in load_json(CONFIG_DIR / "products_registry.json")["products"]
@@ -109,21 +110,76 @@ class Store:
         self.media = self.root / "media"
         self.media.mkdir(parents=True, exist_ok=True)
         self.path = self.root / "studio.json"
-        self.images = ProductImages(self.root, CODES)
+        self.codes = CODES.copy()
+        self.images = ProductImages(self.root, self.codes)
+        self.custom = {}
+        for folder in sorted(self.images.root.glob("P*")):
+            if not LOCAL_CODE.fullmatch(folder.name) or folder.is_symlink() or not (folder / "catalog.json").is_file():
+                continue
+            self.codes.add(folder.name)
+            data = self.images.read(folder.name)
+            self.custom[folder.name] = {"code": folder.name, "name": product_name(data["name"]), "ready": True}
+
+    def name(self, code):
+        return self.custom[code]["name"] if code in self.custom else get_product(code)["name"]
+
+    def create_product(self, name, files):
+        """Publish a complete album and one saved batch, or discard the temporary upload."""
+        name = product_name(name)
+        require(all(row["name"].casefold() != name.casefold() for row in [*PRODUCTS, *self.custom.values()]),
+                "Tên sản phẩm đã có trong danh mục. Hãy thêm màu hoặc mã để phân biệt.")
+        number = 1 + max((int(code[1:]) for code in self.custom), default=0)
+        code = f"P{number:03d}"
+        product = dict(code=code, name=name, ready=True)
+        self.images.root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=self.images.root) as tmp:
+            staged = ProductImages(tmp, {code})
+            keys = []
+            for filename, raw in files:
+                require(len(keys) < 6, "Chọn tối đa 6 ảnh.")
+                added = staged.add(code, filename, raw)
+                require(not added["duplicate"], "Ảnh trùng nội dung. Hãy bỏ ảnh trùng rồi thử lại.")
+                keys.append(added["key"])
+            require(keys, "Cần ít nhất một ảnh sản phẩm.")
+            catalog = staged.read(code)
+            catalog.update(name=name, originals=keys)
+            staged.write(code, catalog)
+            batch = generate(code, product, staged, "ALL", "photo")
+            dest = self.images.root / code
+            staged.folder(code).rename(dest)
+            self.codes.add(code)
+            self.custom[code] = product
+            try:
+                self.save_script(code, "ALL", "photo", batch=batch)
+            except Exception:
+                del self.custom[code]
+                self.codes.remove(code)
+                dest.rename(staged.folder(code))
+                raise
+        return product
 
     def plan(self, code, variant, mode):
+        if code in self.custom:
+            require(variant in VARIANTS + ["ALL"] and mode in MODES, "Chọn bộ kịch bản hợp lệ.")
+            return generate(code, self.custom[code], self.images, variant, mode)
         batch = script(code, variant, mode)
         self.images.apply(code, batch["tasks"])
         return batch
 
-    def image_set(self, code, variant):
+    def image_template(self, code, variant):
         require(variant in VARIANTS, "Chọn một kịch bản A–E.")
-        task = script(code, variant, "photo")["tasks"][0] if code in STORIES else None
-        return self.images.view(code, variant, task)
+        if code in self.custom:
+            keys = self.images.read(code)["originals"]
+            return dict(id=f"{code}-{variant}", mode="Ingredients", outro={"image_index": 0},
+                        inputs=[{"path": key} for key in keys])
+        return script(code, variant, "photo")["tasks"][0] if code in STORIES else None
+
+    def image_set(self, code, variant):
+        return self.images.view(code, variant, self.image_template(code, variant))
 
     def assign_images(self, code, variant, choices, previous):
-        require(variant in VARIANTS, "Chọn một kịch bản A–E.")
-        task = script(code, variant, "photo")["tasks"][0]
+        task = self.image_template(code, variant)
+        require(task, "Sản phẩm chưa có kịch bản.")
         return self.images.assign(code, variant, task, choices, previous)
 
     def read(self):
@@ -136,7 +192,7 @@ class Store:
         os.replace(tmp, self.path)
 
     def validate(self, key, row):
-        require(isinstance(row, dict) and key == row.get("id") and row.get("code") in CODES,
+        require(isinstance(row, dict) and key == row.get("id") and row.get("code") in self.codes,
                 "Mã không hợp lệ.")
         require(row["kind"] in ("video", "event", "script", "ab") and
                 (VIDEO if row["kind"] == "video" else ID).fullmatch(key), "Sai mã dữ liệu.")
@@ -164,7 +220,8 @@ class Store:
             require(row["variant"] in VARIANTS and row["mode"] in MODES, "Sai chiến dịch thử nghiệm.")
             validate_test(row)
         if row["kind"] == "script":
-            require(row["code"] in STORIES and row["mode"] in MODES and row["variant"] in VARIANTS + ["ALL"],
+            require((row["code"] in STORIES or row["code"] in self.custom) and
+                    row["mode"] in MODES and row["variant"] in VARIANTS + ["ALL"],
                     "Kịch bản không hợp lệ.")
             require(isinstance(row["tasks"], list) and 1 <= len(row["tasks"]) <= 10 and
                     all(isinstance(t.get("prompt"), str) and isinstance(t.get("inputs"), list)
@@ -193,9 +250,11 @@ class Store:
             if r["kind"] == "video":
                 r["available"] = (self.media / (r["id"] + ".mp4")).is_file()
             data.append(r)
+        custom = list(reversed(self.custom.values()))
         return dict(records=sorted(data, key=lambda r: r["modified"], reverse=True), catalog=legacy(),
-                    products=[dict(code=r["code"], name=r["name"], ready=r["code"] in STORIES)
-                              for r in PRODUCTS], prices=MODES, stories=STORIES,
+                    products=custom + [dict(code=r["code"], name=r["name"], ready=r["code"] in STORIES)
+                                       for r in PRODUCTS], prices=MODES,
+                    stories={**STORIES, **{p["code"]: stories(p["name"]) for p in custom}},
                     today=datetime.now(VN).date().isoformat(), insights=insights(rows))
 
     def event(self, values):
@@ -234,17 +293,17 @@ class Store:
         self.write(data)
         return row
 
-    def save_script(self, code, variant, mode):
-        detail = rows_of(self.plan(code, variant, mode))
+    def save_script(self, code, variant, mode, *, batch=None):
+        detail = rows_of(batch if batch is not None else self.plan(code, variant, mode))
         rows = self.read()
         key = uuid4().hex
         rows[key] = dict(id=key, kind="script", code=code, variant=variant, mode=mode, modified=now(),
-                         title=get_product(code)["name"] + " · " + variant, tasks=detail)
+                         title=self.name(code) + " · " + ("A–E" if variant == "ALL" else variant), tasks=detail)
         self.write(rows)
         return rows[key]
 
     def add_video(self, path, code, title, ending=""):
-        require(code in CODES, "Chọn mã sản phẩm.")
+        require(code in self.codes, "Chọn mã sản phẩm.")
         with path.open("rb") as fp:
             require(fp.read(12)[4:8] == b"ftyp", "Chọn video MP4.")
         warnings = []
@@ -254,7 +313,8 @@ class Store:
             task = self.plan(code, ending, "photo")["tasks"][0]
             photo = Path(task["inputs"][task["outro"]["image_index"]]["path"])
             target = path.with_name("finished.mp4")
-            info = join(path, photo, code, target)
+            info = join(path, photo, code, target, name=task["outro"].get("name"),
+                        caption=task["outro"]["caption"])
             warnings = measure(sample(path, inspect(path)))["warnings"]
             if not info["has_audio"]:
                 warnings.append("Clip nguồn không có âm thanh")

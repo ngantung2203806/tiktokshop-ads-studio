@@ -198,17 +198,27 @@ def plan(args):
             from flow_savings import adapt
             tasks, messages = adapt(tasks, args.code, economy)
             warnings += messages
+    result = batch_plan(tasks, warnings, budget=args.budget, optimize=optimize, economy=economy)
+    if args.campaign:
+        data = load_json(args.campaign)
+        result["campaign_id"] = clean_id(data.get("campaign_id") or args.campaign.stem)
+        result["variant"] = clean_id(args.hook or (data["hooks"][0]["hook_id"] if data["hooks"] else "main"))
+    return result
+
+
+def batch_plan(tasks, warnings, *, budget=None, optimize=False, economy=None, direction=LOW_RES_DIRECTION):
+    """Use the same credit calculation and draft guardrails for every storyboard source."""
     require(len({t["id"] for t in tasks}) == len({t["output"] for t in tasks}) == len(tasks),
             "Trùng mã tác vụ hoặc tệp đầu ra.")
     require(PROFILE["provider"] == "google_flow_web" and PROFILE["outputs_per_prompt"] == 1,
             "Cấu hình yêu cầu Google Flow Web và một kết quả mỗi lần.")
     estimate = sum(t["estimated_credits"] for t in tasks)
-    require(args.budget is None or args.budget >= estimate, f"Vượt ngân sách. Ước tính {estimate} credit.")
+    require(budget is None or budget >= estimate, f"Vượt ngân sách. Ước tính {estimate} credit.")
     result = {"provider": PROFILE["provider"], "url": FLOW_URL, "aspect_ratio": "9:16", "outputs": 1,
-              "budget": args.budget, "estimated_credits": estimate, "warnings": warnings, "tasks": tasks}
+              "budget": budget, "estimated_credits": estimate, "warnings": warnings, "tasks": tasks}
     if optimize:
         for task in tasks:
-            task["prompt"] += "\n" + LOW_RES_DIRECTION
+            task["prompt"] += "\n" + direction
         originals = [t for t in tasks if t["mode"] != "Extend"]
         high = sum(omni_price(15 if economy else t["duration"], "720p") for t in originals)
         result["credit_comparison"] = {
@@ -225,8 +235,4 @@ def plan(args):
                 optional_flow_upscale_1080p=5*len(originals) if economy == "extend" else 0)
         elif all(t["duration"] == 15 for t in tasks):
             result["credit_comparison"]["manual_10s_plus_extend_5s"] = (omni_price(10, "360p") + 5) * len(tasks)
-    if args.campaign:
-        data = load_json(args.campaign)
-        result["campaign_id"] = clean_id(data.get("campaign_id") or args.campaign.stem)
-        result["variant"] = clean_id(args.hook or (data["hooks"][0]["hook_id"] if data["hooks"] else "main"))
     return result

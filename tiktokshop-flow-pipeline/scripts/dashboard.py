@@ -23,6 +23,8 @@ from quick_flow import QuickFlow
 
 STATIC = PIPELINE / "dashboard"
 ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
+          "/new-product.js": ("new-product.js", "text/javascript"),
+          "/new-product.css": ("new-product.css", "text/css"),
           "/analytics.js": ("analytics.js", "text/javascript"),
           "/analytics.css": ("analytics.css", "text/css"),
           "/quick.js": ("quick.js", "text/javascript"),
@@ -37,6 +39,9 @@ def selection(query):
 
 
 class StudioServer(ThreadingHTTPServer):
+    # A full A–E page can request six previews for each of five storyboards.
+    request_queue_size = 32
+
     def __init__(self, root, port=0, downloads=None):
         self.store = Store(root)
         self.lock = Lock()
@@ -67,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+                         "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         if name:
             self.send_header("Content-Disposition", f'attachment; filename="{name}"')
         self.end_headers()
@@ -96,6 +101,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.command == "GET":
                 return self.get_route(parts.path, query)
             size = int(self.headers.get("Content-Length", "0"))
+            if parts.path == "/api/products/create":
+                return self.create_product(size)
             if parts.path == "/api/upload":
                 return self.upload(query, size)
             if parts.path == "/api/images/upload":
@@ -158,7 +165,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(csv_export(store.read(), query.get("code"), template), "text/csv; charset=utf-8",
                              "mau-48h.csv" if template else "ket-qua-48h.csv")
         if path.startswith("/api/photo/"):
-            return self.stream(picture(path.removeprefix("/api/photo/")), "image/png")
+            code = path.removeprefix("/api/photo/")
+            if code in store.custom:
+                key = store.images.read(code)["originals"][0]
+                return self.send(store.images.preview(code, key, False), "image/jpeg")
+            return self.stream(picture(code), "image/png")
         if path == "/api/images":
             return self.send(store.image_set(query["code"], query["variant"]))
         if path == "/api/images/preview":
@@ -178,6 +189,28 @@ class Handler(BaseHTTPRequestHandler):
                 package(plan, archive)
                 return self.stream(archive, "application/zip", "Flow-" + "-".join(args) + ".zip")
         self.send({"error": "Không tìm thấy."}, status=404)
+
+    def create_product(self, size):
+        """One JSON line followed by raw files in order, without a base64 copy of the album."""
+        require(0 < size <= 6 * PHOTO_LIMIT + 16384, "Kiểm tra số lượng và kích thước ảnh.")
+        header = self.rfile.readline(min(size, 16384))
+        require(header.endswith(b"\n"), "Thiếu thông tin sản phẩm.")
+        meta = json.loads(header)
+        files = meta["files"]
+        require(isinstance(files, list) and 1 <= len(files) <= 6, "Chọn từ 1 đến 6 ảnh.")
+        for item in files:
+            require(isinstance(item["name"], str) and type(item["size"]) is int and
+                    0 < item["size"] <= PHOTO_LIMIT, "Chọn ảnh có dữ liệu, tối đa 12 MB mỗi ảnh.")
+        require(len(header) + sum(f["size"] for f in files) == size, "Dữ liệu ảnh không đầy đủ.")
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = []
+            for i, item in enumerate(files):
+                file = Path(tmp) / str(i)
+                require(file.write_bytes(self.rfile.read(item["size"])) == item["size"], "Ảnh chưa tải xong.")
+                paths.append((item["name"], file))
+            with self.server.lock:
+                product = self.server.store.create_product(meta["name"], ((name, p.read_bytes()) for name, p in paths))
+        return self.send(product, status=201)
 
     def upload(self, query, size):
         require(0 < size <= 500 * 1024**2, "Chọn tệp MP4 tối đa 500 MB.")
@@ -259,6 +292,7 @@ def main():
     cli.add_argument("--no-open", action="store_true")
     cli.add_argument("--quick", action="store_true", help="Mở thẳng mục Tạo nhanh")
     cli.add_argument("--images", action="store_true", help="Mở thẳng mục Ảnh sản phẩm")
+    cli.add_argument("--new-product", action="store_true", help="Mở thẳng mục Tạo sản phẩm mới")
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
     if args.check:
@@ -268,7 +302,8 @@ def main():
         require(shutil.which("ffmpeg") and shutil.which("ffprobe"), "Cần FFmpeg và FFprobe.")
         return
     with StudioServer(args.data, args.port, args.downloads) as server:
-        start_url = server.url + ("/#images" if args.images else "/#quick" if args.quick else "")
+        page = "new" if args.new_product else "images" if args.images else "quick" if args.quick else ""
+        start_url = server.url + ("/#" + page if page else "")
         print(start_url, flush=True)
         print("Giữ cửa sổ này khi dùng Flow Studio. Nhấn Ctrl+C để dừng.")
         if not args.no_open:

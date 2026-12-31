@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s);
 const page = $('#page'), modal = $('dialog');
 const paths = {
+  new:'M4 7h16l1 14H3z M9 7V5a3 3 0 0 1 6 0v2 M9 14h6 M12 11v6',
   images:'M3 4h18v16H3z M3 17l5-5 4 4 4-6 5 6 M10 8a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0',
   upload:'M12 16V3m-5 5 5-5 5 5 M4 15v6h16v-6',
   quick:'M14 2L4 14h7l-1 8 10-12h-7z',
@@ -24,7 +25,7 @@ const paths = {
 const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const labels = {home:'Tổng quan',images:'Ảnh sản phẩm',script:'Kịch bản',quick:'Tạo nhanh',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
+const labels = {home:'Tổng quan',new:'Tạo sản phẩm',images:'Ảnh sản phẩm',script:'Kịch bản',quick:'Tạo nhanh',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
 const names = {photo:'10s + 5s ảnh thật',extend:'10s + 5s Extend',full:'15s Flow · 360p',hd:'15s Flow · 720p'};
 const stats = {draft:'Bản nháp',planned:'Đã lên lịch',posted:'Đã đăng'};
 const variantNames = ['A','B','C','D','E'];
@@ -95,12 +96,12 @@ function home() {
     ['credit','Credit đã ghi',total(events,e=>e.actual??0),'Dự toán '+total(upcoming,forecast)+' cho lịch chờ'],
   ];
   const cards=state.products.filter(p=>p.ready).map(p=>`<button class="productCard" data-action="product" data-id="${p.code}">
-    <span class="photo"><img alt="${esc(p.name)}" src="/api/photo/${p.code}">${tag(p.code)}</span>
+    <span class="photo"><img loading="lazy" alt="${esc(p.name)}" src="/api/photo/${p.code}">${tag(p.code)}</span>
     <strong>${esc(p.name)}</strong><span class="row">5 kịch bản ${icon('arrow')}</span></button>`);
   page.innerHTML=`<div class="metrics">${metrics.map(([i,h,v,t])=>`<section><div class="metric"><span class="symbol ${i}">${icon(i)}</span>${h}</div>
     <strong>${v}</strong><small>${t}</small></section>`).join('')}</div>
     <div class="two">
-      <section>${title('Bộ sản phẩm','<div class="actions">'+link('#images',icon('plus')+' Thêm ảnh','plain')+action('products','Xem tất cả '+icon('arrow'),'','plain')+'</div>')}
+      <section>${title('Bộ sản phẩm','<div class="actions">'+link('#new',icon('plus')+' Sản phẩm mới','plain')+action('products','Xem tất cả '+icon('arrow'),'','plain')+'</div>')}
         <div class="products">${cards.join('')}</div>
       </section>
       <section class="calculator">${title('Dự toán credit',icon('credit'))}
@@ -141,14 +142,20 @@ function scriptPage() {
   renderPlan();
 }
 function taskCard(t,i,copy=true) {
+  const letter=String(t.id).slice(-1);
+  const quick=copy&&sel.variant==='ALL'&&sel.mode==='photo'&&t.outro;
+  const ownPhotos=copy&&sel.code.startsWith('P')&&t.inputs.length;
   return `<article><div class="row"><h3>${esc(t.id)} ${t.title?' · '+esc(t.title):''}</h3>
-    ${copy?action('copy',icon('copy')+' Sao chép prompt',i):''}</div>
+    <div class="actions">${copy?action('copy',icon('copy')+' Sao chép prompt',i):''}
+    ${quick?action('runVariant',icon('quick')+' Tạo nhanh '+esc(letter),letter,'primary'):''}</div></div>
     ${sub(esc([t.model,t.mode,t.duration+'s',t.resolution,t.estimated_credits+' credit'].join(' · ')))}
     ${(t.scenes_vi||[]).map(s=>`<div class="scene"><b>${esc(s.start)}–${esc(s.end)}s</b>${esc(s.text)}</div>`).join('')}
     ${t.scenes_vi?sub(t.scenes_vi[0].voiceover_vi?'Lời gợi ý để thu âm khi hậu kỳ.':'ASMR · Giữ âm thanh gốc, bỏ lời đọc.') : ''}
     ${t.source_id?`<p>Chọn đúng clip 10 giây của ${esc(t.source_id)} trước khi Extend. Lưu bản liền mạch 15 giây.</p>`:''}
-    ${t.inputs.length?`<p><b>Thứ tự ảnh</b> · ${t.inputs.map(esc).join(' → ')}</p>`:''}
-    ${t.outro?sub('Ảnh kết 5 giây · '+esc(t.inputs[t.outro.image_index])):''}
+    ${ownPhotos?`<div class="quickPhotos scriptPhotos">${t.inputs.map((key,i)=>
+      photoPreview(sel.code,key,(i+1)+(i===t.outro?.image_index?' · Ảnh kết':''))).join('')}</div>`:
+      t.inputs.length?`<p><b>Thứ tự ảnh</b> · ${t.inputs.map(esc).join(' → ')}</p>`:''}
+    ${t.outro&&!ownPhotos?sub('Ảnh kết 5 giây · '+esc(t.inputs[t.outro.image_index])):''}
     <details><summary>Prompt cho Flow</summary><p class="prompt">${esc(t.prompt)}</p></details></article>`;
 }
 async function renderPlan() {
@@ -164,8 +171,8 @@ async function renderPlan() {
     plan=info;
     const all=sel.variant==='ALL';
     detail.innerHTML=`<div class="planHead">
-      <div><h2>${all?5:1} video · ${info.estimated_credits} credit dự kiến</h2>
-      ${sub('Kiểm tra giá trên Flow trước khi tạo. Bản nháp chưa được cấp ngân sách.')}</div>
+      <div><h2>${all?'5 kịch bản A–E':'1 kịch bản'} · Dự kiến ${info.estimated_credits} credit cho ${all?'5 video':'1 video'}</h2>
+      ${sub('Viết kịch bản miễn phí. Kiểm tra giá trên Flow trước khi tạo video.')}</div>
       <div class="actions">${link('#images',icon('images')+' Ảnh sản phẩm')}${action('save','Lưu kịch bản')}
       ${link('/api/package?'+query,icon('download')+' Gói Flow ZIP')}
       ${!all?action('fromScript','Lên lịch','','primary'):''}</div></div>
@@ -301,6 +308,7 @@ function drive() {
   savedPreview=null;
   page.innerHTML=`<div class="two drive"><section class="stack">
     ${title('Đồng bộ hai chiều',icon('drive'))}
+    ${sub('Sản phẩm tự tạo có mã P, ảnh, kịch bản, lịch và video của các mã này chỉ lưu trên máy.')}
     <label>Kết nối<select id="backend">${choose({desktop:'Thư mục Drive trên máy',google:'Google Drive API'},backend)}</select></label>
     ${backend==='desktop'?`<label>Đường dẫn thư mục đã đồng bộ<input id="folder" placeholder="G:\My Drive" value="${esc(drivePath)}"></label>
       ${sub('Chọn thư mục gốc trong Google Drive cho máy tính. Ứng dụng sẽ tạo thư mục con “TikTok Shop - Flow Studio”.')}`:
@@ -355,20 +363,25 @@ function go(key) {
 }
 function render() {
   const hash=location.hash.slice(1);
+  if(current==='new'&&newProductDraft&&!newProductDraft.leave()){
+    history.replaceState(null,'','#new');
+    return;
+  }
+  newProductDraft=null;
   if(current==='images'&&imageDraft?.()&&!discardPhotos()){
     history.replaceState(null,'','#images');
     return;
   }
   imageDraft=null;
   stopQuickView();
-  const fromImages=current==='images';
+  const preparing=current==='images'||current==='script';
   current=Object.hasOwn(labels,hash)?hash:'home';
-  $('h1').textContent=labels[current];
+  $('h1').textContent=current==='new'?'Tạo sản phẩm mới':labels[current];
   document.title=labels[current]+' · Flow Studio';
   $('nav').innerHTML=Object.entries(labels).map(([k,v])=>
     `<a href="#${k}" ${current===k?'aria-current="page"':''}>${icon(k)}${v}</a>`).join('')+
     action('editor',icon('editor')+' Hậu kỳ AI '+icon('external'));
-  ({home,images:imagesPage,script:scriptPage,quick:()=>quickPage(null,fromImages),library,calendar,analytics,drive})[current]();
+  ({home,new:newProductPage,images:imagesPage,script:scriptPage,quick:()=>quickPage(null,preparing),library,calendar,analytics,drive})[current]();
   window.scrollTo(0,0);
 }
 const actions = {
@@ -382,7 +395,8 @@ const actions = {
       ${action('viewImages','Ảnh',p.code)}
       ${p.ready?action('product','Kịch bản',p.code):action('catalog','Video',p.code)}</div>`).join('')),
   catalog:code=>{modal.close();catalogFilter=code;go('library');},
-  product:code=>{modal.close();sel={code,variant:'A',mode:'photo'};go('script');},
+  product:code=>{modal.close();sel={code,variant:code.startsWith('P')?'ALL':'A',mode:'photo'};go('script');},
+  runVariant:variant=>{sel={...sel,variant};go('quick');},
   save:async()=>{await api('save',sel);await refresh();render();say('Đã lưu kịch bản trên máy.');},
   saved:id=>{
     const saved=items('script').find(r=>r.id===id);

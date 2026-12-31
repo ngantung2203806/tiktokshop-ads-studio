@@ -1,0 +1,41 @@
+.newLayout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.newLayout .stack{grid-template-columns:minmax(0,1fr)}
+.newLayout .hint{font-size:14px}
+.newLayout .entry{padding:12px 0}
+.newLayout .entry:first-child{padding-top:0}
+.newLayout .entry .symbol{font-weight:700;flex:none}
+.newLayout .entry .muted{margin-bottom:0}
+.newLayout .warning,.productCard strong,.scene{overflow-wrap:anywhere}
+#newName{padding:11px 13px;font-size:15px}
+#newProductForm #dropPhotos.compact{min-height:86px}
+#dropPhotos.compact .symbol,.newGallery:empty{display:none}
+#newProductForm [type=submit]{min-height:48px}
+#newProductForm[inert] [type=submit]{opacity:.75}
+.newGallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.newPhoto{border:1px solid var(--line);border-radius:13px;position:relative;overflow:hidden}
+.newPhoto img{width:100%;object-fit:contain;height:135px;display:block}
+.newPhoto .tag{position:absolute;top:5px;left:5px;background:#e3f5e9}
+.newPhoto .row{border-top:1px solid var(--line);justify-content:space-around;gap:0}
+.newPhoto button{border:0;min-height:34px;min-width:26px;padding:6px}
+.newPhoto button:disabled,#newProductForm #dropPhotos:disabled{cursor:default;opacity:.45}
+.imagePick{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
+.imagePick .btn{min-height:40px}
+.scriptPhotos figure{max-width:82px}
+.scriptPhotos img{height:66px}
+@media(max-width:1000px){
+  .newLayout{gap:12px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .imagePick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .imagePick .btn{grid-column:1/-1}
+}
+@media(max-width:800px){
+  .newLayout,.imagePick{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:540px){
+  .newGallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav a,nav button{white-space:normal}
+  header{flex-wrap:wrap}
+  .newLayout section{padding:14px}
+  #newProductForm #dropPhotos{min-height:150px}
+  #newProductForm #dropPhotos.compact{min-height:82px}
+  .newPhoto button{padding:4px}
+}

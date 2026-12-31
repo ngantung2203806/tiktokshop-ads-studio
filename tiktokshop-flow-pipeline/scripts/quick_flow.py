@@ -80,7 +80,7 @@ def process(source, task, folder, repair, ending, step):
         card = task["outro"]
         image = verified_image(task["inputs"][card["image_index"]])
         final = folder / "ending.mp4"
-        meta = join(full, image, card["product"], final)
+        meta = join(full, image, card["product"], final, name=card.get("name"), caption=card["caption"])
         files.append(("ending", final, meta, "1080p · 15 giây"))
         step("ending")
     return files, warnings, matched

@@ -124,7 +124,10 @@ class Google:
 def sync(store, remote, videos, *, preview=True, revision=None):
     """Reconcile per-record versions, including cancellations. Never replace or delete Drive files."""
     listing = remote.listing()
-    current = store.read()
+    records = store.read()
+    # P-codes and their photos belong to this machine. Do not publish their dependent records.
+    private = {k: r for k, r in records.items() if r["code"] in store.custom}
+    current = {k: r for k, r in records.items() if k not in private}
     merged = dict(current)
     for name in sorted(listing):
         if not name.startswith("state-"):
@@ -141,6 +144,8 @@ def sync(store, remote, videos, *, preview=True, revision=None):
         require(obj.get("version") == 1 and isinstance(obj.get("records"), dict), "Sai định dạng dữ liệu.")
         for key, row in obj["records"].items():
             store.validate(key, row)
+            require(key not in private and row["code"] not in store.custom,
+                    "Dữ liệu Drive trùng với dữ liệu sản phẩm riêng trên máy.")
             old = merged.get(key)
             if not old or old["modified"] < row["modified"]:
                 merged[key] = row
@@ -149,7 +154,7 @@ def sync(store, remote, videos, *, preview=True, revision=None):
         if not cache.exists():
             cache.parent.mkdir(exist_ok=True)
             cache.write_bytes(contents)
-    store.validate_calendar(merged)
+    store.validate_calendar({**private, **merged})
     content = document(dict(version=1, records=merged))
     target = f"state-{digest(content)}.json"
     upload, download = [], []
@@ -164,7 +169,7 @@ def sync(store, remote, videos, *, preview=True, revision=None):
             elif name in listing:
                 download.append(name)
     changed = sum(1 for k in merged if merged[k] != current.get(k))
-    fingerprint = digest(document([target, sorted(listing), upload, download, digest(document(current))]))
+    fingerprint = digest(document([target, sorted(listing), upload, download, digest(document(records))]))
     summary = dict(local_changes=changed, snapshot=bool(merged and target not in listing), revision=fingerprint,
                    upload=len(upload), download=len(download), total=len(merged))
     if preview:
@@ -188,5 +193,5 @@ def sync(store, remote, videos, *, preview=True, revision=None):
     if summary["snapshot"]:
         remote.put(target, io.BytesIO(content))
     if changed:
-        store.write(merged)
+        store.write({**private, **merged})
     return summary

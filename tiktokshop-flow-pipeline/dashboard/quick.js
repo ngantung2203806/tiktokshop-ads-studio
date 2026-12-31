@@ -115,7 +115,7 @@ function quickDisplay(j){
     ${sub('Thời gian chờ gồm cả thao tác của bạn. Giá trên Flow là báo giá, không phải số dư đã trừ.')}</section>
     ${waiting?quickSetup():''}</div></div>`;
 }
-async function quickPage(first,fromImages=false){
+async function quickPage(first,preparing=false){
   stopQuickView();
   const epoch=quickEpoch;
   let prior='';
@@ -127,8 +127,8 @@ async function quickPage(first,fromImages=false){
       if(signature!==prior){
         prior=signature;
         quickJob=job;
-        if(job.state==='idle'||(fromImages&&!['waiting','processing'].includes(job.state)))return quickForm();
-        fromImages=false;
+        if(job.state==='idle'||(preparing&&!['waiting','processing'].includes(job.state)))return quickForm();
+        preparing=false;
         if(job.state==='done'){
           await refresh();
           if(epoch!==quickEpoch) return;

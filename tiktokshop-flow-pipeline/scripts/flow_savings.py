@@ -97,7 +97,7 @@ def font(px, bold=False):
     raise ValueError("Cần phông Segoe UI, DejaVu Sans hoặc Arial để hiển thị tiếng Việt.")
 
 
-def card(photo, name, code, out):
+def card(photo, name, code, out, caption=CTA):
     """Typeset the closing frame with the source photo, inside the shop safe zone."""
     from PIL import Image, ImageDraw, ImageOps
 
@@ -113,13 +113,22 @@ def card(photo, name, code, out):
     size = 53
     while draw.textlength(name, font=font(size, True)) > 804 and size > 28:
         size -= 1
-    draw.text((505, 1320), name, font=font(size, True), fill=dark, anchor="mm")
+    lines = [""]
+    face = font(size, True)
+    for word in name.split():
+        if draw.textlength((lines[-1]+" "+word).strip(), font=face) > 795 and lines[-1]:
+            lines.append("")
+        for char in (" " if lines[-1] else "") + word:
+            if draw.textlength(lines[-1]+char, font=face) > 795:
+                lines.append("")
+            lines[-1] += char
+    draw.multiline_text((505, 1320), "\n".join(lines), font=face, fill=dark, anchor="mm", align="center")
     draw.rounded_rectangle((105, 1420, 905, 1534), radius=57, fill=dark)
-    draw.text((505, 1473), CTA, font=font(35, True), fill="white", anchor="mm")
+    draw.text((505, 1473), caption, font=font(35, True), fill="white", anchor="mm")
     canvas.save(out)
 
 
-def join(clip, photo, code, output):
+def join(clip, photo, code, output, *, name=None, caption=CTA):
     from flow_finish import ffmpeg, inspect
     from flow_plan import get_product, require
     info = inspect(clip)
@@ -128,7 +137,7 @@ def join(clip, photo, code, output):
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         still = Path(tmp) / "outro.png"
-        card(photo, get_product(code)["name"], code, still)
+        card(photo, name or get_product(code)["name"], code, still, caption)
         graph = ("[0:v]setpts=PTS-STARTPTS,fps=30,scale=1080:1920:flags=lanczos,setsar=1,"
                  "tpad=stop_mode=clone:stop_duration=1,trim=end_frame=300,format=yuv420p[first];"
                  "[1:v]setsar=1,format=yuv420p,trim=end_frame=150,fade=t=in:d=0.18[card];"

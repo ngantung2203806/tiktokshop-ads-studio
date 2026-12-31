@@ -13,7 +13,7 @@ from flow_plan import classify_asset, load_json, product_tasks, require, sha256_
 
 MAX_BYTES = 12 * 1024**2
 MAX_PIXELS = 24_000_000
-FILE_KEY = re.compile(r"S\d+-[0-9a-f]{16}\.(?:jpg|png)")
+FILE_KEY = re.compile(r"[SP]\d+-[0-9a-f]{16}\.(?:jpg|png)")
 
 
 def clean_photo(raw):
@@ -132,6 +132,7 @@ class ProductImages:
         data = self.read(code)
         require(isinstance(key, str) and FILE_KEY.fullmatch(key) and key in data["photos"],
                 "Không tìm thấy ảnh trong kho.")
+        require(key not in data.get("originals", []), "Ảnh gốc được giữ để khôi phục bộ ảnh ban đầu.")
         require(all(key not in group.values() for group in data["sets"].values()),
                 "Ảnh đang dùng trong kịch bản. Hãy bỏ chọn ảnh và lưu trước khi xóa.")
         del data["photos"][key]
@@ -150,9 +151,10 @@ class ProductImages:
                 slots.append(dict(base=base, model=model(base), selected=group.get(base, ""),
                                   ending=i == task["outro"]["image_index"]))
         photos = [dict(key=key, label=item["label"], width=item["width"], height=item["height"],
+                       original=key in data.get("originals", []),
                        used=sorted(v for v, group in data["sets"].items() if key in group.values()))
                   for key, item in reversed(data["photos"].items())]
-        return dict(code=code, variant=variant, slots=slots, photos=photos)
+        return dict(code=code, variant=variant, slots=slots, photos=photos, custom="originals" in data)
 
     def assign(self, code, variant, task, choices, previous):
         data = self.read(code)
@@ -179,5 +181,5 @@ class ProductImages:
             paths = [Path(r["path"]) for r in task["inputs"]]
             require(set(group) <= {p.name for p in paths if not model(p.name)},
                     "Mẫu đã thay đổi. Chọn lại ảnh sản phẩm.")
-            task["inputs"] = sources([self.path(code, group[p.name], data) if p.name in group else p
-                                      for p in paths])
+            task["inputs"] = sources([self.path(code, group.get(p.name, p.name), data)
+                                      if p.name in group or "originals" in data else p for p in paths])

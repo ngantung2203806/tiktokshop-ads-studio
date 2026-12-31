@@ -1,6 +1,6 @@
 # Tạo nhanh · Giai đoạn 4
 
-Từ một kịch bản S05, S09 hoặc S10 đến video 1080p trong thư viện. Mỗi lượt xử lý một video dọc 360 × 640 dài 10 giây, có thể ghép thêm 5 giây ảnh sản phẩm. Người dùng quyết định việc gửi ảnh, tạo video và tải bản gốc. Không cần kết nối Drive để dùng tính năng này.
+Chọn [sản phẩm tự tạo](DASHBOARD.md#tạo-sản-phẩm-mới) hoặc kịch bản S05, S09, S10 để xuất video 1080p vào thư viện. Mỗi lượt xử lý một video dọc 360 × 640 dài 10 giây, có thể ghép thêm 5 giây ảnh sản phẩm. Người dùng quyết định việc gửi ảnh, tạo video và tải bản gốc. Không cần kết nối Drive để dùng tính năng này.
 
 ## Dùng ngay với MP4 có sẵn
 

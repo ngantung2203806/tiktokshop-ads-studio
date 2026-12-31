@@ -133,6 +133,11 @@ def summarize(events):
 
 
 def opening(code, variant, rotation):
+    if code.startswith("P"):
+        pairs = [("Bạn nhìn thấy chi tiết nào đầu tiên?", "Thử nhìn gần hơn nhé!"),
+                 ("Bạn thích góc nhìn nào?", "Nhìn tổng thể trước, rồi soi từng chi tiết."),
+                 ("Nhìn nghiêng có gì khác?", "Đổi góc nhìn một chút nhé!")]
+        return pairs[rotation % len(pairs)]
     product, detail = DETAILS[code]
     angles = {
         "A": (f"Bạn có để ý {detail}?", f"Nhìn gần {detail} nhé!"),
@@ -217,7 +222,7 @@ def insights(rows, at=None):
         winner = ranking[0] if ranking[0]["eligible"] else None
         by_code[sku] = dict(stats=summarize(group), ranking=ranking,
                             leader=winner, clicks=click_leader, proposal=None)
-        if winner and sku in DETAILS:
+        if winner and (sku in DETAILS or sku.startswith("P")):
             source = rows[winner["source"]]
             similar = [t for t in tests if t["code"] == sku and t["variant"] == source["variant"]
                        and t["mode"] == source["mode"]]

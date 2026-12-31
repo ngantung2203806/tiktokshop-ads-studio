@@ -93,7 +93,8 @@ let browser;
   const first=join(photos,'S05-SP01-Chinh-dien.png'), second=join(photos,'S05-SP02-Dang-mac.png');
   const noOverflow=async()=>assert.ok(await ui.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const screenshot=async name=>{
-    await ui.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));
+    await ui.waitForFunction(()=>[...document.images].every(i=>i.complete));
+    assert.deepEqual(await ui.evaluate(()=>[...document.images].filter(i=>!i.naturalWidth).map(i=>i.src)),[]);
     if(process.env.QA_SHOTS)await ui.screenshot({path:join(process.env.QA_SHOTS,name+'.png'),fullPage:true,timeout:45000});
   };
   await ui.setViewportSize({width:1366,height:870});
@@ -152,6 +153,53 @@ let browser;
   console.log('PASS photo upload, deduplication, swap, reset, persistence and preview');
   await ui.click('[data-action=quick]');
   await ui.waitForSelector('#quickForm button:enabled');
+  let expected=['01-MODEL_NAM.png','02-'+one,'03-'+two];
+  if(process.env.TEST_PRODUCT){
+    await ui.click('nav a[href="#new"]');
+    await ui.waitForSelector('#toast',{state:'hidden'});
+    await ui.fill('#newName','Áo khoác đen ánh kim');
+    await ui.click('#newProductForm button[type=submit]');
+    await ui.getByText(/Chọn ít nhất một ảnh/).waitFor();
+    await ui.setInputFiles('#newFiles',[first,second,first]);
+    await ui.click('#newProductForm button[type=submit]');
+    await ui.getByText(/Ảnh trùng nội dung/).waitFor();
+    await ui.click('[data-delete="2"]');
+    await ui.click('[data-left="1"]');
+    assert.match(await ui.locator('.newPhoto img').first().getAttribute('alt'),/SP02/);
+    await ui.click('[data-right="0"]');
+    await ui.locator('h1').click();
+    for(const width of [320,390,820,1060,1366]){
+      await ui.setViewportSize({width,height:900});
+      await noOverflow();
+      if([390,1366].includes(width))await screenshot('new-product-'+width);
+    }
+    await ui.click('#newProductForm button[type=submit]');
+    await ui.waitForSelector('[data-action=runVariant][data-id=E]');
+    assert.equal(await ui.inputValue('#sku'),'P001');
+    assert.equal(await ui.inputValue('#variant'),'ALL');
+    assert.equal(await ui.locator('#detail article').count(),5);
+    assert.equal(await ui.locator('[data-action=saved]').count(),1);
+    await noOverflow();
+    await screenshot('product-scripts');
+    await ui.click('nav a[href="#home"]');await ui.reload();
+    await ui.click('.productCard[data-id=P001]');
+    await ui.waitForSelector('[data-action=runVariant][data-id=E]');
+    await ui.click('#detail a[href="#images"]');
+    await ui.waitForSelector('[data-slot="0"]');
+    const keys=await ui.locator('.refThumb[data-preview]').evaluateAll(nodes=>nodes.slice(-2).map(b=>b.dataset.preview));
+    assert.ok(keys.every(k=>k.startsWith('P001-')));
+    await ui.selectOption('[data-slot="0"]',keys[1]);
+    await ui.click('#savePhotos');
+    await ui.getByText('Đã lưu bộ ảnh').waitFor();
+    await ui.click('nav a[href="#home"]');
+    await ui.click('.productCard[data-id=P001]');
+    await ui.click('[data-action=runVariant][data-id=C]');
+    await ui.waitForSelector('#quickForm button:enabled');
+    assert.equal(await ui.inputValue('#quickForm select[name=code]'),'P001');
+    assert.equal(await ui.inputValue('#quickForm select[name=variant]'),'C');
+    expected=['01-'+keys[0],'02-'+keys[1]];
+    console.log('PASS local product, five scripts saved, reordering, restart, quick variant C');
+  }
   for(const width of [390,1366]){
     await ui.setViewportSize({width,height:940});
     assert.equal(await ui.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -163,8 +211,7 @@ let browser;
   const exchange=adapter.slice(adapter.indexOf('async function exchange'),adapter.indexOf('async function relay'));
   const call=data=>ui.evaluate('('+exchange+')('+JSON.stringify(data)+')');
   const job=await call({op:'read'});
-  assert.equal(job.names.length,3);
-  assert.deepEqual(job.names,['01-MODEL_NAM.png','02-'+one,'03-'+two]);
+  assert.deepEqual(job.names,expected);
   if(process.env.TEST_MV3){
     const worker=context.serviceWorkers()[0]||await context.waitForEvent('serviceworker',{timeout:10000});
     const popup=await context.newPage();
