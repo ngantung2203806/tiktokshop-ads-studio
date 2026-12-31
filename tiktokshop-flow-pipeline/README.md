@@ -1,5 +1,7 @@
 # TikTok Shop với ChatGPT và Google Flow
 
+**[Tối ưu 360p và xử lý logo nhìn thấy](FLOW_360P.md)** · Dùng `python scripts/flow_direct.py plan S05 --variant D --optimize-360p` để so sánh chi phí. Mở `Flow360.cmd` trên Windows hoặc chạy `python scripts/flow_finish.py` để khoanh logo, xem trước và xuất MP4 trên máy.
+
 Mặc định dùng [Google Flow trực tiếp](GOOGLE_FLOW.md). ChatGPT cần quyền thao tác trong trình duyệt để nạp ảnh, điền prompt, tạo và tải kết quả. Mở phiên có GitHub rồi nhắn “Chuẩn bị S09-B trên Google Flow, 360p, chưa tạo video”.
 
 Từ thư mục này, có thể tính thử chi phí bằng `python scripts/flow_direct.py plan S09 --variant B`. Không cần cài TobyFlow. Lệnh Python chỉ lập kế hoạch và quản lý trạng thái.
@@ -23,6 +25,8 @@ tiktokshop-flow-pipeline/
 └── scripts/
     ├── flow_direct.py                # Hàng đợi, giới hạn chi phí, kiểm tra tệp tải về
     ├── flow_plan.py                  # Đọc cả jobs.json và chiến dịch nhiều cảnh
+    ├── flow_finish.py                # Hậu kỳ clip dọc, xem trước và kiểm tra đầu ra
+    ├── flow_editor.py                # So sánh khung hình và chọn vùng logo bằng chuột
     ├── flow_browser.mjs              # Thao tác trên trang Flow đã đăng nhập
     ├── check_policy.py                # Quét từ cấm / rủi ro vi phạm chính sách TikTok Shop
     ├── export_tobyflow_prompts.py     # Xuất file batch .txt + ước tính credit Google Flow

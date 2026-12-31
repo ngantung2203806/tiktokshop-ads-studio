@@ -4,6 +4,8 @@ Bạn cần một phiên ChatGPT có thể đọc kho GitHub, chạy Python, đi
 
 ## Câu lệnh mẫu
 
+Để [tối ưu 360p, so sánh credit và xử lý logo cố định](FLOW_360P.md), thêm `--optimize-360p` vào lệnh `plan` của mã hàng. Sau khi `finish` xác nhận bản gốc, chạy `python tiktokshop-flow-pipeline/scripts/flow_finish.py` để xuất một bản riêng. Giữ nguyên tệp trong `RUN/results/` vì trạng thái lượt tạo kiểm tra lại nội dung tệp này.
+
 - “Đọc AGENTS.md trong ngantung2203806/tiktokshop-ads-studio. Soạn S05-D trên Google Flow, 360p. Dừng trước nút Tạo.”
 - “Chạy S09-B trên Google Flow, 15 giây, 9:16, 360p, một kết quả, tối đa 20 credit. Tải MP4 về.”
 - “Lập dự toán cho cả 5 kịch bản S10 ở 720p, chưa gửi.”

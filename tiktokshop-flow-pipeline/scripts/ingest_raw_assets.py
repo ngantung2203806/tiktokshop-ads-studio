@@ -28,7 +28,8 @@ def probe_video(path: Path) -> dict:
         "-show_streams",
         str(path),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    res = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace",
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), check=False)
     if res.returncode != 0:
         return {"file": path.name, "error": res.stderr.strip() or "ffprobe failed"}
 
@@ -51,7 +52,7 @@ def probe_video(path: Path) -> dict:
     flags: list[str] = []
     min_dim = min(width, height)
     if min_dim <= 400:
-        flags.append("NEEDS_FLOW_1080P_UPSCALE (360p)")
+        flags.append("LOW_RES_360P")
     elif min_dim < 720:
         flags.append("LOW_RES")
     elif min_dim >= 1080:
@@ -72,6 +73,11 @@ def probe_video(path: Path) -> dict:
         "fps": fps,
         "duration_sec": duration,
         "has_audio": astream is not None,
+        "audio_codec": astream.get("codec_name") if astream else None,
+        "frames": vstream.get("nb_frames"),
+        "sar": vstream.get("sample_aspect_ratio", "1:1"),
+        "rotation": next((s["rotation"] for s in vstream.get("side_data_list", [])
+                          if "rotation" in s), vstream.get("tags", {}).get("rotate", 0)),
         "flags": flags,
     }
 
@@ -119,7 +125,7 @@ def main() -> int:
             print(f"  [ERR] {meta['file']}: {meta['error']}")
             continue
         flag_str = ", ".join(meta["flags"])
-        if any("NEEDS_FLOW_1080P_UPSCALE" in f for f in meta["flags"]):
+        if "LOW_RES_360P" in meta["flags"]:
             need_upscale += 1
         print(
             f"  - {meta['file']:<32} | {meta['width']}x{meta['height']:<5} | "
@@ -133,7 +139,8 @@ def main() -> int:
     if need_upscale:
         print(
             f"[CẢNH BÁO] Có {need_upscale} clip đang ở độ phân giải 360p! "
-            "Hãy bấm Upscale 1080p trực tiếp trên Google Flow (0 credit với clip <=10s trên gói Pro) trước khi dựng."
+            "Chạy python scripts/flow_finish.py để xem trước và nâng kích thước trên máy. "
+            "Nếu dùng Upscale trên Flow, hãy kiểm tra báo giá trước khi bấm."
         )
     return 0
 

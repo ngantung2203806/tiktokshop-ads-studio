@@ -44,6 +44,27 @@ class TestDirect(unittest.TestCase):
                 self.assertEqual((job["duration"], job["resolution"], job["mode"]), (15, "360p", "Ingredients"))
         self.assertEqual(len(extract_text_entries(BATCH.jobs)), 5)
 
+    def test_optimize_360p(self):
+        for code in ("S05", "S09", "S10"):
+            baseline = plan(code=code, variant="ALL")
+            batch = plan(code=code, variant="ALL", optimize_360p=True, budget=100)
+            self.assertEqual(batch["estimated_credits"], 100)
+            self.assertNotIn("credit_comparison", baseline)
+            compare = batch["credit_comparison"]
+            self.assertEqual(compare["native_720p"], 300)
+            self.assertEqual(compare["saved_vs_720p"], 200)
+            self.assertEqual(compare["optional_flow_upscale_1080p"], 25)
+            self.assertEqual(compare["manual_10s_plus_extend_5s"], 75)
+            for original, task in zip(baseline["tasks"], batch["tasks"], strict=True):
+                self.assertEqual(task, {**original, "prompt": original["prompt"] + "\n" + planner.LOW_RES_DIRECTION})
+        for args in (dict(resolution="720p"), dict(campaign=SAMPLE), dict(budget=19)):
+            with self.assertRaises(ValueError):
+                plan(optimize_360p=True, **args)
+        view = runner.stage(self.run_dir, plan(optimize_360p=True))
+        self.assertEqual(view["state"], "draft")
+        self.assertEqual(view["credit_comparison"]["saved_vs_720p"], 40)
+        self.assertEqual(view["reserved_credits"], 0)
+
     def test_reference_order(self):
         card = runner.stage(self.run_dir, plan(code="S09", variant="B"))
         names = [Path(p).name[3:] for p in card["current"]["inputs"]]

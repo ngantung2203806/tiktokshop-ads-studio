@@ -18,6 +18,12 @@ FLOW_URL = "https://flow.google.com/"
 OMNI = "Omni Flash 1.2"
 VEO = "Veo 3.1 Lite"
 PROFILE = load_json(CONFIG_DIR / "shop_profile.json")["omni_flash"]
+LOW_RES_DIRECTION = (
+    "Keep the featured garment or detail large and in focus within each planned shot. "
+    "Use a quiet background, steady exposure and controlled movement without motion smear. "
+    "Preserve the reference colors, seams and texture. Avoid added grain, flicker and sharpening halos. "
+    "Keep garment details and hands away from the lower right corner."
+)
 
 
 def require(ok, message):
@@ -176,12 +182,17 @@ def campaign_tasks(source: Path, hook: str | None, photos: list[Path], resolutio
 
 
 def plan(args):
+    optimize = getattr(args, "optimize_360p", False)
+    if optimize:
+        require(not args.campaign and args.resolution in (None, "360p"),
+                "--optimize-360p chỉ dành cho mã hàng ở 360p.")
     if args.campaign:
         require(not args.code and not args.variant, "Chọn mã sản phẩm hoặc chiến dịch.")
         tasks, warnings = campaign_tasks(args.campaign, args.hook, args.reference, args.resolution)
     else:
         require(args.code and not args.hook and not args.reference, "Cần mã sản phẩm hoặc --campaign.")
-        tasks, warnings = product_tasks(args.code, args.variant or "A", args.resolution)
+        tasks, warnings = product_tasks(args.code, args.variant or "A",
+                                        "360p" if optimize else args.resolution)
     require(len({t["id"] for t in tasks}) == len({t["output"] for t in tasks}) == len(tasks),
             "Trùng mã tác vụ hoặc tệp đầu ra.")
     require(PROFILE["provider"] == "google_flow_web" and PROFILE["outputs_per_prompt"] == 1,
@@ -190,6 +201,18 @@ def plan(args):
     require(args.budget is None or args.budget >= estimate, f"Vượt ngân sách. Ước tính {estimate} credit.")
     result = {"provider": PROFILE["provider"], "url": FLOW_URL, "aspect_ratio": "9:16", "outputs": 1,
               "budget": args.budget, "estimated_credits": estimate, "warnings": warnings, "tasks": tasks}
+    if optimize:
+        for task in tasks:
+            task["prompt"] += "\n" + LOW_RES_DIRECTION
+        high = sum(omni_price(t["duration"], "720p") for t in tasks)
+        result["credit_comparison"] = {
+            "native_720p": high, "saved_vs_720p": high - estimate,
+            "local_finish": 0,
+            "optional_flow_upscale_1080p": sum(max(0, t["duration"] - 10) for t in tasks),
+            "note": "Chỉ ước tính. Xem báo giá trên Flow. Không tự mua hoặc nâng độ phân giải.",
+        }
+        if all(t["duration"] == 15 for t in tasks):
+            result["credit_comparison"]["manual_10s_plus_extend_5s"] = (omni_price(10, "360p") + 5) * len(tasks)
     if args.campaign:
         data = load_json(args.campaign)
         result["campaign_id"] = clean_id(data.get("campaign_id") or args.campaign.stem)

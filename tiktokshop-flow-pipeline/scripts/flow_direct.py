@@ -165,6 +165,8 @@ def main(argv=None):
     prep.add_argument("code", nargs="?", type=str.upper)
     prep.add_argument("--variant", type=str.upper, choices=["A", "B", "C", "D", "E", "ALL"])
     prep.add_argument("--resolution", choices=["360p", "720p"])
+    prep.add_argument("--optimize-360p", action="store_true",
+                      help="Chọn 360p cho mã hàng, bổ sung chỉ dẫn hình ảnh và so sánh credit.")
     prep.add_argument("--campaign", type=Path)
     prep.add_argument("--hook")
     prep.add_argument("--reference", type=Path, action="append", default=[])

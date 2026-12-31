@@ -12,6 +12,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from flow_finish import filters, inspect
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 if hasattr(sys.stderr, "reconfigure"):
@@ -156,6 +158,10 @@ def main() -> int:
         sub_path = None
 
     out_path = resolve_path(project_root, plan.get("output")) or (project_root / "06_exports" / "final_tiktok.mp4")
+    local_finish = any("local_finish" in clip for clip, _ in resolved_clips)
+    if local_finish and (out_path.exists() or out_path.is_symlink()):
+        print("[ERROR] Hãy chọn đường dẫn xuất mới để giữ nguyên tệp đã có.", file=sys.stderr)
+        return 2
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory(prefix="tiktok_ass_") as tmpdir:
@@ -178,18 +184,28 @@ def main() -> int:
             eff_dur = min(avail_dur, float(duration)) if duration is not None else avail_dur
             total_video_dur += eff_dur
 
-            v_chain = []
+            # Normalize timestamps before filtering. Some filters lose the EOF timestamp,
+            # so running fps after them can drop the last frame of each trimmed shot.
+            v_chain = [f"fps={fps}"] if "local_finish" in clip_cfg else []
             if trim_start > 0 or duration is not None:
                 trim_expr = f"trim=start={trim_start}" + (f":duration={float(duration)}" if duration is not None else "")
                 v_chain.append(trim_expr)
-            v_chain.extend([
-                "setpts=PTS-STARTPTS",
-                f"scale={width}:{height}:force_original_aspect_ratio=increase",
-                f"crop={width}:{height}",
-                "setsar=1",
-                f"fps={fps}",
-                "format=yuv420p",
-            ])
+            v_chain.append("setpts=PTS-STARTPTS")
+            # Work on the original frame, before concatenating or burning captions.
+            if "local_finish" in clip_cfg:
+                spec = clip_cfg["local_finish"]
+                if not isinstance(spec, dict) or set(spec) - {"preset", "logo"}:
+                    print(f"[ERROR] {clip_path.name}: local_finish chỉ nhận preset và logo.", file=sys.stderr)
+                    return 2
+                try:
+                    v_chain.extend(filters(inspect(clip_path), width, height,
+                                           spec.get("preset", "balanced"), spec.get("logo")))
+                except (OSError, ValueError) as error:
+                    print(f"[ERROR] {clip_path.name}: {error}", file=sys.stderr)
+                    return 2
+            else:
+                v_chain.extend([f"scale={width}:{height}:force_original_aspect_ratio=increase",
+                                f"crop={width}:{height}", "setsar=1", f"fps={fps}", "format=yuv420p"])
             filter_parts.append(f"[{idx}:v]{','.join(v_chain)}[v{idx}]")
 
             if keep_clip_audio:
@@ -201,7 +217,7 @@ def main() -> int:
                     a_chain.extend(["asetpts=PTS-STARTPTS", f"volume={clip_audio_vol}", "aformat=sample_rates=48000:channel_layouts=stereo"])
                     filter_parts.append(f"[{idx}:a]{','.join(a_chain)}[a{idx}]")
                 else:
-                    filter_parts.append(f"anullsrc=r=48000:cl=stereo:d={eff_dur:.3f}[a{idx}]")
+                    filter_parts.append(f"anullsrc=r=48000:cl=stereo,atrim=duration={eff_dur:.3f}[a{idx}]")
                 concat_inputs.append(f"[v{idx}][a{idx}]")
             else:
                 concat_inputs.append(f"[v{idx}]")
@@ -235,7 +251,7 @@ def main() -> int:
 
         # Audio mixing anchored to exact target_dur via silent bed + normalize=0 to preserve voice loudness
         next_idx = n_clips
-        filter_parts.append(f"anullsrc=r=48000:cl=stereo:d={target_dur:.3f}[asilence]")
+        filter_parts.append(f"anullsrc=r=48000:cl=stereo,atrim=duration={target_dur:.3f}[asilence]")
         audio_tracks: list[str] = ["[asilence]"]
         if keep_clip_audio:
             audio_tracks.append("[aclip]")
@@ -258,7 +274,7 @@ def main() -> int:
             audio_tracks.append("[abgm]")
             next_idx += 1
 
-        cmd = ["ffmpeg", "-y", *inputs]
+        cmd = ["ffmpeg", "-n" if local_finish else "-y", *inputs]
         if len(audio_tracks) == 1:
             filter_parts.append("[asilence]anull[aout]")
         else:
@@ -272,6 +288,7 @@ def main() -> int:
             "-map", "[vout]",
             "-map", "[aout]",
             "-t", f"{target_dur:.3f}",
+            *(["-r", str(fps)] if local_finish else []),
             "-c:v", "libx264",
             "-preset", "medium",
             "-crf", "18",
@@ -288,7 +305,7 @@ def main() -> int:
             return 0
 
         print(f"[RENDER] Đang dựng {out_path.name} ({width}x{height} @ {fps}fps)...")
-        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        res = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", check=False)
         if res.returncode != 0:
             print("[ERROR] FFmpeg thất bại:", file=sys.stderr)
             print(res.stderr, file=sys.stderr)
