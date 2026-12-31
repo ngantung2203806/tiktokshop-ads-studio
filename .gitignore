@@ -31,6 +31,7 @@ drive-client*.json
 credentials.json
 token.json
 tiktokshop-flow-pipeline/tools/realesrgan/
+tiktokshop-flow-pipeline/tools/product-vision/
 *.flow-report/
 *.compare.png
 **/04_raw_assets/inventory.json

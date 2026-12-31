@@ -105,6 +105,9 @@ class QuickFlow:
             require(all(type(data[k]) is bool for k in ("auto", "repair", "ending")), "Kiểm tra tuỳ chọn.")
             start = self.clock()
             task = self.store.plan(code, variant, "photo")["tasks"][0]
+            if "prompt" in data:
+                require(data["prompt"] == task["prompt"],
+                        "Kịch bản đã thay đổi. Tải lại trang để xem prompt trước khi tiếp tục.")
             if "inputs" in data:
                 require(data["inputs"] == [Path(r["path"]).name for r in task["inputs"]],
                         "Bộ ảnh đã thay đổi. Tải lại trang và kiểm tra thứ tự ảnh.")

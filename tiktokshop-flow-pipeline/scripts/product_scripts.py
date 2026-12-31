@@ -6,6 +6,7 @@ import unicodedata
 from pathlib import Path
 
 from flow_plan import LOW_RES_DIRECTION, OMNI, batch_plan, omni_price, policy, require, sources
+from product_vision import DETAILS, TYPES, analyze
 
 LOCAL_CODE = re.compile(r"P[0-9]{3,}")
 ORDINALS = ("first", "second", "third", "fourth", "fifth", "sixth")
@@ -44,8 +45,10 @@ def category(name):
     return DEFAULT
 
 
-def stories(name):
+def stories(name, item_hint=None):
     item, detail, _, _ = category(name)
+    if item_hint:
+        item, detail, _, _ = next((row[1:] for row in CATEGORIES if row[1]==item_hint), DEFAULT)
     subject = name[0].lower()+name[1:] if name[1:2].islower() else name
     context = {
         "bag or wallet": "Trước khi ra cửa, bạn thường mang gì theo?",
@@ -84,6 +87,61 @@ def direction(name, ref):
     return item, focus, setting, f"Use a {backdrop} backdrop. {framing} to keep the full product visible."
 
 
+def visual_script(name, letter, report, item, focus, setting, story, bindings):
+    """Translate approved evidence into camera direction and Vietnamese editing copy."""
+    if report["status"] != "ready":
+        return item, focus, setting, story, bindings
+    group = report["group"]
+    if item == "item":
+        item, _, focus, setting = next(row[1:] for row in CATEGORIES if row[1]==group)
+        story = stories(name, group)["ABCDE".index(letter)]
+    item = TYPES[group][1]
+    title, hook, body = story
+    subject = name[0].lower()+name[1:] if name[1:2].islower() else name
+    disabled = report["disabled"]
+    color = report["color"] if "color" not in disabled else ""
+    detail = report["detail"] if "detail" not in disabled else ""
+    vi_color = report["color_vi"] if color else ""
+    vi_detail = report["detail_vi"] if detail else ""
+    if color:
+        bindings += f"Keep the main {color} tone from the first image under neutral light. "
+    if detail:
+        focus = DETAILS[detail][1]
+        ref = ORDINALS[report["source"]]
+        bindings += f"Match the {focus} visible in the {ref} image. Keep its precise placement and scale. "
+    for i, view in enumerate(report["views"]):
+        word = ORDINALS[i]
+        if view == "worn" and group == "garment":
+            bindings += f"Use the {word} image for drape and proportions only. Do not reproduce the person. "
+        elif view == "detail":
+            bindings += f"Use the {word} image for close-up scale and visible surface details only. "
+    if letter == "A":
+        if detail:
+            hook = f"Nhìn {vi_detail}, bạn đoán được đây là gì không?"
+            body = f"Lùi lại một chút là thấy toàn bộ {subject}."
+        elif color:
+            hook = f"Nhìn mảng màu {vi_color} này, bạn đoán đây là gì?"
+    elif letter == "B":
+        if color:
+            body = f"Đưa {subject} ra gần cửa sổ để nhìn rõ sắc {vi_color} dưới ánh sáng tự nhiên."
+        elif detail:
+            body = f"Đến gần một chút, bạn sẽ thấy rõ {vi_detail} dưới ánh sáng tự nhiên."
+    elif letter == "C":
+        if group == "garment" and "worn" in report["views"]:
+            body = "Cùng nhìn đường nét và độ rủ từ góc chính diện đến góc nghiêng nhẹ."
+        elif detail:
+            body = f"Để ý {vi_detail} nhé. Khi nhìn nghiêng, bạn thấy có gì khác?"
+        elif color:
+            body = f"Cùng một sắc {vi_color}, bạn thích góc nghiêng hay chính diện?"
+    elif letter == "D" and (detail or color):
+        hook = f"Cận cảnh {vi_detail or ('mảng màu ' + vi_color)}"
+        body = "Giữ nguyên ánh sáng, chuyển nét chậm từ chi tiết sang bề mặt bên cạnh."
+    elif letter == "E" and (detail or color):
+        first = f"Màu {vi_color}" if color else "Kiểu dáng"
+        body = f"{first} hay {vi_detail or 'đường nét tổng thể'}? Nhìn lại một lần rồi chọn nhé."
+    return item, focus, setting, (title, hook, body), bindings
+
+
 def generate(code, product, images, variant, mode):
     """Build fresh, unapproved tasks. Each variant can have a different saved photo order."""
     name = product_name(product["name"])
@@ -93,11 +151,11 @@ def generate(code, product, images, variant, mode):
     seconds = 10 if economy else 15
     res = "720p" if mode == "hd" else "360p"
     tasks, checks = [], []
-    layouts = {}
+    layouts, reports = {}, {}
     for n, (letter, story) in enumerate(zip("ABCDE", stories(name)), 1):
         if variant not in (letter, "ALL"):
             continue
-        title, hook, body = story
+        title = story[0]
         key = f"{code}-KB{n}-{letter}"
         job = dict(id=key, mode="Ingredients", inputs=refs, title=title, model=OMNI, duration=seconds,
                    resolution=res, source_resolution=res, estimated_credits=omni_price(seconds, res),
@@ -107,21 +165,30 @@ def generate(code, product, images, variant, mode):
         if first not in layouts:
             layouts[first] = direction(name, first)
         item, focus, setting, design = layouts[first]
-        bindings = "Use the first image as the primary product reference. " + "".join(
-            f"Use the {word} image only for matching visible details of the same item. "
-            for word in ORDINALS[1:len(refs)])
+        order = tuple(r["sha256"] for r in job["inputs"])
+        if order not in reports:
+            reports[order] = analyze(job["inputs"], item, name, data.get("visionDisabled", []))
+        report = job["vision"] = reports[order]
+        bindings = "Use the first image as the primary product reference. "
+        for i, word in enumerate(ORDINALS[1:len(refs)], 1):
+            if report["status"] == "ready" and not report["photos"][i]["used"]:
+                bindings += f"Ignore the {word} image when determining design and color. "
+            else:
+                bindings += f"Use the {word} image only for matching visible details of the same item. "
+        item, focus, setting, (_, hook, body), bindings = visual_script(
+            name, letter, report, item, focus, setting, story, bindings)
         shots = {
-            "A": (f"Start tight on one visible edge of the {item}. Let light define the {focus}.",
+            "A": (f"Start tight on the {focus} of the {item}. Let light trace its surface.",
                   "Dolly back smoothly until the entire product fills the center of the frame.",
                   "Settle on the complete product, keeping the opening detail visible."),
             "B": (f"Establish a real setting {setting}, with the {item} clearly visible in window light.",
-                  "Move slowly past a soft foreground edge and rack focus onto the product.",
+                  f"Move slowly past a soft foreground edge and rack focus onto the {focus}.",
                   "Let the background fall out of focus as the camera comes to rest."),
             "C": (f"Open on a straight, eye-level view of the {item}, centered and still.",
                   f"Make a shallow camera arc to show the {focus} from a slight angle. Stay within the references.",
                   "Return to the initial viewpoint for a seamless visual comparison."),
             "D": (f"Begin with a steady macro shot of the visible surface of the {item}.",
-                  f"Track one edge of the {focus} in close-up with a slow focus pull.",
+                  f"Track the {focus} in close-up with a slow focus pull.",
                   "Pause in sharp focus on the same edge under soft side light."),
             "E": (f"Reveal the {item} from behind a moving foreground shadow, keeping its true color.",
                   f"Cut on motion from the {focus} to one distinctive visible detail, then back to a full view.",

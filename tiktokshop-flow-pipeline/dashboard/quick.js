@@ -37,7 +37,7 @@ function quickForm(){
       ${sub('Theo dõi tối đa 30 phút. Không tự tạo video hoặc mua credit. Chỉ xử lý video bạn có quyền chỉnh sửa.')}
     </section>${quickSetup()}</div></div>`;
   const form=$('#quickForm'), fields=form.elements;
-  let revision=0, inputs;
+  let revision=0, inputs, prompt;
   async function describe(){
     const tick=++revision, target=$('#qPlan');
     const choice={code:fields.code.value,variant:fields.variant.value,mode:'photo'};
@@ -51,12 +51,14 @@ function quickForm(){
       if (tick!==revision||!form.isConnected) return;
       const t=info.tasks[0];
       inputs=t.inputs;
+      prompt=t.prompt;
       target.innerHTML=`<div class="qSummary">
         <div><b>${t.duration} giây · ${info.estimated_credits} credit dự kiến</b>
         ${sub(esc(t.model)+' · '+t.inputs.length+' ảnh tham chiếu')}</div>
         ${link('#images',icon('images')+' Đổi ảnh')}</div>
         <div class="quickPhotos">${inputs.map((name,i)=>photoPreview(choice.code,name,
           (i+1)+(i===t.outro.image_index?' · Ảnh kết':''))).join('')}</div>
+        ${t.vision?`<div class="visionQuick">${visionEvidence(t.vision)}${link('#script','Kiểm tra phân tích','plain')}</div>`:''}
         <details><summary>Xem tên ảnh và prompt sẽ gửi</summary><p>${t.inputs.map(esc).join(' → ')}</p><p class="prompt">${esc(t.prompt)}</p></details>`;
       btn.disabled=false;
     }catch(e){if(tick===revision) target.textContent=e.message;}
@@ -71,7 +73,7 @@ function quickForm(){
   form.onsubmit=e=>submit(e,async data=>{
     const choice={code:data.code,variant:data.variant,mode:'photo'};
     if (!inputs) throw new Error('Chờ kiểm tra bộ ảnh.');
-    const job=await api('quick/start',{...choice,inputs,auto:!!data.auto,repair:!!data.repair,ending:!!data.ending});
+    const job=await api('quick/start',{...choice,inputs,prompt,auto:!!data.auto,repair:!!data.repair,ending:!!data.ending});
     sel=choice;
     if(form.isConnected) quickPage(job);
   });

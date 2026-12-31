@@ -32,16 +32,36 @@ Nếu chỉ dùng thư mục Drive có sẵn, bạn có thể cài `python -m pi
 | D | Cận cảnh bề mặt, âm thanh tự nhiên, không đọc lời |
 | E | Đặt câu hỏi về màu sắc và hình dáng, kết cảnh nối về đầu |
 
-Studio dùng mẫu có sẵn trên máy. Từ khóa trong tên gợi ý nhóm hàng, độ sáng và tỉ lệ của ảnh chính gợi ý nền và khung hình. Hãy kiểm tra lại bối cảnh, mẫu hàng và chi tiết trong ảnh trước khi tạo video. Prompt tiếng Anh hướng dẫn quay hình. Phần tiếng Việt là gợi ý hậu kỳ. Viết kịch bản không tốn credit Google Flow.
+Studio dùng tên, ảnh và năm mẫu kể chuyện để soạn prompt tiếng Anh cùng gợi ý hậu kỳ tiếng Việt. Viết kịch bản không tốn credit Google Flow.
 
 Mã P chỉ dùng trong Flow Studio tại thư mục dữ liệu đang mở. Tên, ảnh, kịch bản, lịch và video liên quan được giữ cục bộ và bỏ qua khi Studio đồng bộ Drive. Để sao lưu, đóng Studio rồi sao chép cả thư mục dữ liệu, mặc định là `.flow-dashboard`. Gói ZIP tải từ kịch bản có chứa ảnh đã chọn.
+
+## AI phân tích ảnh sản phẩm
+
+**Cài một lần trên Windows.** Sau khi cài bảng điều khiển, chạy `SetupProductVision.cmd` bằng cùng môi trường Python rồi mở lại Studio. Cần mạng để tải thư viện và khoảng 156 MB tệp mô hình từ [Xenova CLIP ViT-B/32](https://huggingface.co/Xenova/clip-vit-base-patch32/tree/6b7c523703ae26e39be4b03774966f8571c7f523). Trình cài kiểm tra tệp trước khi dùng. Các bước tương đương trong thư mục này gồm
+
+```powershell
+python -m pip install -r requirements-vision.txt
+python scripts/setup_product_vision.py
+python scripts/product_vision.py
+```
+
+**Cách sử dụng.** Tạo sản phẩm mới hoặc mở một mã P đã có trong **Kịch bản**. Studio phân tích bộ ảnh đang chọn cho từng bản A–E bằng CPU. Không cần kết nối mạng để nhận diện, không gửi ảnh lên dịch vụ AI. Mô hình và bộ nhớ đệm không được đưa vào gói ZIP. Tên, ảnh và nội dung kịch bản vẫn có trong các tệp xuất tương ứng.
+
+- **Phân tích ảnh sản phẩm** cho biết nhóm hàng, góc chụp, màu ước tính và chi tiết kèm số thứ tự ảnh. Ảnh đầu quyết định nhóm hàng và màu chủ đạo. Ảnh cận cảnh hoặc ảnh mặc thử bổ sung thông tin cho cảnh quay. Đổi ảnh hoặc thứ tự trong **Ảnh sản phẩm** rồi lưu để áp dụng.
+- **Điều chỉnh gợi ý AI** cho phép bỏ gợi ý màu, chi tiết hoặc tắt AI cho mã hàng. Bấm **Cập nhật kịch bản** để áp dụng cho A–E. Bấm **Lưu kịch bản** nếu muốn thêm một bản lưu mới. Các bản đã lưu trước đó giữ nguyên nội dung.
+- Nếu có cảnh báo ảnh khác mẫu hoặc màu, hãy kiểm tra lại trong **Ảnh sản phẩm**. Bỏ qua một ảnh khi phân tích vẫn giữ ảnh đó trong bộ tham chiếu gửi sang Flow khi bạn chọn gửi. Thay ảnh không phù hợp trước khi dùng **Tạo nhanh**.
+
+**Giới hạn.** [CLIP](https://huggingface.co/openai/clip-vit-base-patch32) so khớp ảnh với danh sách mô tả có sẵn. Studio ước tính màu bằng các điểm ảnh ở vùng giữa sau khi loại nền đơn sắc. Ánh sáng, vật che khuất và nhiều sản phẩm cùng khung hình có thể gây nhầm lẫn. Hệ thống không xác minh nhãn hiệu, thành phần, chất liệu hay công dụng. Khi mô hình chưa sẵn sàng hoặc ảnh chưa rõ, Studio báo trạng thái và dùng mẫu theo tên. Các kịch bản biên soạn sẵn S05, S09 và S10 được giữ nguyên.
+
+**Kiểm thử.** Khi đã cài mô hình, đặt `$env:FLOW_TEST_VISION='1'` trong PowerShell rồi chạy `python -m unittest discover -s tests -p test_product_vision.py -v`. Bài thử dùng ba ảnh trong kho với cùng tên sản phẩm để đối chiếu prompt. Có thể kiểm thử giao diện với Node.js, Playwright, `$env:TEST_PRODUCT='1'` và `node tests/quick_browser.cjs`. Bài thử trình duyệt dùng trang Flow mô phỏng.
 
 ## Ảnh sản phẩm
 
 1. Mở **Ảnh sản phẩm** trên thanh bên, hoặc chạy `FlowDashboard.cmd --images`. Chọn mã hàng và kịch bản. Kho ảnh hỗ trợ sản phẩm mới và S01–S10. S05, S09 và S10 có sẵn kịch bản A–E để dùng với Flow.
 2. Kéo thả một hoặc nhiều ảnh tĩnh hoặc bấm **chọn từ máy**. Mỗi ảnh JPG, PNG hoặc WebP có thể nặng tối đa 12 MB, tối đa 24 megapixel và 12.000 px mỗi cạnh. Studio tự xoay ảnh theo hướng chụp, bỏ EXIF, loại ảnh trùng trong kho và giữ nguyên tệp trên máy bạn.
 3. Bấm ảnh để xem lớn. Studio điền ảnh mới vào các vị trí sản phẩm còn dùng ảnh gốc. Chọn ảnh trong từng danh sách để thay thế hoặc đổi chỗ. Ảnh người mẫu được giữ cố định. Ví dụ, S05-A dùng ảnh người mẫu, áo chính diện và dáng mặc. S05-D chỉ cần một ảnh sản phẩm. Ảnh có nhãn **Ảnh kết** được ghép vào 5 giây cuối nếu bạn chọn phương án ảnh thật.
-4. Kiểm tra đúng mẫu, màu và góc chụp. Thay ảnh vẫn giữ nguyên mô tả trong prompt. **Lưu bộ ảnh** áp dụng cho đúng mã hàng và kịch bản đang chọn, gồm cả khi tải ZIP hoặc ghép ảnh. **Lưu và tạo nhanh** mở trang chuẩn bị để bạn xem lại. Để khôi phục, chọn **Dùng lại ảnh gốc** rồi lưu. Để xóa ảnh khỏi kho, bỏ ảnh đó khỏi các kịch bản đang dùng, lưu và bấm dấu × trên ảnh.
+4. Kiểm tra đúng mẫu, màu và góc chụp. Mã P có thể cập nhật prompt theo phân tích ảnh. Mã S dùng nội dung mẫu có sẵn. **Lưu bộ ảnh** áp dụng cho đúng mã hàng và kịch bản đang chọn, gồm cả khi tải ZIP hoặc ghép ảnh. **Lưu và tạo nhanh** mở trang chuẩn bị để bạn xem lại. Để khôi phục, chọn **Dùng lại ảnh gốc** rồi lưu. Để xóa ảnh bổ sung khỏi kho, bỏ ảnh đó khỏi các kịch bản đang dùng, lưu và bấm dấu × trên ảnh.
 
 Kho ảnh và thứ tự ảnh nằm trong `.flow-dashboard/product-images` hoặc thư mục dữ liệu riêng đã chọn. Đồng bộ Drive của Studio không chuyển các tệp ảnh này. Bản lưu kịch bản chỉ ghi tên tệp do Studio đặt cho ảnh đã thêm. Gói ZIP chứa cả ảnh đã chọn nên chỉ chia sẻ khi bạn có quyền. Bước thêm ảnh không dùng credit. Xem [Tạo nhanh](QUICK_FLOW.md) để chuyển bản nháp sang Google Flow.
 

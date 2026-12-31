@@ -35,7 +35,9 @@ function newProductPage(){
       <div>${concepts.map(([name,body],i)=>`<div class="entry">
         <span class="symbol">${variantNames[i]}</span><div class="grow"><b>${name}</b>${sub(body)}</div>
       </div>`).join('')}</div>
-      <div class="hint">Studio lưu 5 kịch bản trên máy, kèm prompt tiếng Anh và gợi ý hậu kỳ tiếng Việt.</div>
+      <div class="hint visionIntro"><strong>${state.vision?'AI phân tích ảnh trên máy':'Dùng mẫu theo tên sản phẩm'}</strong>
+        ${state.vision?'CLIP nhận diện nhóm hàng, góc chụp và chi tiết. Studio ước tính màu từ ảnh chính. Bạn có thể bỏ gợi ý chưa đúng trước khi tạo video.':
+        'Để bật AI, chạy SetupProductVision.cmd trong thư mục dự án rồi mở lại Studio.'}</div>
       ${sub('Bạn chọn từng kịch bản để tạo video sau. Bước này không gửi ảnh lên Google Flow.')}
     </section></div>`;
   const form=$('#newProductForm'), name=$('#newName'), files=$('#newFiles'), drop=$('#dropPhotos');
@@ -98,7 +100,7 @@ function newProductPage(){
     pending=true;
     form.inert=true;
     const label=button.innerHTML;
-    button.textContent='Đang kiểm tra ảnh và viết 5 kịch bản…';
+    button.textContent=state.vision?'Đang phân tích ảnh và viết 5 kịch bản…':'Đang kiểm tra ảnh và viết 5 kịch bản…';
     try{
       const header={name:name.value,files:album.map(({file})=>({name:file.name,size:file.size}))};
       const body=new Blob([JSON.stringify(header)+'\n',...album.map(x=>x.file)],{type:'application/octet-stream'});

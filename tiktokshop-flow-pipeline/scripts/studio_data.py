@@ -18,6 +18,7 @@ from flow_direct import stage
 from flow_finish import inspect
 from flow_savings import join, STORIES
 from product_images import ProductImages
+from product_vision import available as vision_available
 from product_scripts import LOCAL_CODE, generate, product_name, stories
 from analytics48 import VN, insights, revision, validate_links, validate_result, validate_test
 
@@ -182,6 +183,15 @@ class Store:
         require(task, "Sản phẩm chưa có kịch bản.")
         return self.images.assign(code, variant, task, choices, previous)
 
+    def set_vision(self, code, disabled, previous):
+        require(code in self.custom and isinstance(disabled, list) and
+                all(x in ("all", "color", "detail") for x in disabled), "Tùy chọn AI không hợp lệ.")
+        data = self.images.read(code)
+        require(previous == data.get("visionDisabled", []), "Thiết lập AI đã thay đổi. Hãy tải lại trang.")
+        data["visionDisabled"] = sorted(set(disabled))
+        self.images.write(code, data)
+        return {"ok": True}
+
     def read(self):
         return load_json(self.path) if self.path.is_file() else {}
 
@@ -255,6 +265,7 @@ class Store:
                     products=custom + [dict(code=r["code"], name=r["name"], ready=r["code"] in STORIES)
                                        for r in PRODUCTS], prices=MODES,
                     stories={**STORIES, **{p["code"]: stories(p["name"]) for p in custom}},
+                    vision=vision_available(),
                     today=datetime.now(VN).date().isoformat(), insights=insights(rows))
 
     def event(self, values):

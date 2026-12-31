@@ -24,6 +24,7 @@ from quick_flow import QuickFlow
 STATIC = PIPELINE / "dashboard"
 ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
           "/new-product.js": ("new-product.js", "text/javascript"),
+          "/vision.js": ("vision.js", "text/javascript"),
           "/new-product.css": ("new-product.css", "text/css"),
           "/analytics.js": ("analytics.js", "text/javascript"),
           "/analytics.css": ("analytics.css", "text/css"),
@@ -231,6 +232,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def post_route(self, path, data):
         server, store = self.server, self.server.store
+        if path == "/api/products/vision":
+            job = server.quick.view()
+            require(job["state"] not in ("waiting", "processing") or job["code"] != data["code"],
+                    "Hãy hoàn tất hoặc dừng lượt Tạo nhanh trước khi đổi phân tích.")
+            return store.set_vision(data["code"], data["disabled"], data["previous"])
         if path == "/api/images/assign":
             job = server.quick.view()
             require(job["state"] not in ("waiting", "processing") or

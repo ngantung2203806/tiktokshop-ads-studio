@@ -181,6 +181,26 @@ let browser;
     assert.equal(await ui.locator('[data-action=saved]').count(),1);
     await noOverflow();
     await screenshot('product-scripts');
+    if(process.env.FLOW_TEST_VISION){
+      const panel=ui.locator('.visionPanel');
+      assert.match(await panel.innerText(),/CLIP ViT-B\/32/);
+      assert.match(await panel.innerText(),/Màu đen/);
+      assert.equal(await panel.locator('img').count(),2);
+      await ui.waitForSelector('#toast',{state:'hidden'});
+      if(process.env.QA_SHOTS)await ui.screenshot({path:join(process.env.QA_SHOTS,'vision-result.png')});
+      await ui.setViewportSize({width:390,height:915});await noOverflow();
+      await ui.setViewportSize({width:1366,height:940});
+      await ui.click('#visionSettings summary');
+      await ui.uncheck('#visionSettings input[name=color]');
+      await ui.click('[data-action=applyVision]');
+      await ui.waitForSelector('#visionSettings:not([open])');
+      assert.doesNotMatch(await panel.innerText(),/Màu đen/);
+      await ui.click('#visionSettings summary');
+      await ui.check('#visionSettings input[name=color]');
+      await ui.click('[data-action=applyVision]');
+      await panel.getByText('Màu đen').waitFor();
+      console.log('PASS real CLIP, evidence, removing and restoring color in all scripts');
+    }
     await ui.click('nav a[href="#home"]');await ui.reload();
     await ui.click('.productCard[data-id=P001]');
     await ui.waitForSelector('[data-action=runVariant][data-id=E]');
@@ -197,6 +217,7 @@ let browser;
     await ui.waitForSelector('#quickForm button:enabled');
     assert.equal(await ui.inputValue('#quickForm select[name=code]'),'P001');
     assert.equal(await ui.inputValue('#quickForm select[name=variant]'),'C');
+    if(process.env.FLOW_TEST_VISION)assert.match(await ui.locator('.visionQuick').innerText(),/Màu đen/);
     expected=['01-'+keys[0],'02-'+keys[1]];
     console.log('PASS local product, five scripts saved, reordering, restart, quick variant C');
   }

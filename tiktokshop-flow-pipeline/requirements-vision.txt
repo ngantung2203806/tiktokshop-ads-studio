@@ -1,0 +1,5 @@
+# Optional CPU runtime for CLIP. Model files are installed by setup_product_vision.py.
+-r requirements-studio.txt
+Pillow>=10,<14
+onnxruntime>=1.22.1,<2
+tokenizers>=0.21.4,<1

@@ -1,5 +1,7 @@
 # TikTok Shop với ChatGPT và Google Flow
 
+**[AI phân tích ảnh sản phẩm](DASHBOARD.md#ai-phân-tích-ảnh-sản-phẩm)** dùng CLIP trên máy để gợi ý nhóm hàng, góc chụp và chi tiết cho 5 kịch bản. Cài một lần bằng `SetupProductVision.cmd`. Ảnh được phân tích cục bộ, không cần khóa API.
+
 **[Tạo sản phẩm mới](DASHBOARD.md#tạo-sản-phẩm-mới)** cần tên và 1–6 ảnh. Mở `FlowDashboard.cmd --new-product` để tự tạo và lưu năm kịch bản A–E trên máy, sau đó chọn bản muốn thử trong Google Flow.
 
 **[Tạo nhanh · Giai đoạn 4](QUICK_FLOW.md)** hỗ trợ điền bản nháp bằng tiện ích Chrome, nhận MP4 từ Downloads, xử lý dấu sao nhìn thấy và xuất video 1080p trên máy. Mở `FlowDashboard.cmd` và chọn **Tạo nhanh** để bắt đầu.

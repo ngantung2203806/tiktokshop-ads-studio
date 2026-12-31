@@ -177,6 +177,7 @@ async function renderPlan() {
       ${link('/api/package?'+query,icon('download')+' Gói Flow ZIP')}
       ${!all?action('fromScript','Lên lịch','','primary'):''}</div></div>
       ${info.warnings.map(w=>sub(esc(w))).join('')}
+      ${visionPanel(info.tasks)}
       ${sel.mode==='photo'&&!all?`<div class="hint row">Có clip dọc 10 giây từ Flow? Ghép ảnh thật để xuất video 15 giây.
        <div class="actions">${action('quick','Tạo nhanh '+icon('quick'),'','primary')}
        ${action('join','Ghép ảnh kết '+icon('arrow'))}</div></div>`:''}
@@ -385,6 +386,7 @@ function render() {
   window.scrollTo(0,0);
 }
 const actions = {
+  ...visionActions,
   ...imageActions,
   ...quickActions,
   ...analyticsActions,

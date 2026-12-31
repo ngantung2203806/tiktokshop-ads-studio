@@ -39,3 +39,20 @@
   #newProductForm #dropPhotos.compact{min-height:82px}
   .newPhoto button{padding:4px}
 }
+
+.visionIntro strong{display:block;margin-bottom:5px}
+.visionPanel{border:1px solid #d4e9dc;background:#f6fbf7;padding:16px 18px;border-radius:14px;margin:16px 0;gap:12px}
+.visionPanel h3,.visionRefs,.visionRefs span{display:flex;align-items:center;gap:9px}
+.visionPanel h3{color:var(--green)}
+.visionTags .tag{font-weight:600;background:#ddf3e6;color:#15533e;font-size:13px;white-space:normal}
+.visionEvidence .warning,.visionQuick .warning{margin-top:7px}
+.visionRefs{margin-top:10px;flex-wrap:wrap;gap:8px 18px}
+.visionRefs span{font-size:13px;color:var(--soft)}
+.visionRefs img{width:36px;height:42px;border:1px solid var(--line);background:white;border-radius:7px;object-fit:contain}
+.visionPanel summary{margin-top:0;font-size:14px}
+.visionPanel details .actions{margin:12px 0;gap:16px}
+.visionQuick{margin-top:12px;display:grid;justify-items:start;gap:4px}
+@media(max-width:540px){
+  .visionPanel{padding:12px}
+  .visionPanel .actions{gap:6px}
+}
