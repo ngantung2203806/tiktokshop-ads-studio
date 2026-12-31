@@ -1,0 +1,208 @@
+"""Flow Studio dashboard. All catalog, video and planning operations run on loopback."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Lock
+from urllib.parse import parse_qsl, urlsplit
+
+from flow_plan import PIPELINE, require
+from studio_data import Store, VIDEO, calendar_bytes, package, picture, rows_of, script
+from studio_drive import Desktop, Google, sync
+
+STATIC = PIPELINE / "dashboard"
+ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
+          "/app.js": ("app.js", "text/javascript")}
+
+
+def selection(query):
+    return query["code"], query["variant"], query["mode"]
+
+
+class StudioServer(ThreadingHTTPServer):
+    def __init__(self, root, port=0):
+        self.store = Store(root)
+        self.lock = Lock()
+        self.google = None
+        self.preview = None
+        super().__init__(("127.0.0.1", port), Handler)
+        self.host = f"127.0.0.1:{self.server_port}"
+        self.url = "http://" + self.host
+
+
+class Handler(BaseHTTPRequestHandler):
+    timeout = 120
+
+    def log_message(self, *args):
+        pass  # Avoid recording file names, paths and private queries.
+
+    def headers_for(self, mime, size, name=None, status=200):
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(size))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        if name:
+            self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+        self.end_headers()
+
+    def send(self, data, mime="application/json", name=None, status=200):
+        if not isinstance(data, bytes):
+            data = json.dumps(data, ensure_ascii=False).encode()
+        self.headers_for(mime, len(data), name, status)
+        self.wfile.write(data)
+
+    def stream(self, file, mime, name=None):
+        with file.open("rb") as stream:
+            self.headers_for(mime, file.stat().st_size, name)
+            shutil.copyfileobj(stream, self.wfile)
+
+    def do_GET(self):
+        server = self.server
+        if (self.headers.get("Host") != server.host or
+                self.headers.get("Origin", server.url) != server.url or
+                self.headers.get("Sec-Fetch-Site", "none") not in ("none", "same-origin") or
+                (self.command == "POST" and self.headers.get("X-Flow") != "studio")):
+            return self.send({"error": "Chỉ truy cập từ Flow Studio."}, status=403)
+        try:
+            parts = urlsplit(self.path)
+            query = dict(parse_qsl(parts.query))
+            if self.command == "GET":
+                return self.get_route(parts.path, query)
+            size = int(self.headers.get("Content-Length", "0"))
+            if parts.path == "/api/upload":
+                return self.upload(query, size)
+            require(0 < size <= 32000, "Dữ liệu không hợp lệ.")
+            data = json.loads(self.rfile.read(size))
+            require(isinstance(data, dict), "Thiếu dữ liệu.")
+            with server.lock:
+                result = self.post_route(parts.path, data)
+            self.send(result)
+        except (ConnectionResetError, BrokenPipeError, ConnectionAbortedError):
+            return
+        except (KeyError, TypeError, AttributeError, json.JSONDecodeError):
+            self.send({"error": "Kiểm tra lại thông tin hoặc dữ liệu đồng bộ."}, status=400)
+        except ValueError as err:
+            message = "Kiểm tra cấu hình OAuth Desktop." if self.path == "/api/login" else str(err)
+            self.send({"error": message}, status=400)
+        except ImportError:
+            self.send({"error": "Cài các thư viện trong requirements-dashboard.txt."}, status=400)
+        except OSError:
+            self.send({"error": "Kiểm tra quyền truy cập thư mục, dung lượng và bộ FFmpeg."}, status=400)
+        except Exception:
+            self.send({"error": "Thao tác chưa hoàn tất. Kiểm tra kết nối và quyền Google Drive."}, status=500)
+
+    do_POST = do_GET
+
+    def get_route(self, path, query):
+        store = self.server.store
+        if path in ASSETS:
+            file, mime = ASSETS[path]
+            return self.stream(STATIC / file, mime + "; charset=utf-8")
+        if path == "/favicon.ico":
+            return self.send(b"", "image/x-icon", status=204)
+        if path == "/api/state":
+            return self.send({**store.state(), "google": self.server.google is not None})
+        if path == "/api/calendar.ics":
+            return self.send(calendar_bytes(store.read().values()), "text/calendar; charset=utf-8", "flow.ics")
+        if path.startswith("/api/photo/"):
+            return self.stream(picture(path.removeprefix("/api/photo/")), "image/png")
+        if path.startswith("/api/video/"):
+            key = path.removeprefix("/api/video/")
+            require(VIDEO.fullmatch(key) and key in store.read(), "Video không có trong thư viện.")
+            return self.stream(store.media / (key + ".mp4"), "video/mp4", f"Flow-{key[:10]}.mp4")
+        if path in ("/api/plan", "/api/package"):
+            args = selection(query)
+            plan = script(*args)
+            if path == "/api/plan":
+                return self.send({**plan, "tasks": rows_of(plan)})
+            with tempfile.TemporaryDirectory() as tmp:
+                archive = Path(tmp) / "flow.zip"
+                package(plan, archive)
+                return self.stream(archive, "application/zip", "Flow-" + "-".join(args) + ".zip")
+        self.send({"error": "Không tìm thấy."}, status=404)
+
+    def upload(self, query, size):
+        require(0 < size <= 500 * 1024**2, "Chọn tệp MP4 tối đa 500 MB.")
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / "clip.mp4"
+            with file.open("wb") as out:
+                while size > 0:
+                    buf = self.rfile.read(min(1024**2, size))
+                    require(buf, "Tệp tải lên chưa đầy đủ.")
+                    out.write(buf)
+                    size -= len(buf)
+            with self.server.lock:
+                row = self.server.store.add_video(file, query["code"], query.get("title", ""),
+                                                  query.get("ending", ""))
+            return self.send(row)
+
+    def post_route(self, path, data):
+        server, store = self.server, self.server.store
+        if path == "/api/event":
+            return store.event(data)
+        if path == "/api/save":
+            return store.save_script(*selection(data))
+        if path == "/api/editor":
+            subprocess.Popen([sys.executable, str(PIPELINE / "scripts" / "flow_studio.py")],
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            return {"ok": True}
+        if path == "/api/login":
+            server.preview = None
+            server.google = Google.login(store.root)
+            return {"google": True}
+        if path == "/api/sync":
+            require(data["backend"] in ("desktop", "google") and type(data["videos"]) is bool and
+                    type(data["preview"]) is bool, "Kiểm tra lựa chọn Drive.")
+            remote = server.google if data["backend"] == "google" else Desktop(data["path"])
+            require(remote is not None, "Hãy kết nối tài khoản Google trước.")
+            options = data["backend"], data.get("path"), data["videos"]
+            revision = data.get("revision")
+            if not data["preview"]:
+                require(revision and server.preview == (options, revision), "Hãy xem trước đồng bộ.")
+            server.preview = None
+            result = sync(store, remote, data["videos"], preview=data["preview"], revision=revision)
+            if data["preview"]:
+                server.preview = (options, result["revision"])
+            return result
+        raise ValueError("Thao tác không hợp lệ.")
+
+
+def main():
+    cli = argparse.ArgumentParser(description="Bảng điều khiển TikTok Shop trên máy")
+    cli.add_argument("--data", type=Path, default=Path(os.getenv("FLOW_STUDIO_DATA") or PIPELINE / ".flow-dashboard"))
+    cli.add_argument("--port", type=int, default=0)
+    cli.add_argument("--no-open", action="store_true")
+    cli.add_argument("--check", action="store_true")
+    args = cli.parse_args()
+    if args.check:
+        import PIL
+        print("Pillow", PIL.__version__, "·", script("S05", "A", "photo")["estimated_credits"], "credit")
+        require(all((STATIC / f).is_file() for f, _ in ASSETS.values()), "Thiếu giao diện.")
+        require(shutil.which("ffmpeg") and shutil.which("ffprobe"), "Cần FFmpeg và FFprobe.")
+        return
+    with StudioServer(args.data, args.port) as server:
+        print(server.url, flush=True)
+        print("Giữ cửa sổ này khi dùng Flow Studio. Nhấn Ctrl+C để dừng.")
+        if not args.no_open:
+            webbrowser.open(server.url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()

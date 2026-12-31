@@ -33,6 +33,11 @@ function expected(view) {
 
 async function verify(tab, view, ui, count, text) {
   await onFlow(tab);
+  if (view.current.mode === 'Extend') {
+    check(typeof ui.readExtensionSource === 'function' &&
+          await ui.readExtensionSource() === view.current.source_id,
+          'Select the verified 10s source in Flow before extending.');
+  }
   const values = await ui.readSettings();
   for (const [name, want] of Object.entries(expected(view))) {
     check(values[name] === want, 'Verify Flow setting: ' + name);

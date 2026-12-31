@@ -72,6 +72,27 @@ test('Stop on a wrong origin, stale form, reorder, missing quote or wrong output
   }
 });
 
+test('Extend needs a verified 10s source both at draft time and before spending', async () => {
+  const {view, events, tab, ui, reserve} = fixture();
+  const source_id = view.current.id;
+  view.current = {...view.current, source_id, id: source_id+'-EXT', mode:'Extend', inputs:[],
+                  duration:5, estimated_credits:5};
+  view.state = 'ready';
+  view.budget = 15;
+  view.reserved_credits = 10;
+  ui.readQuote = async () => 5;
+  await assert.rejects(draft(tab, view, ui), /10s source/);
+  ui.editor.value = '';
+  ui.readExtensionSource = async () => source_id;
+  await draft(tab, view, ui);
+  ui.readExtensionSource = async () => 'other';
+  await assert.rejects(generate(tab, view, ui, reserve), /10s source/);
+  assert.deepEqual(events, []);
+  ui.readExtensionSource = async () => source_id;
+  await generate(tab, view, ui, reserve);
+  assert.deepEqual(events, ['reserve','click']);
+});
+
 test('Never click after a price change between reservation and submit', async () => {
   const {view, events, tab, ui, reserve} = fixture();
   view.state = 'ready';

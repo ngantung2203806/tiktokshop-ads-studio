@@ -1,0 +1,74 @@
+# Flow Studio · Giai đoạn 2
+
+Một bảng điều khiển tiếng Việt để soạn kịch bản, so sánh credit, ghép ảnh sản phẩm, quản lý video, theo dõi lịch đăng và đồng bộ dữ liệu. Ứng dụng chạy tại 127.0.0.1 trên máy của bạn. Không tự bấm Tạo trên Google Flow, không đọc số dư Google và không đăng bài lên TikTok.
+
+## Mở trên Windows
+
+Trong thư mục `tiktokshop-flow-pipeline`, dùng Python 3.11 trở lên có Tk, FFmpeg và FFprobe trong PATH. Chạy một lần trong PowerShell.
+
+```powershell
+python -m pip install -r requirements-dashboard.txt
+python scripts/dashboard.py --check
+```
+
+Bấm đúp `FlowDashboard.cmd` hoặc chạy `python scripts/dashboard.py`. Giữ cửa sổ lệnh khi làm việc. Nhấn Ctrl+C để dừng. Nếu không muốn tự mở trình duyệt, thêm `--no-open` rồi mở địa chỉ được in ra. Dùng `--data "D:\FlowData"` để chọn nơi lưu riêng. Chỉ chạy một phiên cho mỗi thư mục dữ liệu.
+
+Nếu chỉ dùng thư mục Drive có sẵn, bạn có thể cài `python -m pip install -r requirements-studio.txt "Pillow>=10,<14"`. Nút **Hậu kỳ AI** mở [trình xử lý hàng loạt](FLOW_STUDIO.md) với cấu hình GPU của giai đoạn 1. Tính năng ghép ảnh chạy bằng FFmpeg và Pillow, không cần GPU.
+
+## Thử với S05
+
+1. Mở **Tổng quan**, chọn áo khoác S05. Chọn một bản A–E hoặc cả năm. S09 và S10 cũng có đủ năm bản. Số sản phẩm lấy từ danh mục, bỏ qua mã mẫu. Mục video bao gồm các dòng trong checklist cũ, kể cả video chưa tải về máy.
+2. Chọn phương án và xem các cảnh. Tiếng Việt là gợi ý hậu kỳ. Bản D ưu tiên ASMR. **Lưu kịch bản** giữ bản sao nội dung và thứ tự ảnh. **Dùng lại** lập kế hoạch mới từ bộ ảnh và prompt hiện hành.
+3. **Sao chép prompt** để dùng trên Flow hoặc **Gói Flow ZIP** để tải bộ ảnh, `plan.json` và thư mục kết quả. Giải nén vào thư mục mới, kiểm tra bằng `python scripts/flow_direct.py status DUONG_DAN_THU_MUC`. Gói này là bản nháp của [quy trình Flow](GOOGLE_FLOW.md), chưa có ngân sách. Không đưa ZIP hoặc thư mục làm việc lên GitHub.
+4. Với phương án ảnh thật, chọn một kịch bản, bấm **Ghép ảnh kết** và chọn MP4 dọc 9:16 dài 10 giây (sai số 0,5 giây). Có thể hậu kỳ clip nguồn trước. Ứng dụng ghép thêm 5 giây ảnh sản phẩm cùng lời mời xem giỏ hàng, xuất H.264 1080 × 1920, 30 fps, 450 khung hình. Âm thanh gốc nếu có sẽ nhỏ dần và kết thúc trước thẻ ảnh. Phần này không tự tạo giọng đọc.
+5. Xem lại từng bản. Ứng dụng lấy mẫu clip nguồn để cảnh báo hình đứng, thiếu chi tiết hoặc thiếu âm thanh. Nên dùng cảnh sản phẩm chuyển động thật ở phần đầu, tránh ghép một ảnh tĩnh với một ảnh tĩnh khác. Kiểm tra màu áo, chuyển động, tiếng, lời giới thiệu, quyền sử dụng và nhãn **Nội dung do AI tạo** trước khi đăng. Kiểm tra tự động không đảm bảo video được duyệt.
+6. **Thư viện video** nhận MP4 dọc tối đa 500 MB. Tệp trùng nội dung chỉ lưu một lần. Tệp cũ trên Drive mở bằng liên kết từ checklist nếu có. Chọn **Lên lịch** từ video hoặc kịch bản để gắn với sản phẩm.
+
+## Dự toán cho video 15 giây
+
+| Lựa chọn | 1 video | 5 video | Phần tạo trên Flow |
+|---|---:|---:|---|
+| Ảnh thật | 10 | 50 | 10 giây 360p |
+| Extend | 15 | 75 | 10 giây 360p, sau đó Extend 5 giây |
+| Flow 360p | 20 | 100 | 15 giây 360p |
+| Flow 720p | 60 | 300 | 15 giây 720p |
+
+Ước tính theo [bảng credit của Google Flow](https://support.google.com/flow/answer/16526234?hl=en) với Omni Flash 1.2, một kết quả mỗi lần. Giá trên màn hình Flow quyết định chi phí thực tế. Chưa tính lần tạo lại và nâng độ phân giải có thu phí. Nếu tài khoản không cho chọn đúng thời lượng hoặc giá, dừng để kiểm tra.
+
+Có thể lập kế hoạch bằng dòng lệnh từ thư mục này.
+
+```powershell
+python scripts/flow_direct.py plan S05 --variant D --economy photo
+python scripts/flow_direct.py plan S09 --variant ALL --economy extend
+python scripts/flow_savings.py S05 D clip-10s.mp4 S05-D-15s.mp4
+```
+
+**Extend** cần hai lần kiểm tra giá, giữ chỗ và xác nhận tệp tải về. Bước thứ hai chỉ xuất hiện khi clip đầu hợp lệ. Chọn đúng clip 10 giây đã xác nhận trong Flow. Bộ điều khiển trình duyệt cần cung cấp `readExtensionSource()` trả về đúng `source_id` sau khi đối chiếu ô kết quả. Nếu chưa xác minh được nguồn, trình điều khiển dừng. Tệp cuối phải là bản liền mạch dài 15 giây. Với **ảnh thật**, trạng thái hoàn thành của Flow chỉ xác nhận clip 10 giây. Bước ghép chạy riêng trên máy.
+
+## Theo dõi lịch đăng
+
+- Nhập giờ Việt Nam (UTC+7), chọn bản nháp, đã lên lịch hoặc đã đăng. Bản nháp được để trống giờ. Hai bài đã đăng hoặc đã lên lịch không thể trùng phút.
+- Có thể ghi credit thực tế, liên kết TikTok và ghi chú. Tổng đã ghi chỉ cộng các số người dùng nhập ở những mục chưa xóa. Dự toán lịch chờ tính theo phương án từng bài đang chờ. Việc xóa lịch cũng bỏ số credit đó khỏi tổng.
+- **Xuất lịch ICS** chỉ gồm bài đã lên lịch. Nhập tệp vào lịch cá nhân để đặt nhắc việc. Nếu đổi giờ trong Studio, cần cập nhật lịch cá nhân. Trạng thái đã đăng do bạn xác nhận thủ công.
+
+## Google Drive
+
+Chọn **một** trong hai cách và dùng cùng cách trên các máy để tránh tạo hai thư mục cùng tên.
+
+- **Thư mục Drive trên máy**. Dùng [Google Drive cho máy tính](https://support.google.com/drive/answer/10838124?hl=en), nhập đường dẫn tuyệt đối đến thư mục đã đồng bộ, ví dụ `G:\My Drive`. Studio tạo thư mục con `TikTok Shop - Flow Studio`. Kiểm tra biểu tượng Drive để xác nhận tệp đã thực sự lên đám mây. Với một thư mục cục bộ thông thường, thao tác này chỉ sao chép trên máy.
+- **Google Drive API**. Làm theo [hướng dẫn OAuth Desktop của Google](https://developers.google.com/workspace/drive/api/quickstart/python) để bật Drive API, tạo OAuth client loại Desktop và lưu JSON thành `.flow-dashboard/drive-client.json` hoặc đặt biến môi trường `FLOW_DRIVE_CLIENT` trỏ tới tệp đó. Bấm **Kết nối Google**, xác nhận trên trang của Google. Ứng dụng xin quyền [drive.file](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) và dùng thư mục riêng do ứng dụng tạo. Mã truy cập chỉ nằm trong bộ nhớ phiên. Dùng cùng tài khoản và ứng dụng OAuth trên các máy.
+
+Bấm **Xem trước đồng bộ** rồi **Xác nhận đồng bộ**. Mặc định chỉ chuyển bản ghi kịch bản, thông tin video và lịch, gồm ghi chú, liên kết và bản ghi đã xóa. Đánh dấu **Đồng bộ cả tệp MP4 đã thêm** nếu muốn chuyển video theo cả hai chiều. Ứng dụng không tải lên ảnh tham chiếu, thông tin đăng nhập, checklist cũ hoặc video ngoài thư viện.
+
+Mỗi bản dữ liệu có tên theo SHA-256. Khi nhận, ứng dụng đối chiếu mã kiểm tra, giữ bản sửa mới nhất của từng mục theo giờ UTC và chặn lịch trùng. Hãy giữ đồng hồ máy đúng giờ. Nếu dữ liệu thay đổi giữa hai thao tác thì xem trước lại. Đồng bộ lần lượt từng máy và chờ Drive tải xong. Tệp lịch sử trên Drive được giữ nguyên nên các bản cũ và mục đã xóa vẫn có thể đọc được. Chỉ dùng thư mục riêng, tin cậy.
+
+Dữ liệu mặc định nằm ở `.flow-dashboard/studio.json`, `media/` và `snapshots/` bên trong thư mục dữ liệu. Sao lưu thư mục này khi ứng dụng đã đóng. Không chia sẻ tệp OAuth, token, đường dẫn riêng hoặc dữ liệu thư viện qua kho công khai.
+
+## Kiểm thử ngoại tuyến
+
+```powershell
+python -m unittest discover -s tests -v
+node --test tests/flow_browser.test.mjs
+```
+
+Đặt `$env:FLOW_TEST_AI='1'` khi đã cài Real-ESRGAN và có GPU Vulkan để thử thêm việc xử lý video thật. Bộ thử dùng thư mục tạm và mô phỏng Google Drive, không chạy lệnh Tạo trên Flow.

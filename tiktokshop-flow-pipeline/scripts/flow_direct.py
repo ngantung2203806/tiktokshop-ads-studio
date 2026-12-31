@@ -81,6 +81,10 @@ def status(folder: Path):
             state = "pending"
         else:
             state = "draft" if batch["budget"] is None else "ready"
+        if job["mode"] == "Extend":
+            src = done.get(job["source_id"])
+            require(src is not None, "Cần xác nhận clip nguồn trước khi Extend.")
+            job["source_clip"] = str(checked_path(folder, src))
         refs = [done[x["from"]] if "from" in x else x for x in job["inputs"]]
         job["inputs"] = [str(checked_path(folder, x)) for x in refs]
         break
@@ -129,7 +133,7 @@ def finish(folder: Path, key: str, downloaded: Path):
         require(meta["height"] > 0 and abs(meta["width"] / meta["height"] - 9/16) < .02,
                 "Video tải về không phải 9:16.")
         require(meta["width"] >= int(job["resolution"][:-1]) and
-                abs(meta["duration_sec"] - job["duration"]) <= .5,
+                abs(meta["duration_sec"] - job.get("output_duration", job["duration"])) <= .5,
                 "Sai độ phân giải hoặc thời lượng. Kiểm tra lại đúng ô kết quả trên Flow.")
         meta = {field: meta[field] for field in ("duration_sec", "width", "height", "fps", "has_audio")}
     digest = sha256_file(downloaded)
@@ -165,6 +169,8 @@ def main(argv=None):
     prep.add_argument("code", nargs="?", type=str.upper)
     prep.add_argument("--variant", type=str.upper, choices=["A", "B", "C", "D", "E", "ALL"])
     prep.add_argument("--resolution", choices=["360p", "720p"])
+    prep.add_argument("--economy", choices=["photo", "extend"],
+                      help="10 giây 360p + thẻ ảnh cục bộ hoặc Extend thêm 5 giây.")
     prep.add_argument("--optimize-360p", action="store_true",
                       help="Chọn 360p cho mã hàng, bổ sung chỉ dẫn hình ảnh và so sánh credit.")
     prep.add_argument("--campaign", type=Path)

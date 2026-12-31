@@ -26,6 +26,10 @@ node_modules/
 
 # Heavy media binaries, raw renders, audio tracks & temp workspaces
 .flow-runs/
+.flow-dashboard/
+drive-client*.json
+credentials.json
+token.json
 tiktokshop-flow-pipeline/tools/realesrgan/
 *.flow-report/
 *.compare.png

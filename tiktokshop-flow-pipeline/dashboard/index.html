@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Flow Studio · TikTok Shop</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <aside>
+    <a class="brand" href="#home">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#b6edc1"/>
+        <path d="M10 29V11h19l-4 6h-9v12zM20 20l10 5-10 6z" fill="#143932"/>
+      </svg>
+      <div>Flow Studio<small>TikTok Shop</small></div>
+    </a>
+    <nav aria-label="Chức năng"></nav>
+    <div class="asideFoot"><span class="light"></span> Chạy trên máy này</div>
+  </aside>
+  <main>
+    <header><div><div id="date"></div><h1>Tổng quan</h1></div>
+      <button class="primary" data-action="schedule">+ Lên lịch</button>
+    </header>
+    <div id="page" aria-live="polite"></div>
+  </main>
+  <dialog aria-labelledby="modalTitle"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

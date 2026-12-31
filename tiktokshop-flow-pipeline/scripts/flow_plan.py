@@ -182,7 +182,8 @@ def campaign_tasks(source: Path, hook: str | None, photos: list[Path], resolutio
 
 
 def plan(args):
-    optimize = getattr(args, "optimize_360p", False)
+    economy = getattr(args, "economy", None)
+    optimize = getattr(args, "optimize_360p", False) or bool(economy)
     if optimize:
         require(not args.campaign and args.resolution in (None, "360p"),
                 "--optimize-360p chỉ dành cho mã hàng ở 360p.")
@@ -193,6 +194,10 @@ def plan(args):
         require(args.code and not args.hook and not args.reference, "Cần mã sản phẩm hoặc --campaign.")
         tasks, warnings = product_tasks(args.code, args.variant or "A",
                                         "360p" if optimize else args.resolution)
+        if economy:
+            from flow_savings import adapt
+            tasks, messages = adapt(tasks, args.code, economy)
+            warnings += messages
     require(len({t["id"] for t in tasks}) == len({t["output"] for t in tasks}) == len(tasks),
             "Trùng mã tác vụ hoặc tệp đầu ra.")
     require(PROFILE["provider"] == "google_flow_web" and PROFILE["outputs_per_prompt"] == 1,
@@ -204,14 +209,21 @@ def plan(args):
     if optimize:
         for task in tasks:
             task["prompt"] += "\n" + LOW_RES_DIRECTION
-        high = sum(omni_price(t["duration"], "720p") for t in tasks)
+        originals = [t for t in tasks if t["mode"] != "Extend"]
+        high = sum(omni_price(15 if economy else t["duration"], "720p") for t in originals)
         result["credit_comparison"] = {
             "native_720p": high, "saved_vs_720p": high - estimate,
             "local_finish": 0,
             "optional_flow_upscale_1080p": sum(max(0, t["duration"] - 10) for t in tasks),
             "note": "Chỉ ước tính. Xem báo giá trên Flow. Không tự mua hoặc nâng độ phân giải.",
         }
-        if all(t["duration"] == 15 for t in tasks):
+        if economy:
+            result["economy"] = economy
+            result["deliverables"] = len(originals)
+            result["credit_comparison"].update(
+                saved_vs_360p=omni_price(15, "360p")*len(originals)-estimate,
+                optional_flow_upscale_1080p=5*len(originals) if economy == "extend" else 0)
+        elif all(t["duration"] == 15 for t in tasks):
             result["credit_comparison"]["manual_10s_plus_extend_5s"] = (omni_price(10, "360p") + 5) * len(tasks)
     if args.campaign:
         data = load_json(args.campaign)

@@ -1,5 +1,7 @@
 # TikTok Shop với ChatGPT và Google Flow
 
+**[Flow Studio · Giai đoạn 2](DASHBOARD.md)** có bảng điều khiển tiếng Việt, kịch bản tiết kiệm 360p, thư viện video, lịch đăng và đồng bộ Google Drive. Cài thư viện theo hướng dẫn rồi mở `FlowDashboard.cmd`.
+
 **[Flow Studio · Hậu kỳ hàng loạt](FLOW_STUDIO.md)** hỗ trợ Real-ESRGAN, gợi ý vùng logo cố định theo từng clip và báo cáo so sánh trước–sau. Mở `FlowStudio.cmd` hoặc chạy `python scripts/flow_studio.py` sau khi cài các thư viện.
 
 **[Tối ưu 360p và xử lý logo nhìn thấy](FLOW_360P.md)** · Dùng `python scripts/flow_direct.py plan S05 --variant D --optimize-360p` để so sánh chi phí. Mở `Flow360.cmd` trên Windows hoặc chạy `python scripts/flow_finish.py` để khoanh logo, xem trước và xuất MP4 trên máy.
