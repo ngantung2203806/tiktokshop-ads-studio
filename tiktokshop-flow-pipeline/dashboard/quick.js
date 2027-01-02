@@ -1,7 +1,7 @@
 'use strict';
 let quickTimer, quickEpoch=0, quickJob;
 const quickStages={plan:'Lập kịch bản',open:'Chờ mở Flow',fill:'Điền bản nháp',wait:'Chờ tệp',
-  inspect:'Kiểm tra MP4',restore:'Dấu sao',render:'Xuất 1080p',ending:'Ghép ảnh',save:'Lưu thư viện'};
+  inspect:'Kiểm tra MP4',restore:'Dấu sao',render:'Xuất 1080p',ending:'Ghép ảnh',voice:'Lồng tiếng và phụ đề',save:'Lưu thư viện'};
 function stopQuickView() {
   clearTimeout(quickTimer);
   quickEpoch++;
@@ -101,13 +101,14 @@ function quickDisplay(j){
     <div class="actions">${action('quickUpload','Chọn MP4 có sẵn')}${action('cancelQuick','Dừng theo dõi','','plain')}</div>
     ${sub('Giữ thẻ Tạo nhanh mở trong lúc dùng tiện ích. Dừng theo dõi sẽ không huỷ tác vụ trên Google Flow.')}`:'';
   const result=done?`<div class="qResults">${entries.map(([k,id])=>link('/api/video/'+id,icon('download')+
-    ({original:'Gốc 360p',full:'1080p · 10 giây',ending:'1080p · 15 giây'})[k])).join('')}</div>
+    ({original:'Gốc 360p',full:'1080p · 10 giây',ending:'1080p · 15 giây',voice:'15 giây · Có giọng và phụ đề'})[k])).join('')}</div>
     ${sub(j.matched?'Đã xử lý dấu sao nhìn thấy trên bản xuất. Bản gốc được giữ riêng.':'Giữ nguyên vùng góc.')}
     ${warnings(j)}<p>Xem lại chuyển động và chi tiết sản phẩm. Khi đăng, hãy khai báo nội dung do AI tạo.</p>
-    <div class="actions">${j.variant!=='D'?action('voiceQuick',icon('voice')+' Lồng tiếng',j.outputs.full,'primary'):''}
+    <div class="actions">${j.variant!=='D'&&!j.outputs.voice?action('voiceQuick',icon('voice')+' Lồng tiếng',j.outputs.full,'primary'):''}
       ${link('#library','Thư viện video')}${action('nextQuick','Chuẩn bị lượt mới')}</div>`:'';
   page.innerHTML=`<div class="two quickGrid"><section class="stack" id="quickSession" data-job="${esc(j.id)}">
     ${title(head,tag(j.code+'-'+j.variant))}<h3>${esc(j.title)}</h3>
+    ${j.queueId?link('#queue',icon('queue')+' Về hàng đợi',done?'primary':''):''}
     ${running?`<progress aria-label="Đang hậu kỳ"></progress><p>Đang xử lý trên máy. Hãy giữ máy chủ Studio chạy.</p>`:''}
     ${tips}${result}
     ${!waiting&&!running&&!done?`<p class="warning">${esc(j.error||'Bạn có thể dùng lại tệp đã tải mà không cần tạo lại trên Google Flow.')}</p>${action('nextQuick','Chuẩn bị lượt mới')}`:''}

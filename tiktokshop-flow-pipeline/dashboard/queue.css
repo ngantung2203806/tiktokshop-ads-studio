@@ -1,0 +1,71 @@
+#queueOverview{
+  display:grid;grid-template-columns:1.6fr 1fr 1fr 1.3fr;gap:24px;align-items:center;
+  background:#123d35;color:#fafffa;border:0;font-variant-numeric:tabular-nums;
+}
+#queueOverview>div+div{border-left:1px solid #ffffff36;padding-left:24px}
+#queueOverview small,#queueOverview span{color:#c1dfd4;font-size:13px}
+#queueOverview strong{display:block;font-size:26px;letter-spacing:-.6px;line-height:1.3}
+#queueOverview .row strong{font-size:20px}
+#queueOverview progress{--bar:#a4edbc;background:#35594f;margin:10px 0 5px}
+#queueOverview progress::-webkit-progress-bar{background:#35594f}
+.queueGrid{display:grid;grid-template-columns:minmax(308px,1fr) minmax(0,2fr);gap:20px;align-items:start}
+.queueSetup>details>summary{font-size:19px;letter-spacing:-.4px;color:var(--ink);margin:0}
+#queueForm{gap:11px;margin-top:16px;grid-template-columns:minmax(0,1fr);font-size:14px}
+#queueForm .muted{margin:0}
+#queueForm .tick,.queueIntake .tick{cursor:pointer;font-size:13px}
+#queueForm input[type=checkbox],.queueIntake input[type=checkbox]{flex:none;margin:0}
+#queueForm .tick[hidden],.queueIntake [hidden]{display:none}
+.queueCatalog,#queuePreview{max-height:214px;overflow:auto;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.queueCatalog .tick,#queuePreview label{padding:8px;border:1px solid var(--line);border-radius:11px}
+.queueCatalog .tick:has(:checked),#queuePreview label:has(:checked){background:#f1fbf4;border-color:#80b99f}
+.queueCatalog img,.queueRow img{width:42px;height:48px;background:#f4f5f2;object-fit:contain;border-radius:7px}
+.queueCatalog span{min-width:0}
+.queueCatalog small{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.queueLetters{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.queueLetters label{position:relative;cursor:pointer}
+.queueLetters span{border-radius:10px;border:1px solid var(--line);text-align:center;line-height:37px}
+.queueLetters input{position:absolute;opacity:0;inset:0;height:100%;cursor:pointer}
+.queueLetters input:checked+span{background:var(--mint);color:var(--green);border-color:#91ceaf}
+.queueLetters input:focus-visible+span{outline:3px solid #71b79e}
+.queueOptions>summary{margin:0;font-size:13px}
+.queueOptions label{padding:10px 0}
+#queueForm .hint{padding:11px 12px}
+#queueForm button:disabled{cursor:default}
+#queueForm select{width:100%}
+.queueList .filters{margin:15px 0 7px;grid-template-columns:minmax(0,2fr) minmax(142px,1fr)}
+.queueFiles{border-bottom:1px solid var(--line);padding:2px 0 9px}
+.queueRow{gap:12px;padding:14px 0}
+.queueRow .grow{min-width:0;flex-basis:190px}
+.queueRow .grow>div{margin-top:4px;font-weight:500}
+.queueRow .badge{margin-left:6px;padding:3px 8px}
+.queueRow .done{background:var(--mint);color:var(--green)}
+.queueRow .attached,.queueRow .processing,.queueRow .waiting{background:#e6effe;color:#30517e}
+.queueRow .failed,.queueRow .review{background:#fff0da;color:#884b1c}
+.queueRow button,.queueRow .btn{font-size:13px;min-height:36px}
+.queueRow .actions{margin-left:auto}
+.queueFoot{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+.queueIntake{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#queuePreview{max-height:40vh}
+#queuePreview small{display:block}
+#queuePreview label:has(:disabled){cursor:default;background:#f8f7f4}
+@media(max-width:1190px){
+  .queueGrid{gap:12px}
+  #queueOverview{gap:12px}
+  #queueOverview>div+div{padding-left:14px}
+}
+@media(max-width:840px){
+  .queueGrid{grid-template-columns:minmax(0,1fr)}
+  #queueOverview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #queueOverview>div:nth-child(3){border:none;padding-left:0}
+}
+@media(max-width:540px){
+  #queueOverview strong,#queueOverview .row strong{font-size:19px}
+  #queueOverview small,#queueOverview span{font-size:12px}
+  #queueOverview .row{gap:0}
+  .queueList .filters{grid-template-columns:minmax(0,1fr);gap:8px}
+  .queueRow .grow{flex-basis:160px}
+  .queueRow .actions{margin-left:54px}
+  .queueRow .badge{margin:0}
+  .queueRow{gap:8px}
+  #queueControls{width:100%}
+}

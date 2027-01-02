@@ -1,5 +1,14 @@
 'use strict';
 let newProductDraft;
+async function createProduct(name, files){
+  const header={name,files:files.map(file=>({name:file.name,size:file.size}))};
+  const body=new Blob([JSON.stringify(header)+'\n',...files],{type:'application/octet-stream'});
+  const result=await fetch('/api/products/create',{method:'POST',headers:{'X-Flow':'studio'},body});
+  const product=await result.json();
+  if(!result.ok)throw new Error(product.error);
+  return product;
+}
+
 window.addEventListener('beforeunload',e=>{
   if(newProductDraft?.dirty()){e.preventDefault();e.returnValue=true;}
 });
@@ -102,11 +111,7 @@ function newProductPage(){
     const label=button.innerHTML;
     button.textContent=state.vision?'Đang phân tích ảnh và viết 5 kịch bản…':'Đang kiểm tra ảnh và viết 5 kịch bản…';
     try{
-      const header={name:name.value,files:album.map(({file})=>({name:file.name,size:file.size}))};
-      const body=new Blob([JSON.stringify(header)+'\n',...album.map(x=>x.file)],{type:'application/octet-stream'});
-      const result=await fetch('/api/products/create',{method:'POST',headers:{'X-Flow':'studio'},body});
-      const product=await result.json();
-      if(!result.ok)throw new Error(product.error);
+      const product=await createProduct(name.value,album.map(x=>x.file));
       clear();newProductDraft=null;
       try{await refresh();}
       catch{location.replace('/#home');location.reload();return;}

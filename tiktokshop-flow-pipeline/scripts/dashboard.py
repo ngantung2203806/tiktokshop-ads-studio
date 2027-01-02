@@ -21,6 +21,7 @@ from product_images import MAX_BYTES as PHOTO_LIMIT
 from studio_drive import Desktop, Google, sync
 from analytics48 import csv_export, csv_import, save_test, script_notes, update_results
 from quick_flow import QuickFlow
+from production_queue import ProductionQueue
 from scriptwriter import notes
 from local_writer import suggest
 from studio_voice import Narration, options as voice_options
@@ -38,6 +39,8 @@ ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
           "/analytics.css": ("analytics.css", "text/css"),
           "/quick.js": ("quick.js", "text/javascript"),
           "/quick.css": ("quick.css", "text/css"),
+          "/queue.js": ("queue.js", "text/javascript"),
+          "/queue.css": ("queue.css", "text/css"),
           "/images.css": ("images.css", "text/css"),
           "/images.js": ("images.js", "text/javascript"),
           "/app.js": ("app.js", "text/javascript")}
@@ -57,6 +60,7 @@ class StudioServer(ThreadingHTTPServer):
         self.writer_lock = Lock()
         self.voice = Narration(self.store, self.lock)
         self.quick = QuickFlow(self.store, self.lock, downloads or Path.home() / "Downloads")
+        self.queue = ProductionQueue(self.store, self.lock, self.quick, self.voice)
         self.google = None
         self.preview = None
         super().__init__(("127.0.0.1", port), Handler)
@@ -65,6 +69,7 @@ class StudioServer(ThreadingHTTPServer):
 
     def server_close(self):
         self.quick.stop.set()
+        self.queue.close()
         super().server_close()
 
 
@@ -191,6 +196,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send({**store.state(), "voice": voice_options(), "google": self.server.google is not None})
         if path == "/api/quick":
             return self.send(self.server.quick.view())
+        if path == "/api/queue":
+            with self.server.lock:
+                result = self.server.queue.view()
+            return self.send(result)
         if path == "/api/quick/extension.zip":
             from zipfile import ZipFile, ZIP_DEFLATED
             with tempfile.TemporaryDirectory() as tmp:
@@ -274,7 +283,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def upload(self, query, size):
         require(0 < size <= 500 * 1024**2, "Chọn tệp MP4 tối đa 500 MB.")
-        with tempfile.TemporaryDirectory() as tmp:
+        # Stage queue uploads on the same volume for an atomic rename, even for large batches.
+        with tempfile.TemporaryDirectory(dir=self.server.store.root if "queue" in query else None) as tmp:
             file = Path(tmp) / "clip.mp4"
             with file.open("wb") as out:
                 while size > 0:
@@ -282,6 +292,9 @@ class Handler(BaseHTTPRequestHandler):
                     require(buf, "Tệp tải lên chưa đầy đủ.")
                     out.write(buf)
                     size -= len(buf)
+            if "queue" in query:
+                self.server.queue.receive(query["queue"], file)
+                return self.send({"ok": True})
             with self.server.lock:
                 if "quick" in query:
                     return self.send(self.server.quick.upload(query["quick"], file))
@@ -291,19 +304,24 @@ class Handler(BaseHTTPRequestHandler):
 
     def post_route(self, path, data):
         server, store = self.server, self.server.store
+        if path == "/api/queue":
+            return server.queue.command(data)
         if path == "/api/writer/apply":
             code, variant = data["code"], data["variant"]
+            server.queue.before_edit(code, variant)
             job = server.quick.view()
             require(job["state"] not in ("waiting", "processing") or
                     (job["code"], job["variant"]) != (code, variant),
                     "Hãy chờ hoặc dừng lượt Tạo nhanh trước khi đổi lời.")
             return store.writer.save(store.writing(code, variant), data["previous"], data["lines"])
         if path == "/api/products/vision":
+            server.queue.before_edit(data["code"])
             job = server.quick.view()
             require(job["state"] not in ("waiting", "processing") or job["code"] != data["code"],
                     "Hãy hoàn tất hoặc dừng lượt Tạo nhanh trước khi đổi phân tích.")
             return store.set_vision(data["code"], data["disabled"], data["previous"])
         if path == "/api/images/assign":
+            server.queue.before_edit(data["code"], data["variant"])
             job = server.quick.view()
             require(job["state"] not in ("waiting", "processing") or
                     (job["code"], job["variant"]) != (data["code"], data["variant"]),
@@ -312,11 +330,14 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/images/remove":
             return store.images.remove(data["code"], data["key"])
         if path == "/api/quick/start":
+            server.queue.before_quick()
             return server.quick.start(data)
         if path == "/api/quick/bridge":
             return server.quick.bridge(data)
         if path == "/api/quick/cancel":
-            return server.quick.cancel(data["id"])
+            job = server.quick.cancel(data["id"])
+            server.queue.reconcile()
+            return job
         if path == "/api/quick/select":
             return server.quick.select(data["id"], data["key"])
         if path == "/api/event":
@@ -367,6 +388,7 @@ def main():
     cli.add_argument("--new-product", action="store_true", help="Mở thẳng mục Tạo sản phẩm mới")
     cli.add_argument("--writer", action="store_true", help="Mở mục Kịch bản để viết lời bán hàng")
     cli.add_argument("--voice", action="store_true", help="Mở mục Giọng và phụ đề")
+    cli.add_argument("--queue", action="store_true", help="Mở hàng đợi sản xuất")
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
     if args.check:
@@ -376,7 +398,7 @@ def main():
         require(shutil.which("ffmpeg") and shutil.which("ffprobe"), "Cần FFmpeg và FFprobe.")
         return
     with StudioServer(args.data, args.port, args.downloads) as server:
-        page = ("voice" if args.voice else "script" if args.writer else "new" if args.new_product else
+        page = ("queue" if args.queue else "voice" if args.voice else "script" if args.writer else "new" if args.new_product else
                 "images" if args.images else "quick" if args.quick else "")
         start_url = server.url + ("/#" + page if page else "")
         print(start_url, flush=True)

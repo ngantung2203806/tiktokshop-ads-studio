@@ -17,6 +17,54 @@ Bấm đúp `FlowDashboard.cmd` hoặc chạy `python scripts/dashboard.py`. Gi�
 
 Nếu chỉ dùng thư mục Drive có sẵn, bạn có thể cài `python -m pip install -r requirements-studio.txt "Pillow>=10,<14"`. Nút **Hậu kỳ AI** mở [trình xử lý hàng loạt](FLOW_STUDIO.md) với cấu hình GPU của giai đoạn 1. Tính năng ghép ảnh chạy bằng FFmpeg và Pillow, không cần GPU.
 
+## Hàng đợi sản xuất
+
+Mở **Hàng đợi** trên thanh bên hoặc chạy `FlowDashboard.cmd --queue`. Từ mục **Kịch bản** với cách làm **10s + 5s ảnh thật**, bấm **Xếp hàng** để chọn sẵn mã hàng và bản đang xem.
+
+### Chuẩn bị nhiều sản phẩm
+
+1. Chọn mã đã có hoặc bấm **Nhập thư mục** trong Chrome. Chọn thư mục cha có cấu trúc như bên dưới. Studio chỉ đọc ảnh nằm ngay trong mỗi thư mục con. Tên thư mục con là tên sản phẩm, ảnh đầu tiên theo thứ tự tên làm ảnh chính. Dùng 1–6 ảnh JPG, PNG hoặc WebP khác nhau, tối đa 12 MB mỗi ảnh.
+2. Kiểm tra danh sách trước khi bấm **Tạo sản phẩm và kịch bản**. Studio lưu từng sản phẩm hợp lệ, cấp mã P và viết 5 bản A–E. Mục trùng tên được bỏ qua. Nếu một sản phẩm gặp lỗi, các sản phẩm đã nhập thành công vẫn còn trong danh mục.
+3. Chọn các chữ cái cần xếp hàng. Tuỳ chọn giọng đọc sẽ chèn cả phụ đề, dùng tốc độ thường và giữ 12% tiếng nền. Bản D luôn giữ ASMR. Để duyệt giọng trước hoặc tự chỉnh âm lượng, chọn **Giữ âm thanh gốc** rồi dùng [Giọng và phụ đề](#giọng-và-phụ-đề) riêng sau.
+4. Xem dự toán rồi bấm **Thêm vào hàng đợi**. Với giá mẫu 10 credit mỗi video, 10 sản phẩm × 5 kịch bản là 50 lượt, ước tính 500 credit nếu phải tạo mới tất cả. Studio chỉ cộng các lượt chưa nhận MP4, kể cả lượt đang chờ hoặc cần kiểm tra. Con số này không phản ánh số dư hoặc số đã trừ. Lập kế hoạch và hậu kỳ cục bộ dùng 0 credit Flow.
+
+```text
+Bo_san_pham/
+  Áo khoác đen/
+    01-chinh-dien.png
+    02-dang-mac.jpg
+  Túi đeo vai nâu/
+    01-chinh-dien.webp
+```
+
+### Khi cần tạo video
+
+Bấm **Chuẩn bị** để mở đúng một lượt trong [Tạo nhanh](QUICK_FLOW.md). Giữ một thẻ Tạo nhanh mở trong cùng hồ sơ Chrome với Google Flow. Kiểm tra ảnh, prompt, giá thực tế, 9:16, 360p, 10 giây và x1 trước khi tự bấm **Tạo**. Tải MP4 gốc. Mặc định bạn chọn tệp. Nếu bật tự nhận ở **Tuỳ chọn khi nhận video**, tránh tải các video khác cùng lúc. Studio hậu kỳ trên máy, lưu vào thư viện và cập nhật hàng đợi. Bấm **Về hàng đợi** để chuẩn bị lượt tiếp theo.
+
+### Khi đã có MP4
+
+- Bấm **Gắn MP4** ở đúng dòng, hoặc đặt tên theo mã như `S05-A.mp4`, `P001-B.mp4`, rồi bấm **Gắn nhiều MP4**. Kiểm tra từng cặp tên và kịch bản. Chỉ dùng video bạn có quyền chỉnh sửa. Studio lưu bản sao tạm trên máy, giới hạn 500 MB mỗi tệp.
+- Bấm **Hậu kỳ** để xử lý tuần tự các tệp đang chờ. Chỉ dùng MP4 gốc 360 × 640, dài 10 giây. Mỗi lượt lưu bản gốc, bản 1080p dài 10 giây và bản 15 giây có ảnh kết. Tải bản cuối ở từng dòng hoặc mở **Chi tiết** để xem cảnh báo và các phiên bản. Xem lại video và bật **Nội dung do AI tạo** khi đăng TikTok.
+- **Dừng sau video này** cho phép lượt đang chạy hoàn tất. Tệp lỗi được giữ lại để sửa hoặc gỡ. Nếu lồng tiếng lỗi, sửa lời nếu cần, chọn **Chi tiết → Thử lại từ bản 1080p** rồi bấm **Hậu kỳ**. Các lượt còn lại vẫn tiếp tục.
+
+### Lưu tiến độ
+
+Hàng đợi và bản sao MP4 chờ được lưu riêng trong thư mục dữ liệu cục bộ, mặc định là `.flow-dashboard/queue.json` và `queue-*.mp4`. Những tệp này không tham gia đồng bộ Drive. Video đã lưu trong thư viện vẫn theo cài đặt đồng bộ hiện có. Chỉ dùng một máy chủ Studio cho cùng thư mục dữ liệu. Giữ máy chủ chạy đến khi hậu kỳ hoàn tất.
+
+Trong **Chi tiết**, chọn **Ưu tiên** để đưa một lượt lên đầu. Mỗi cặp mã và kịch bản chỉ xuất hiện một lần, kể cả khi hoàn tất. Để làm lại, xoá lượt cũ khỏi hàng đợi rồi thêm lại. Thao tác này giữ nguyên video trong thư viện và tệp gốc của bạn.
+
+Sau khi máy chủ bị ngắt, lượt dang dở sẽ hiện **Cần kiểm tra**. Việc dừng theo dõi không huỷ lệnh trên Google Flow. Hãy xem kết quả và Downloads trước, ưu tiên gắn lại MP4 đã có. Nếu đổi bộ ảnh hoặc lời, xem lại kịch bản rồi bấm **Cập nhật lượt**. Studio không tự gửi lại yêu cầu tạo.
+
+### Kiểm thử hàng đợi
+
+Chạy từ thư mục `tiktokshop-flow-pipeline`. Bài Chrome cần Node.js, Playwright, Chrome và một MP4 mẫu trên máy. Đặt `FLOW_TEST_VOICE=1` nếu đã cài bộ giọng và muốn kiểm thử cả lồng tiếng. Các bài dùng kho dữ liệu tạm.
+
+```powershell
+python -m unittest discover -s tests -p test_production_queue.py -v
+$env:QUICK_TEST_MP4 = 'D:\Video\S05-A.mp4'
+node tests/queue_browser.cjs
+```
+
 ## Giọng và phụ đề
 
 ### Cài đặt một lần

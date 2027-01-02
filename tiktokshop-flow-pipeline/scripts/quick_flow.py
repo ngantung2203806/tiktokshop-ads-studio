@@ -86,6 +86,18 @@ def process(source, task, folder, repair, ending, step):
     return files, warnings, matched
 
 
+def publish(store, store_lock, code, variant, task, files, warnings):
+    """Commit all verified versions to the library in one update."""
+    result = {}
+    with store_lock:
+        rows = store.read()
+        for kind, video, info, label in files:
+            title = f"{code}-{variant} · {task['title']} · {label}"
+            result[kind] = store.register_video(rows, video, code, title, warnings, info)["id"]
+        store.write(rows)
+    return result
+
+
 class QuickFlow:
     """Transient state is not part of Drive sync. No global download history."""
     def __init__(self, store, store_lock, downloads, clock=monotonic):
@@ -96,7 +108,7 @@ class QuickFlow:
         self.state = "idle"
         self.worker = None
 
-    def start(self, data, *, background=True):
+    def start(self, data, *, background=True, task=None, queue_id=None, queue=None):
         with self.lock:
             require(self.state in ("idle", "done", "cancelled", "expired", "error"),
                     "Đang có một lượt chạy. Hãy dừng hoặc đợi hoàn tất.")
@@ -104,7 +116,7 @@ class QuickFlow:
             require(variant in VARIANTS and data["mode"] == "photo", "Chọn một kịch bản 10 giây + ảnh.")
             require(all(type(data[k]) is bool for k in ("auto", "repair", "ending")), "Kiểm tra tuỳ chọn.")
             start = self.clock()
-            task = self.store.plan(code, variant, "photo")["tasks"][0]
+            task = task or self.store.plan(code, variant, "photo")["tasks"][0]
             if "prompt" in data:
                 require(data["prompt"] == task["prompt"],
                         "Kịch bản đã thay đổi. Tải lại trang để xem prompt trước khi tiếp tục.")
@@ -118,6 +130,7 @@ class QuickFlow:
             self.stop.set()
             self.stop = Event()
             self.job, self.code, self.variant, self.task = uuid4().hex, code, variant, task
+            self.queue_id, self.queue = queue_id, queue
             self.auto, self.repair, self.ending = data["auto"] and self.watching, data["repair"], data["ending"]
             self.first, self.last, self.times = start, start, {}
             self.candidates, self.observed = {}, {}
@@ -142,7 +155,7 @@ class QuickFlow:
             return dict(id=self.job, code=self.code, variant=self.variant, state=self.state, stage=self.stage,
                         bridge=self.bridge_state, auto=self.auto, repair=self.repair, ending=self.ending,
                         quote=self.quote, estimated=self.task["estimated_credits"], title=self.task["title"],
-                        names=self.names(), times=self.times.copy(), error=self.error,
+                        names=self.names(), times=self.times.copy(), error=self.error, queueId=self.queue_id,
                         matched=self.matched, warnings=self.warnings, outputs=self.outputs,
                         watching=self.watching, folder=self.folder.name, suggested=f"Flow-{self.job[:12]}.mp4",
                         candidates=[dict(key=k, name=p.name) for k, (p, _) in self.candidates.items()]
@@ -277,14 +290,15 @@ class QuickFlow:
                     require(fingerprint(path) == mark, "Tệp đã thay đổi.")
                     shutil.copyfileobj(reader, writer, 1024**2)
                 require(fingerprint(path) == mark and source.stat().st_size == mark[2], "Tệp chưa tải xong.")
+                if self.queue:
+                    source = self.queue.receive(self.queue_id, source, live=True)
                 files, warnings, matched = process(source, self.task, folder, self.repair, self.ending, step)
-                result = {}
-                with self.store_lock:
-                    rows = self.store.read()
-                    for kind, video, info, label in files:
-                        title = f"{self.code}-{self.variant} · {self.task['title']} · {label}"
-                        result[kind] = self.store.register_video(rows, video, self.code, title, warnings, info)["id"]
-                    self.store.write(rows)
+                result = publish(self.store, self.store_lock, self.code, self.variant, self.task, files, warnings)
+            # Narration takes the store lock internally. Never call it under either lock.
+            if self.queue:
+                with self.lock:
+                    self.stage = "voice" if not self.ending else "save"
+                result = self.queue.finish(self.queue_id, result, warnings)
             with self.lock:
                 self.mark("save")
                 self.outputs, self.warnings, self.matched = result, warnings, matched

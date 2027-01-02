@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s);
 const page = $('#page'), modal = $('dialog');
 const paths = {
+  queue:'M3 5h1 M3 12h1 M3 19h1 M8 5h13 M8 12h6 M8 19h6 M17 11l5 4-5 4z',
   voice:'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3 M5 10v2a7 7 0 0 0 14 0v-2 M12 19v3 M8 22h8',
   new:'M4 7h16l1 14H3z M9 7V5a3 3 0 0 1 6 0v2 M9 14h6 M12 11v6',
   images:'M3 4h18v16H3z M3 17l5-5 4 4 4-6 5 6 M10 8a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0',
@@ -26,7 +27,7 @@ const paths = {
 const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const labels = {home:'Tổng quan',new:'Tạo sản phẩm',images:'Ảnh sản phẩm',script:'Kịch bản',quick:'Tạo nhanh',voice:'Giọng và phụ đề',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
+const labels = {home:'Tổng quan',new:'Tạo sản phẩm',images:'Ảnh sản phẩm',script:'Kịch bản',queue:'Hàng đợi',quick:'Tạo nhanh',voice:'Giọng và phụ đề',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
 const names = {photo:'10s + 5s ảnh thật',extend:'10s + 5s Extend',full:'15s Flow · 360p',hd:'15s Flow · 720p'};
 const stats = {draft:'Bản nháp',planned:'Đã lên lịch',posted:'Đã đăng'};
 const variantNames = ['A','B','C','D','E'];
@@ -177,6 +178,7 @@ async function renderPlan() {
       <div class="actions">${link('#images',icon('images')+' Ảnh sản phẩm')}${action('save','Lưu kịch bản')}
       ${link('/api/writer.txt?'+query,icon('download')+' Lời Việt TXT')}
       ${link('/api/package?'+query,icon('download')+' Gói Flow ZIP')}
+      ${sel.mode==='photo'?action('queueScript',icon('queue')+' Xếp hàng'):''}
       ${!all?action('fromScript','Lên lịch','','primary'):''}</div></div>
       ${info.warnings.map(w=>sub(esc(w))).join('')}
       ${visionPanel(info.tasks)}
@@ -379,6 +381,7 @@ function render() {
   imageDraft=null;
   if(current==='voice')page.querySelectorAll('audio,video').forEach(el=>el.pause());
   stopQuickView();
+  stopQueueView();
   const preparing=current==='images'||current==='script';
   current=Object.hasOwn(labels,hash)?hash:'home';
   $('h1').textContent=current==='new'?'Tạo sản phẩm mới':labels[current];
@@ -386,10 +389,11 @@ function render() {
   $('nav').innerHTML=Object.entries(labels).map(([k,v])=>
     `<a href="#${k}" ${current===k?'aria-current="page"':''}>${icon(k)}${v}</a>`).join('')+
     action('editor',icon('editor')+' Hậu kỳ AI '+icon('external'));
-  ({home,new:newProductPage,images:imagesPage,script:scriptPage,voice:voicePage,quick:()=>quickPage(null,preparing),library,calendar,analytics,drive})[current]();
+  ({home,new:newProductPage,images:imagesPage,script:scriptPage,queue:queuePage,voice:voicePage,quick:()=>quickPage(null,preparing),library,calendar,analytics,drive})[current]();
   window.scrollTo(0,0);
 }
 const actions = {
+  ...queueActions,
   ...voiceActions,
   writer:openWriter,
   ...visionActions,
