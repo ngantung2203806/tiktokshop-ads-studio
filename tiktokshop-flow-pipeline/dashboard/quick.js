@@ -1,7 +1,7 @@
 'use strict';
 let quickTimer, quickEpoch=0, quickJob;
 const quickStages={plan:'Lập kịch bản',open:'Chờ mở Flow',fill:'Điền bản nháp',wait:'Chờ tệp',
-  inspect:'Kiểm tra MP4',restore:'Dấu sao',render:'Xuất 1080p',ending:'Ghép ảnh',voice:'Lồng tiếng và phụ đề',save:'Lưu thư viện'};
+  inspect:'Kiểm tra MP4',restore:'Dấu sao',render:'Xuất 1080p',ending:'Ghép ảnh',voice:'Lồng tiếng và phụ đề',save:'Lưu thư viện',retry:'Đang thử lại trên máy'};
 function stopQuickView() {
   clearTimeout(quickTimer);
   quickEpoch++;
@@ -60,7 +60,7 @@ function quickForm(){
           (i+1)+(i===t.outro.image_index?' · Ảnh kết':''))).join('')}</div>
         ${t.vision?`<div class="visionQuick">${visionEvidence(t.vision)}${link('#script','Kiểm tra phân tích','plain')}</div>`:''}
         <details><summary>Xem tên ảnh và prompt sẽ gửi</summary><p>${t.inputs.map(esc).join(' → ')}</p><p class="prompt">${esc(t.prompt)}</p></details>`;
-      btn.disabled=false;
+      btn.disabled=!!creditState&&outOfBudget(creditState);
     }catch(e){if(tick===revision) target.textContent=e.message;}
   }
   fields.code.onchange=()=>{
@@ -73,12 +73,13 @@ function quickForm(){
   form.onsubmit=e=>submit(e,async data=>{
     const choice={code:data.code,variant:data.variant,mode:'photo'};
     if (!inputs) throw new Error('Chờ kiểm tra bộ ảnh.');
-    const job=await api('quick/start',{...choice,inputs,prompt,auto:!!data.auto,repair:!!data.repair,ending:!!data.ending});
+    const job=await prepareOnce('quick/start',{...choice,inputs,prompt,auto:!!data.auto,repair:!!data.repair,ending:!!data.ending});
     sel=choice;
     if(form.isConnected) quickPage(job);
   });
 }
 function quickDisplay(j){
+  syncCreditBar();
   const waiting=j.state==='waiting', running=j.state==='processing', done=j.state==='done';
   const message={
     ready:'Mở dự án trống, bấm tiện ích Flow Studio và chọn Gửi ảnh và điền prompt.',
@@ -108,6 +109,7 @@ function quickDisplay(j){
       ${link('#library','Thư viện video')}${action('nextQuick','Chuẩn bị lượt mới')}</div>`:'';
   page.innerHTML=`<div class="two quickGrid"><section class="stack" id="quickSession" data-job="${esc(j.id)}">
     ${title(head,tag(j.code+'-'+j.variant))}<h3>${esc(j.title)}</h3>
+    ${!waiting&&!running?action('creditSettle',icon('budget')+' Đối soát credit',j.id):sub('Tạm giữ '+j.estimated+' credit đến khi bạn xác nhận chi phí.')}
     ${j.queueId?link('#queue',icon('queue')+' Về hàng đợi',done?'primary':''):''}
     ${running?`<progress aria-label="Đang hậu kỳ"></progress><p>Đang xử lý trên máy. Hãy giữ máy chủ Studio chạy.</p>`:''}
     ${tips}${result}

@@ -10,7 +10,8 @@ from uuid import uuid4
 
 from flow_plan import require, sha256_file
 from product_images import atomic_write
-from quick_flow import MAX_BYTES, process, publish
+from credit_control import CreditBook, flow_key
+from quick_flow import MAX_BYTES, process, publish, transient
 from scriptwriter import digest
 from studio_data import ID, VARIANTS, VIDEO
 import voice_vi
@@ -25,7 +26,8 @@ def snapshot(task):
     """Track effective content, including image order, without storing user paths."""
     fields = ("id", "model", "mode", "resolution", "duration", "prompt", "scenes_vi", "outro", "estimated_credits")
     key = digest([[task[k] for k in fields], [r["sha256"] for r in task["inputs"]]])
-    return dict(revision=key, title=task["title"], estimate=task["estimated_credits"])
+    return dict(revision=key, title=task["title"], estimate=task["estimated_credits"],
+                flowKey=flow_key(task["outro"]["product"], task["id"][-1], task))
 
 
 def claim(path):
@@ -51,6 +53,7 @@ class ProductionQueue:
     def __init__(self, store, lock, quick, voice):
         self.store, self.lock, self.quick, self.voice = store, lock, quick, voice
         self.path = store.root / "queue.json"
+        self.book = CreditBook(store)
         self.rows = {}
         self.owner = self.worker = None
         self.running = self.pause = False
@@ -76,14 +79,29 @@ class ProductionQueue:
                 and r["variant"] in VARIANTS and r["state"] in STATES
                 and all(VIDEO.fullmatch(v) for v in r["outputs"].values()) for r in rows),
                     "Kiểm tra tệp queue.json.")
+            self.book.load()
+            self.quick.book = self.book
             self.rows = {r["id"]: r for r in rows}
-            # A restart cannot prove whether Generate was clicked. Never rearm a watcher.
-            active = [r for r in rows if r["state"] in ACTIVE]
-            for row in active:
+            recover = []
+            dirty = False
+            for row in rows:
+                if row["state"] == "done" and not self.book.has_export(row):
+                    self.book.complete_queue(row)
+                if row["state"] not in ACTIVE:
+                    continue
+                dirty = True
+                # Recover only locally staged work. A watcher must never be rearmed after a crash.
+                if (row.get("source") or row["outputs"].get("full")) and not row.get("retries"):
+                    row.update(state="attached", error="")
+                    if not self.book.paused:
+                        recover.append((row["id"], row.get("source")))
+                    continue
                 row.update(state="review", error=INTERRUPTED)
-            if active:
+            if dirty:
                 self.save()
             self.owner = owner
+            if recover:
+                self.launch(recover, recovery=True)
         except Exception:
             owner.close()
             raise
@@ -105,6 +123,8 @@ class ProductionQueue:
         return job
 
     def before_quick(self):
+        self.open()
+        self.book.running()
         require(not self.running, "Đang hậu kỳ hàng loạt. Dừng sau video hiện tại để mở Tạo nhanh.")
         job = self.reconcile()
         require(job["state"] not in ACTIVE, "Hãy hoàn tất hoặc dừng lượt Tạo nhanh trước.")
@@ -119,12 +139,13 @@ class ProductionQueue:
         job = self.reconcile()
         rows = []
         for row in self.rows.values():
-            item = {k: v for k, v in row.items() if k not in ("revision", "source")}
+            item = {k: v for k, v in row.items() if k not in ("revision", "source", "flowKey")}
             item["attached"] = bool(row.get("source"))
             if item["state"] == "waiting" and job.get("queueId") == item["id"]:
                 item.update(state=job["state"], stage=job["stage"], quote=job["quote"])
             rows.append(item)
         return dict(rows=rows, running=self.running, pausing=self.pause and self.running,
+                    budget=self.book.totals(),
                     quick=job["state"] in ACTIVE,
                     estimated=sum(r["estimate"] for r in rows if not r["attached"] and not r["outputs"]
                                   and r["state"] not in ("done", "processing")))
@@ -172,20 +193,22 @@ class ProductionQueue:
             raise ValueError(CHANGED)
         return task
 
-    def start(self, row):
+    def start(self, row, repeat):
         self.before_quick()
         require(row["state"] == "ready", "Chọn một lượt đang chờ tạo.")
         task = self.plan(row)
-        data = dict(code=row["code"], variant=row["variant"], mode="photo", auto=row["auto"],
+        data = dict(code=row["code"], variant=row["variant"], mode="photo", auto=row["auto"], repeat=repeat,
                     repair=row["repair"], ending=row["speaker"] is None)
         row.update(state="waiting", error="")
         self.save()
         try:
-            self.quick.start(data, task=task, queue_id=row["id"], queue=self)
+            job = self.quick.start(data, task=task, queue_id=row["id"], queue=self)
         except Exception:
             row.update(state="ready")
             self.save()
             raise
+        row.update(run=job["id"], flowKey=flow_key(row["code"], row["variant"], task), retries=0)
+        self.save()
 
     def receive(self, key, file, *, live=False):
         """Adopt a private, same-volume temporary upload or watcher copy. Never move a user's file."""
@@ -205,12 +228,13 @@ class ProductionQueue:
             else:
                 require(row["state"] in ("ready", "review", "failed") and not row.get("source") and not row["outputs"],
                         "Lượt này đã có video hoặc đang chạy.")
-                self.plan(row)
+                task = self.plan(row)
+                row["flowKey"] = flow_key(row["code"], row["variant"], task)
             require(not any(key_hash in (r.get("source"), r["outputs"].get("original")) for r in self.rows.values()),
                     "MP4 đã được gắn với một lượt khác.")
             target = self.source(row)
             file.replace(target)
-            row.update(source=key_hash, state="waiting" if live else "attached", error="")
+            row.update(source=key_hash, state="waiting" if live else "attached", error="", retries=0)
             self.save()
             return target
 
@@ -224,16 +248,14 @@ class ProductionQueue:
             self.before_quick()
             ids = [(key, r.get("source")) for key, r in self.rows.items() if r["state"] == "attached"]
             require(ids, "Gắn MP4 cho ít nhất một lượt trước khi chạy.")
-            self.running, self.pause = True, False
-            self.worker = Thread(target=self.batch, args=(ids,), daemon=False)
-            self.worker.start()
+            self.launch(ids)
         elif op == "pause":
             self.pause = True
         else:
             row = self.get(data["id"])
             require(row["state"] not in ACTIVE, "Đang chạy. Hãy đợi hoặc dừng tại Tạo nhanh.")
             if op == "start":
-                self.start(row)
+                self.start(row, data.get("repeat"))
             elif op == "first":
                 require(not self.running, "Chờ hết đợt hậu kỳ trước khi đổi thứ tự.")
                 self.rows = {row["id"]: row, **self.rows}
@@ -242,7 +264,7 @@ class ProductionQueue:
                 require(row["state"] in ("failed", "review"), "Lượt này chưa cần cập nhật.")
                 task = self.store.plan(row["code"], row["variant"], "photo")["tasks"][0]
                 state = "attached" if row.get("source") or row["outputs"] else "ready"
-                row.update(**snapshot(task), state=state, error="")
+                row.update(**snapshot(task), state=state, error="", retries=0)
                 self.save()
             elif op in ("remove", "detach"):
                 if op == "remove":
@@ -255,6 +277,31 @@ class ProductionQueue:
             else:
                 raise ValueError("Thao tác hàng đợi không hợp lệ.")
         return {**self.view(), **result}
+
+    def budget(self, data=None):
+        self.open()
+        job = self.reconcile()
+        active = job.get("id") if job["state"] in ACTIVE else None
+        if data:
+            with self.quick.lock:
+                self.book.command(data, active)
+                if self.book.paused:
+                    self.pause = True
+                    # Disarm the watcher under its own lock before it can select another file.
+                    if self.quick.state == "waiting":
+                        self.quick.stop.set()
+                        self.quick.state = "cancelled"
+                        self.quick.error = "Đã tạm dừng sản xuất. Kiểm tra kết quả trên Flow trước khi tiếp tục."
+                        active = None
+                elif not self.running:
+                    self.pause = False
+            self.reconcile()
+        return self.book.view(active)
+
+    def launch(self, ids, *, recovery=False):
+        self.running, self.pause = True, False
+        self.worker = Thread(target=self.batch, args=(ids, recovery), daemon=False)
+        self.worker.start()
 
     def fail(self, row, exc):
         if row["state"] == "processing":
@@ -274,11 +321,17 @@ class ProductionQueue:
                 with self.lock:
                     self.plan(row)
                     draft = self.store.writing(row["code"], row["variant"])
-                take = self.voice.run(dict(code=row["code"], variant=row["variant"], speaker=row["speaker"],
-                                           speed="normal", previous=draft["revision"], video=outputs["full"],
-                                           bed=12, captions=True), export=True)
+                data = dict(code=row["code"], variant=row["variant"], speaker=row["speaker"],
+                            speed="normal", previous=draft["revision"], video=outputs["full"], bed=12, captions=True)
+                try:
+                    take = self.voice.run(data, export=True)
+                except Exception as exc:
+                    if not self.retry(row, exc):
+                        raise
+                    take = self.voice.run(data, export=True)
                 outputs = {**outputs, "voice": take["video"]}
             with self.lock:
+                self.book.complete_queue({**row, "outputs": outputs})
                 row.update(state="done", outputs=outputs, source=None, error="")
                 self.save()
                 self.source(row).unlink(missing_ok=True)
@@ -288,34 +341,53 @@ class ProductionQueue:
                 self.fail(row, exc)
             raise
 
-    def batch(self, ids):
+    def retry(self, row, exc):
+        with self.lock:
+            if row.get("retries") or self.pause or self.book.paused or not transient(exc):
+                return False
+            row.update(retries=1, stage="retry")
+            self.save()
+            return True
+
+    def render(self, row):
+        with self.lock:
+            task = self.plan(row)
+        if row["outputs"]:
+            return row["outputs"], row["warnings"]
+        source = self.source(row)
+        require(source.is_file() and not source.is_symlink() and sha256_file(source) == row["source"],
+                "MP4 chờ bị thiếu hoặc đã thay đổi. Gỡ tệp rồi gắn lại.")
+
+        def step(stage):
+            with self.lock:
+                row["stage"] = {"inspect": "restore", "restore": "render",
+                                "render": "ending" if row["speaker"] is None else "save", "ending": "save"}[stage]
+
+        with tempfile.TemporaryDirectory(dir=self.store.root) as temp:
+            files, warnings, _ = process(source, task, Path(temp), row["repair"], row["speaker"] is None, step)
+            return publish(self.store, self.lock, row["code"], row["variant"], task, files, warnings), warnings
+
+    def batch(self, ids, recovery=False):
         """Drain just the attached files present when Run was pressed. No Flow calls."""
         try:
             for key, original in ids:
                 with self.lock:
-                    if self.pause:
+                    if self.pause or self.book.paused:
                         break
                     row = self.rows.get(key)
                     if not row or row["state"] != "attached" or row.get("source") != original:
                         continue
                     row.update(state="processing", stage="inspect")
+                    if recovery:
+                        row["retries"] = 1
                     self.save()
                 try:
-                    with self.lock:
-                        task = self.plan(row)
-                    outputs, warnings = row["outputs"], row["warnings"]
-                    if not outputs:
-                        source = self.source(row)
-                        require(source.is_file() and not source.is_symlink() and sha256_file(source) == row["source"],
-                                "MP4 chờ bị thiếu hoặc đã thay đổi. Gỡ tệp rồi gắn lại.")
-                        def step(stage):
-                            with self.lock:
-                                row["stage"] = {"inspect": "restore", "restore": "render",
-                                                "render": "ending", "ending": "save"}[stage]
-                        with tempfile.TemporaryDirectory(dir=self.store.root) as temp:
-                            files, warnings, _ = process(source, task, Path(temp), row["repair"],
-                                                         row["speaker"] is None, step)
-                            outputs = publish(self.store, self.lock, row["code"], row["variant"], task, files, warnings)
+                    try:
+                        outputs, warnings = self.render(row)
+                    except Exception as exc:
+                        if not self.retry(row, exc):
+                            raise
+                        outputs, warnings = self.render(row)
                     self.finish(key, outputs, warnings)
                 except Exception as exc:
                     with self.lock:

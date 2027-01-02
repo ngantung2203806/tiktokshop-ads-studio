@@ -2,6 +2,9 @@
 const $ = s => document.querySelector(s);
 const page = $('#page'), modal = $('dialog');
 const paths = {
+  budget:'M20 8V5H5a2 2 0 0 1 0-4h13v4 M3 3v15a2 2 0 0 0 2 2h15v-5 M21 9h-6a3 3 0 0 0 0 6h6z M15 12h1',
+  pause:'M7 4h3v16H7z M15 4h3v16h-3z',
+  play:'M6 4l13 8-13 8z',
   queue:'M3 5h1 M3 12h1 M3 19h1 M8 5h13 M8 12h6 M8 19h6 M17 11l5 4-5 4z',
   voice:'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3 M5 10v2a7 7 0 0 0 14 0v-2 M12 19v3 M8 22h8',
   new:'M4 7h16l1 14H3z M9 7V5a3 3 0 0 1 6 0v2 M9 14h6 M12 11v6',
@@ -27,7 +30,7 @@ const paths = {
 const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const labels = {home:'Tổng quan',new:'Tạo sản phẩm',images:'Ảnh sản phẩm',script:'Kịch bản',queue:'Hàng đợi',quick:'Tạo nhanh',voice:'Giọng và phụ đề',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
+const labels = {home:'Tổng quan',new:'Tạo sản phẩm',images:'Ảnh sản phẩm',script:'Kịch bản',queue:'Hàng đợi',budget:'Ngân sách',quick:'Tạo nhanh',voice:'Giọng và phụ đề',library:'Thư viện video',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
 const names = {photo:'10s + 5s ảnh thật',extend:'10s + 5s Extend',full:'15s Flow · 360p',hd:'15s Flow · 720p'};
 const stats = {draft:'Bản nháp',planned:'Đã lên lịch',posted:'Đã đăng'};
 const variantNames = ['A','B','C','D','E'];
@@ -60,7 +63,7 @@ async function api(route,data) {
     {method:'POST',headers:{'X-Flow':'studio','Content-Type':data instanceof File?(data.type||'application/octet-stream'):'application/json'},
      body:data instanceof File?data:JSON.stringify(data)});
   const result = await res.json();
-  if (!res.ok) throw new Error(result.error);
+  if (!res.ok) throw Object.assign(new Error(result.error),{duplicate:result.duplicate});
   return result;
 }
 async function refresh() {
@@ -95,7 +98,7 @@ function home() {
     ['product','Sản phẩm',state.products.length,Object.keys(state.stories).length+' bộ ảnh có kịch bản'],
     ['library','Video',videos().length,items('video').length+' bản thêm vào thư viện'],
     ['calendar','Chờ đăng',upcoming.length,posted+' bài đã đăng'],
-    ['credit','Credit đã ghi',total(events,e=>e.actual??0),'Dự toán '+total(upcoming,forecast)+' cho lịch chờ'],
+    ['credit','Credit theo lịch',total(events,e=>e.actual??0),'Dự toán '+total(upcoming,forecast)+' cho lịch chờ'],
   ];
   const cards=state.products.filter(p=>p.ready).map(p=>`<button class="productCard" data-action="product" data-id="${p.code}">
     <span class="photo"><img loading="lazy" alt="${esc(p.name)}" src="/api/photo/${p.code}">${tag(p.code)}</span>
@@ -382,6 +385,7 @@ function render() {
   if(current==='voice')page.querySelectorAll('audio,video').forEach(el=>el.pause());
   stopQuickView();
   stopQueueView();
+  stopBudgetView();
   const preparing=current==='images'||current==='script';
   current=Object.hasOwn(labels,hash)?hash:'home';
   $('h1').textContent=current==='new'?'Tạo sản phẩm mới':labels[current];
@@ -389,10 +393,12 @@ function render() {
   $('nav').innerHTML=Object.entries(labels).map(([k,v])=>
     `<a href="#${k}" ${current===k?'aria-current="page"':''}>${icon(k)}${v}</a>`).join('')+
     action('editor',icon('editor')+' Hậu kỳ AI '+icon('external'));
-  ({home,new:newProductPage,images:imagesPage,script:scriptPage,queue:queuePage,voice:voicePage,quick:()=>quickPage(null,preparing),library,calendar,analytics,drive})[current]();
+  ({home,new:newProductPage,images:imagesPage,script:scriptPage,queue:queuePage,budget:budgetPage,voice:voicePage,quick:()=>quickPage(null,preparing),library,calendar,analytics,drive})[current]();
+  if(!['queue','budget'].includes(current))syncCreditBar();
   window.scrollTo(0,0);
 }
 const actions = {
+  ...budgetActions,
   ...queueActions,
   ...voiceActions,
   writer:openWriter,

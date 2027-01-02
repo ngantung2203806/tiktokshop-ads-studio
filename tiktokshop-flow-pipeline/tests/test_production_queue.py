@@ -111,6 +111,11 @@ class QueueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.command("start", id=first["id"])
         self.command("refresh", id=first["id"])
+        with self.assertRaisesRegex(ValueError, "tạm giữ"):
+            self.command("start", id=first["id"])
+        ledger = self.q.budget()
+        self.q.budget(dict(op="settle", version=ledger["version"], id=ledger["entries"][0]["id"],
+                           actual=0, day=ledger["today"]))
         self.command("start", id=first["id"])
         self.server.quick.cancel(self.server.quick.job)
         self.assertEqual(self.q.view()["rows"][0]["state"], "review")

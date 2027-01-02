@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import stat
+import subprocess
 import tempfile
 from threading import Event, RLock, Thread
 from time import monotonic
@@ -98,6 +99,12 @@ def publish(store, store_lock, code, variant, task, files, warnings):
     return result
 
 
+def transient(exc):
+    """Only retry local I/O and encoder failures. Validation errors require review."""
+    return isinstance(exc, (OSError, subprocess.SubprocessError)) or isinstance(
+        exc.__cause__, (OSError, subprocess.SubprocessError))
+
+
 class QuickFlow:
     """Transient state is not part of Drive sync. No global download history."""
     def __init__(self, store, store_lock, downloads, clock=monotonic):
@@ -107,6 +114,7 @@ class QuickFlow:
         self.stop = Event()
         self.state = "idle"
         self.worker = None
+        self.book = None
 
     def start(self, data, *, background=True, task=None, queue_id=None, queue=None):
         with self.lock:
@@ -127,9 +135,12 @@ class QuickFlow:
                     and task["estimated_credits"] <= 10, "Sai cấu hình lượt tạo.")
             self.watching = self.folder.is_dir()
             self.baseline = scan(self.folder) if self.watching else {}
+            job = uuid4().hex
+            if self.book:
+                self.book.reserve(job, code, variant, task, data.get("repeat"))
             self.stop.set()
             self.stop = Event()
-            self.job, self.code, self.variant, self.task = uuid4().hex, code, variant, task
+            self.job, self.code, self.variant, self.task = job, code, variant, task
             self.queue_id, self.queue = queue_id, queue
             self.auto, self.repair, self.ending = data["auto"] and self.watching, data["repair"], data["ending"]
             self.first, self.last, self.times = start, start, {}
@@ -176,6 +187,8 @@ class QuickFlow:
         with self.lock:
             self.waiting(data["id"])
             op = data["op"]
+            if self.book and op in ("claim", "image", "filled"):
+                self.book.check()
             if op == "read":
                 return dict(id=self.job, code=self.code, variant=self.variant, names=self.names(),
                             title=self.task["title"], estimated=self.task["estimated_credits"],
@@ -198,6 +211,8 @@ class QuickFlow:
             if op == "filled":
                 quote = data["quote"]
                 require(type(quote) is int and 0 <= quote <= self.task["estimated_credits"], "Giá không khớp.")
+                if self.book:
+                    self.book.quote(self.job, quote)
                 self.quote = quote
             self.bridge_state = op
             self.mark("fill")
@@ -292,13 +307,26 @@ class QuickFlow:
                 require(fingerprint(path) == mark and source.stat().st_size == mark[2], "Tệp chưa tải xong.")
                 if self.queue:
                     source = self.queue.receive(self.queue_id, source, live=True)
-                files, warnings, matched = process(source, self.task, folder, self.repair, self.ending, step)
-                result = publish(self.store, self.store_lock, self.code, self.variant, self.task, files, warnings)
+                for attempt in range(2):
+                    try:
+                        work = folder / str(attempt)
+                        work.mkdir()
+                        files, warnings, matched = process(source, self.task, work, self.repair, self.ending, step)
+                        result = publish(self.store, self.store_lock, self.code, self.variant, self.task, files, warnings)
+                        break
+                    except Exception as exc:
+                        if attempt or not transient(exc) or (self.book and self.book.paused):
+                            raise
+                        with self.lock:
+                            self.stage = "retry"
             # Narration takes the store lock internally. Never call it under either lock.
             if self.queue:
                 with self.lock:
                     self.stage = "voice" if not self.ending else "save"
                 result = self.queue.finish(self.queue_id, result, warnings)
+            elif self.book:
+                with self.store_lock:
+                    self.book.complete(self.job, result)
             with self.lock:
                 self.mark("save")
                 self.outputs, self.warnings, self.matched = result, warnings, matched

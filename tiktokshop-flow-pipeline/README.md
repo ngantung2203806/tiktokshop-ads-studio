@@ -1,5 +1,7 @@
 # TikTok Shop với ChatGPT và Google Flow
 
+**[Ngân sách credit · Giai đoạn 8](DASHBOARD.md#ngân-sách-credit)** dùng chung cho Tạo nhanh và Hàng đợi. Chạy `FlowDashboard.cmd --budget` để đặt hạn mức, đối soát số đã trừ và xem chi phí bình quân. Có thể tạm dừng sản xuất và phục hồi hậu kỳ từ tệp trên máy.
+
 **[Hàng đợi sản xuất · Giai đoạn 7](DASHBOARD.md#hàng-đợi-sản-xuất)** hỗ trợ nhập nhiều thư mục ảnh, xếp A–E theo mã sản phẩm, dự toán credit và xử lý lần lượt các MP4 có sẵn. Mở `FlowDashboard.cmd --queue`. Bạn xác nhận riêng từng lần tạo trên Google Flow.
 
 **[Giọng và phụ đề · Giai đoạn 6](DASHBOARD.md#giọng-và-phụ-đề)** dùng lời đã áp dụng trong Kịch bản để tạo giọng tiếng Việt, phụ đề SRT và MP4 dọc 15 giây. Chạy `SetupVoiceVI.cmd` một lần rồi mở `FlowDashboard.cmd --voice`.

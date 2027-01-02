@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="/writer.css">
   <link rel="stylesheet" href="/voice.css">
   <link rel="stylesheet" href="/queue.css">
+  <link rel="stylesheet" href="/budget.css">
+  <script defer src="/budget.js"></script>
   <script defer src="/queue.js"></script>
   <script defer src="/voice.js"></script>
   <script defer src="/writer.js"></script>
@@ -39,6 +41,7 @@
     <header><div><div id="date"></div><h1>Tổng quan</h1></div>
       <button class="primary" data-action="schedule">+ Lên lịch</button>
     </header>
+    <div id="creditBar" hidden></div>
     <div id="page" aria-live="polite"></div>
   </main>
   <dialog aria-labelledby="modalTitle"></dialog>

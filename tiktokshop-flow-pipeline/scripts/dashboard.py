@@ -22,6 +22,7 @@ from studio_drive import Desktop, Google, sync
 from analytics48 import csv_export, csv_import, save_test, script_notes, update_results
 from quick_flow import QuickFlow
 from production_queue import ProductionQueue
+from credit_control import DuplicateVideo
 from scriptwriter import notes
 from local_writer import suggest
 from studio_voice import Narration, options as voice_options
@@ -41,6 +42,8 @@ ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
           "/quick.css": ("quick.css", "text/css"),
           "/queue.js": ("queue.js", "text/javascript"),
           "/queue.css": ("queue.css", "text/css"),
+          "/budget.css": ("budget.css", "text/css"),
+          "/budget.js": ("budget.js", "text/javascript"),
           "/images.css": ("images.css", "text/css"),
           "/images.js": ("images.js", "text/javascript"),
           "/app.js": ("app.js", "text/javascript")}
@@ -155,6 +158,9 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             require(isinstance(data, dict), "Thiếu dữ liệu.")
             if parts.path in ("/api/voice/preview", "/api/voice/render"):
+                with server.lock:
+                    server.queue.open()
+                    server.queue.book.running()
                 return self.send(server.voice.run(data, parts.path.endswith("/render")))
             if parts.path == "/api/writer/suggest":
                 require(server.writer_lock.acquire(blocking=False), "AI đang viết một bản khác. Hãy thử lại sau.")
@@ -173,6 +179,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         except (KeyError, TypeError, AttributeError, json.JSONDecodeError):
             self.send({"error": "Kiểm tra lại thông tin hoặc dữ liệu đồng bộ."}, status=400)
+        except DuplicateVideo as err:
+            self.send({"error": str(err), "duplicate": err.prior}, status=409)
         except ValueError as err:
             message = "Kiểm tra cấu hình OAuth Desktop." if self.path == "/api/login" else str(err)
             self.send({"error": message}, status=400)
@@ -196,6 +204,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send({**store.state(), "voice": voice_options(), "google": self.server.google is not None})
         if path == "/api/quick":
             return self.send(self.server.quick.view())
+        if path == "/api/budget":
+            with self.server.lock:
+                queue = self.server.queue
+                queue.open()
+                result = queue.book.totals() if query.get("summary") == "1" else queue.budget()
+            return self.send(result)
         if path == "/api/queue":
             with self.server.lock:
                 result = self.server.queue.view()
@@ -298,6 +312,9 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.lock:
                 if "quick" in query:
                     return self.send(self.server.quick.upload(query["quick"], file))
+                if query.get("ending"):
+                    self.server.queue.open()
+                    self.server.queue.book.running()
                 row = self.server.store.add_video(file, query["code"], query.get("title", ""),
                                                   query.get("ending", ""))
             return self.send(row)
@@ -306,6 +323,8 @@ class Handler(BaseHTTPRequestHandler):
         server, store = self.server, self.server.store
         if path == "/api/queue":
             return server.queue.command(data)
+        if path == "/api/budget":
+            return server.queue.budget(data)
         if path == "/api/writer/apply":
             code, variant = data["code"], data["variant"]
             server.queue.before_edit(code, variant)
@@ -349,6 +368,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/test":
             return save_test(store, data)
         if path == "/api/test/render":
+            server.queue.open()
+            server.queue.book.running()
             return store.render_test(data)
         if path == "/api/save":
             return store.save_script(*selection(data))
@@ -389,6 +410,7 @@ def main():
     cli.add_argument("--writer", action="store_true", help="Mở mục Kịch bản để viết lời bán hàng")
     cli.add_argument("--voice", action="store_true", help="Mở mục Giọng và phụ đề")
     cli.add_argument("--queue", action="store_true", help="Mở hàng đợi sản xuất")
+    cli.add_argument("--budget", action="store_true", help="Mở ngân sách credit")
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
     if args.check:
@@ -398,7 +420,8 @@ def main():
         require(shutil.which("ffmpeg") and shutil.which("ffprobe"), "Cần FFmpeg và FFprobe.")
         return
     with StudioServer(args.data, args.port, args.downloads) as server:
-        page = ("queue" if args.queue else "voice" if args.voice else "script" if args.writer else "new" if args.new_product else
+        page = ("budget" if args.budget else "queue" if args.queue else "voice" if args.voice else
+                "script" if args.writer else "new" if args.new_product else
                 "images" if args.images else "quick" if args.quick else "")
         start_url = server.url + ("/#" + page if page else "")
         print(start_url, flush=True)

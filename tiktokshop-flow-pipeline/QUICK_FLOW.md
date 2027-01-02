@@ -1,5 +1,7 @@
 # Tạo nhanh · Giai đoạn 4
 
+Trước khi bắt đầu, vào [Ngân sách](DASHBOARD.md#ngân-sách-credit) để đặt hạn mức và rà soát lượt trước. Mỗi lượt chuẩn bị giữ mức credit dự kiến cho đến khi bạn đối soát, kể cả nếu bạn dừng theo dõi. Xác nhận số đã trừ trên Flow sau khi lượt kết thúc. Nếu chỉ cần dựng MP4 đã có, dùng **Hàng đợi → Gắn MP4** để xử lý trực tiếp trên máy.
+
 Chọn [sản phẩm tự tạo](DASHBOARD.md#tạo-sản-phẩm-mới) hoặc kịch bản S05, S09, S10 để xuất video 1080p vào thư viện. Mỗi lượt xử lý một video dọc 360 × 640 dài 10 giây, có thể ghép thêm 5 giây ảnh sản phẩm. Người dùng quyết định việc gửi ảnh, tạo video và tải bản gốc. Không cần kết nối Drive để dùng tính năng này.
 
 ## Dùng ngay với MP4 có sẵn

@@ -17,6 +17,35 @@ Bấm đúp `FlowDashboard.cmd` hoặc chạy `python scripts/dashboard.py`. Gi�
 
 Nếu chỉ dùng thư mục Drive có sẵn, bạn có thể cài `python -m pip install -r requirements-studio.txt "Pillow>=10,<14"`. Nút **Hậu kỳ AI** mở [trình xử lý hàng loạt](FLOW_STUDIO.md) với cấu hình GPU của giai đoạn 1. Tính năng ghép ảnh chạy bằng FFmpeg và Pillow, không cần GPU.
 
+## Ngân sách credit
+
+Chọn **Ngân sách** hoặc chạy `FlowDashboard.cmd --budget`. Hạn mức áp dụng cho các lượt **Tạo nhanh** mở trực tiếp hoặc từ **Hàng đợi** của cùng thư mục dữ liệu. Studio không đọc số dư Google, không bấm **Tạo** và không kiểm soát các thao tác trực tiếp trên Google Flow, công cụ dòng lệnh hay máy khác.
+
+### Đặt trần và theo dõi
+
+1. Bấm **Đặt hạn mức**. Nhập trần theo ngày, tháng hoặc cả hai. Mặc định cả hai để trống. Số 0 chặn lượt Flow mới và vẫn cho phép hậu kỳ MP4 có sẵn. Ngày bắt đầu lúc 0 giờ Việt Nam, tháng tính theo lịch dương.
+2. Chọn **Ghi chi ngoài Studio** nếu đã dùng credit trong kỳ qua kênh khác. Nhập đúng ngày bị trừ. Dữ liệu chi phí của Lịch đăng được thống kê riêng để tránh cộng hai lần.
+3. Khi bạn chuẩn bị một lượt, Studio tạm giữ mức dự kiến cho lượt đó. Việc chỉ xếp kịch bản vào hàng đợi chưa giữ credit. Thanh xanh thể hiện số đã ghi, phần vàng là số đang tạm giữ. Studio cảnh báo khi tổng đạt 80% một trong hai trần và chặn lượt mới nếu không đủ hạn mức. Giá tiện ích đọc được trên Flow chỉ là báo giá.
+4. Sau khi lượt kết thúc hoặc bạn dừng theo dõi, chọn **Đối soát credit**. Kiểm tra giao dịch thực tế trên Google Flow rồi nhập số đã bị trừ. Chọn **Không bị trừ · 0 credit** nếu chắc chắn lượt chưa phát sinh chi phí. Dùng **Sửa** để điều chỉnh nếu ghi nhầm. Vẫn có thể ghi chi phí thực tế cao hơn trần.
+5. Các lượt đang chờ đối soát tiếp tục giữ hạn mức khi sang ngày hoặc tháng mới. Khi đối soát, khoản giữ được thay bằng chi phí của ngày bạn chọn. Chi phí bình quân tính trên toàn bộ lượt Flow đã có thành phẩm và đã đối soát. Các bản gốc, nâng độ phân giải, ảnh kết và lồng tiếng của cùng lượt chỉ được tính một lần. Chi ngoài Studio và lượt chỉ hậu kỳ MP4 không tham gia chỉ số này.
+
+Ví dụ, nếu trần ngày là 30 credit và bạn đã ghi 12, một lượt dự kiến 10 sẽ để lại 8 credit có thể dùng. Nếu Flow trừ 7 và bạn ghi nhận 7, phần còn lại trong ngày tăng lên 11. Kiểm tra riêng trần tháng trước khi tạo thêm.
+
+### Tránh tạo trùng, tạm dừng và phục hồi
+
+- Studio so sánh mã hàng, chữ cái kịch bản, cấu hình Flow, prompt và nội dung ảnh theo thứ tự. Thay giọng đọc, phụ đề hoặc ảnh kết trong hậu kỳ không tạo ra một yêu cầu Flow mới. Nếu có lượt trùng đang chờ, phải đối soát trước. Nếu đã có video hoặc ghi chi phí, Studio yêu cầu xác nhận thêm trước khi chuẩn bị lại. Với video cũ thiếu dữ liệu ảnh và prompt, Studio chỉ có thể cảnh báo qua mã hàng và kịch bản nhận diện được trong thư viện.
+- **Tạm dừng sản xuất** dừng theo dõi Downloads và chặn lượt mới, hậu kỳ hàng loạt, xuất giọng và dựng A/B trong bảng điều khiển. Video đang dựng được hoàn tất. Lệnh đã gửi cho Google Flow có thể vẫn chạy và phát sinh chi phí. Trạng thái tạm dừng được giữ khi khởi động lại. Chọn **Tiếp tục sản xuất** rồi chủ động mở lượt tiếp theo.
+- Khi lỗi đọc ghi hoặc mã hoá tạm thời, Studio thử lại một lần trên máy. Khi mở lại sau gián đoạn, Hàng đợi có thể phục hồi bước đang dựng từ bản sao MP4 đã gắn hoặc bản 1080p đã lưu. Nếu đang tạm dừng, tệp sẽ chờ bạn cho chạy. Khi ảnh, kịch bản hay MP4 không khớp, hãy kiểm tra ở **Chi tiết**. Lượt chờ Google Flow không được gửi lại tự động.
+- Sổ `.flow-dashboard/credits.json` nằm trên máy, không đồng bộ Drive. Giữ cùng thư mục dữ liệu khi nâng cấp và chỉ mở một máy chủ Studio cho thư mục đó. Xoá lượt trong hàng đợi vẫn giữ lịch sử credit.
+
+Các bài kiểm thử dùng thư mục tạm. Bài Chrome cần Node.js, Playwright, Chrome và một video mẫu 360 × 640 dài 10 giây. Các giá trị credit trong bài thử là dữ liệu mô phỏng.
+
+```powershell
+python -m unittest discover -s tests -p test_credit_control.py -v
+$env:QUICK_TEST_MP4 = 'D:\Video\S05-A.mp4'
+node tests/budget_browser.cjs
+```
+
 ## Hàng đợi sản xuất
 
 Mở **Hàng đợi** trên thanh bên hoặc chạy `FlowDashboard.cmd --queue`. Từ mục **Kịch bản** với cách làm **10s + 5s ảnh thật**, bấm **Xếp hàng** để chọn sẵn mã hàng và bản đang xem.
@@ -53,7 +82,7 @@ Hàng đợi và bản sao MP4 chờ được lưu riêng trong thư mục dữ 
 
 Trong **Chi tiết**, chọn **Ưu tiên** để đưa một lượt lên đầu. Mỗi cặp mã và kịch bản chỉ xuất hiện một lần, kể cả khi hoàn tất. Để làm lại, xoá lượt cũ khỏi hàng đợi rồi thêm lại. Thao tác này giữ nguyên video trong thư viện và tệp gốc của bạn.
 
-Sau khi máy chủ bị ngắt, lượt dang dở sẽ hiện **Cần kiểm tra**. Việc dừng theo dõi không huỷ lệnh trên Google Flow. Hãy xem kết quả và Downloads trước, ưu tiên gắn lại MP4 đã có. Nếu đổi bộ ảnh hoặc lời, xem lại kịch bản rồi bấm **Cập nhật lượt**. Studio không tự gửi lại yêu cầu tạo.
+Sau khi máy chủ bị ngắt, lượt chưa nhận MP4 sẽ hiện **Cần kiểm tra**. Việc dừng theo dõi không huỷ lệnh trên Google Flow. Hãy xem kết quả và Downloads trước, ưu tiên gắn lại MP4 đã có. Nếu đổi bộ ảnh hoặc lời, xem lại kịch bản rồi bấm **Cập nhật lượt**. Đối soát credit đã dùng ở **Ngân sách**. Studio không tự gửi lại yêu cầu tạo.
 
 ### Kiểm thử hàng đợi
 

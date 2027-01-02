@@ -119,7 +119,7 @@ async function queueCommand(op,fields={}){
   const session=board,version=++session.version;
   clearTimeout(session.timer);
   try{
-    const data=await api('queue',op?{op,...fields}:undefined);
+    const data=op==='start'?await prepareOnce('queue',{op,...fields}):await api('queue',op?{op,...fields}:undefined);
     if(session===board&&version===session.version){
       if(data.rows.some(r=>r.state==='done'&&queueItem(r.id)?.state!=='done'))await refresh();
       if(session===board&&version===session.version)showQueue(data);
@@ -141,19 +141,22 @@ function showQueue(data){
   if(board.signature===signature)return;
   board.signature=signature;
   board.data=data;
+  creditBar(data.budget);
   const count=s=>rows.filter(r=>r.state===s).length;
   const next=rows.find(r=>r.state==='ready');
   const pending=count('attached'),done=count('done'),review=count('review')+count('failed');
+  const blocked=outOfBudget(data.budget);
   $('#queueOverview').innerHTML=`<div><div class="row"><strong>${done} / ${rows.length} video</strong><small>Hoàn tất</small></div>
     <progress class="photo" max="${rows.length||1}" value="${done}" aria-label="Video hoàn tất"></progress>
     <small>${new Set(rows.map(r=>r.code)).size} sản phẩm · ${review} cần kiểm tra</small></div>
     <div><span>Chờ tạo</span><strong>${count('ready')}</strong></div>
     <div><span>Chờ hậu kỳ</span><strong>${pending}</strong></div>
     <div><span>Credit dự kiến</span><strong>${estimated}</strong><small>Cho lượt chưa có MP4</small></div>`;
-  $('#queueControls').innerHTML=running?(pausing?tag('Sẽ dừng sau video này'):action('queuePause','Dừng sau video này')):
+  $('#queueControls').innerHTML=data.budget.paused?tag('Đã tạm dừng'):
+    running?(pausing?tag('Sẽ dừng sau video này'):action('queuePause','Dừng sau video này')):
     quick?link('#quick',icon('quick')+' Về Tạo nhanh','primary'):
     (pending?action('queueRun','Hậu kỳ '+pending+' MP4','','primary'):'')+
-    (next?action('queueStart',icon('quick')+' Chuẩn bị '+clipName(next),next.id,pending?'':'primary'):'');
+    (next?(blocked?link('#budget','Kiểm tra giới hạn'):action('queueStart',icon('quick')+' Chuẩn bị '+clipName(next),next.id,pending?'':'primary')):'');
   board.cost();
   drawQueue();
 }
@@ -184,7 +187,7 @@ function drawQueue(){
       <div class="grow"><b>${clipName(r)}</b> <span class="badge ${r.state}">${queueLabels[r.state]}</span>
         <div>${esc(r.title)}</div>
         ${r.code.startsWith('P')?`<small>${esc(names[r.code])}</small><br>`:''}
-        <small>${esc(subtitle)}${r.warnings.length?' · Xem cảnh báo':''}</small></div>
+        <small>${esc(subtitle)}${r.retries?' · Đã thử phục hồi':''}${r.warnings.length?' · Xem cảnh báo':''}</small></div>
       <div class="actions">${button}${action('queueInfo','Chi tiết',r.id,'plain')}</div>
     </div>`;
     if(list.children[i])list.children[i].outerHTML=html;
@@ -203,7 +206,8 @@ function queueInfo(id){
     ${r.error?`<p class="warning">${esc(r.error)}</p>`:''}${warnings(r)}
     <div class="actions">${Object.entries(r.outputs).map(([kind,file])=>link('/api/video/'+file,icon('download')+downloads[kind])).join('')}</div>
     <div class="actions">
-      ${r.state==='ready'&&!running&&!quick?action('queueStart','Chuẩn bị lượt này',id,'primary'):''}
+      ${r.state==='ready'&&!running&&!quick&&!outOfBudget(board.data.budget)?action('queueStart','Chuẩn bị lượt này',id,'primary'):''}
+      ${r.run&&!active?action('creditSettle','Đối soát credit',r.run):''}
       ${['failed','review'].includes(r.state)?action('queueRetry',r.outputs.full?'Thử lại từ bản 1080p':'Cập nhật lượt',id,'primary'):''}
       ${action('queuePlan','Xem kịch bản',id)}
       ${!active&&!running&&r.state!=='done'?action('queueFirst','Ưu tiên',id):''}

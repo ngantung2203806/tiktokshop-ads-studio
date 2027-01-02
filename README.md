@@ -4,6 +4,8 @@ Hệ sinh thái sản xuất, tối ưu hóa và kiểm duyệt video quảng c�
 
 ## Từ ChatGPT sang Google Flow
 
+**[Flow Studio · Giai đoạn 8](tiktokshop-flow-pipeline/DASHBOARD.md#ngân-sách-credit)** quản lý hạn mức ngày và tháng, giữ credit cho lượt đang chờ, đối soát chi phí và cảnh báo tạo trùng. Chạy `FlowDashboard.cmd --budget` để đặt hạn mức hoặc tạm dừng sản xuất.
+
 **[Flow Studio · Giai đoạn 7](tiktokshop-flow-pipeline/DASHBOARD.md#hàng-đợi-sản-xuất)** nhập nhiều thư mục sản phẩm, tạo 5 kịch bản A–E cho mỗi mã và dự toán credit. Mở `FlowDashboard.cmd --queue` để chuẩn bị từng lượt trên Google Flow hoặc hậu kỳ một loạt MP4 có sẵn trên máy.
 
 **[Flow Studio · Giai đoạn 6](tiktokshop-flow-pipeline/DASHBOARD.md#giọng-và-phụ-đề)** tạo giọng đọc tiếng Việt trên máy, căn phụ đề theo từng cụm lời và ghép vào video 1080 × 1920. Nghe thử, tải WAV và SRT, hoặc lưu MP4 mới vào thư viện.
