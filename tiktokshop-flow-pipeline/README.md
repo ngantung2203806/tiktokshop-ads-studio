@@ -1,5 +1,9 @@
 # TikTok Shop với ChatGPT và Google Flow
 
+[Xem storyboard S05-A và các bước thực hiện đầu tiên](STORYBOARD_S05.md) để thử một video dọc 15 giây từ cảnh cận sản phẩm đến gói đăng.
+
+**[Bộ đăng TikTok · Giai đoạn 10](DASHBOARD.md#bộ-đăng-tiktok)** đóng gói MP4 đã duyệt kèm ảnh bìa JPG, caption, hashtag và lịch ICS. Chạy `FlowDashboard.cmd --post-kit` hoặc bấm **Chuẩn bị đăng** ngay sau khi duyệt video.
+
 **[Kiểm tra AI · Giai đoạn 9](DASHBOARD.md#kiểm-tra-ai)** so video với ảnh của kịch bản A–E, tìm đoạn nghi sai màu, biến dạng mặt, đứng hình hoặc nhấp nháy. Chạy `SetupVideoQuality.cmd` một lần rồi mở `FlowDashboard.cmd --quality` để xem từng mốc và duyệt video trên máy.
 
 **[Ngân sách credit · Giai đoạn 8](DASHBOARD.md#ngân-sách-credit)** dùng chung cho Tạo nhanh và Hàng đợi. Chạy `FlowDashboard.cmd --budget` để đặt hạn mức, đối soát số đã trừ và xem chi phí bình quân. Có thể tạm dừng sản xuất và phục hồi hậu kỳ từ tệp trên máy.

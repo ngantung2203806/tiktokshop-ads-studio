@@ -27,6 +27,7 @@ from scriptwriter import notes
 from local_writer import suggest
 from studio_voice import Narration, options as voice_options
 from studio_quality import Reviews
+from post_kit import PostKits
 
 STATIC = PIPELINE / "dashboard"
 ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
@@ -47,6 +48,8 @@ ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
           "/budget.js": ("budget.js", "text/javascript"),
           "/quality.js": ("quality.js", "text/javascript"),
           "/quality.css": ("quality.css", "text/css"),
+          "/post-kit.js": ("post-kit.js", "text/javascript"),
+          "/post-kit.css": ("post-kit.css", "text/css"),
           "/images.css": ("images.css", "text/css"),
           "/images.js": ("images.js", "text/javascript"),
           "/app.js": ("app.js", "text/javascript")}
@@ -68,6 +71,7 @@ class StudioServer(ThreadingHTTPServer):
         self.quick = QuickFlow(self.store, self.lock, downloads or Path.home() / "Downloads")
         self.queue = ProductionQueue(self.store, self.lock, self.quick, self.voice)
         self.quality = Reviews(self.store, self.lock)
+        self.kits = PostKits(self.store, self.quality, self.lock)
         self.store.on_export = self.quality.exported
         self.google = None
         self.preview = None
@@ -210,6 +214,21 @@ class Handler(BaseHTTPRequestHandler):
             return self.send({**store.state(), "voice": voice_options(), "google": self.server.google is not None})
         if path == "/api/quick":
             return self.send(self.server.quick.view())
+        if path == "/api/post-kit":
+            with self.server.lock:
+                kits = self.server.kits
+                key = query["video"] if "video" in query else kits.preferred()
+                result = kits.view(key) if key else {}
+            return self.send(result)
+        if path == "/api/post-kit/cover":
+            require(re.fullmatch(r"[0-9]{1,6}", query["at"]), "Chọn thời điểm lấy ảnh bìa.")
+            frame = self.server.kits.cover(query["video"], query["token"], int(query["at"]))
+            return self.send(frame, "image/jpeg")
+        if path == "/api/post-kit.zip":
+            with tempfile.TemporaryDirectory() as tmp:
+                output = Path(tmp) / "post.zip"
+                name = self.server.kits.export(query["video"], query["version"], output)
+                return self.stream(output, "application/zip", name)
         if path == "/api/quality":
             with self.server.lock:
                 reviews = self.server.quality
@@ -345,6 +364,10 @@ class Handler(BaseHTTPRequestHandler):
         server, store = self.server, self.server.store
         if path == "/api/queue":
             return server.queue.command(data)
+        if path == "/api/post-kit":
+            if data["op"] == "save":
+                server.queue.open()
+            return server.kits.command(data)
         if path == "/api/budget":
             result = server.queue.budget(data)
             server.quality.paused = server.queue.book.paused
@@ -443,6 +466,7 @@ def main():
     cli.add_argument("--queue", action="store_true", help="Mở hàng đợi sản xuất")
     cli.add_argument("--budget", action="store_true", help="Mở ngân sách credit")
     cli.add_argument("--quality", action="store_true", help="Kiểm tra chất lượng video trên máy")
+    cli.add_argument("--post-kit", action="store_true", help="Mở bộ đăng TikTok trên máy")
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
     if args.check:
@@ -452,7 +476,8 @@ def main():
         require(shutil.which("ffmpeg") and shutil.which("ffprobe"), "Cần FFmpeg và FFprobe.")
         return
     with StudioServer(args.data, args.port, args.downloads) as server:
-        page = ("quality" if args.quality else "budget" if args.budget else "queue" if args.queue else
+        page = ("post" if args.post_kit else "quality" if args.quality else
+                "budget" if args.budget else "queue" if args.queue else
                 "voice" if args.voice else
                 "script" if args.writer else "new" if args.new_product else
                 "images" if args.images else "quick" if args.quick else "")

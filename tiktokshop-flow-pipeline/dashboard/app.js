@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s);
 const page = $('#page'), modal = $('dialog');
 const paths = {
+  post:'M4 7 12 3l8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10 M8 5l8 4v4',
   quality:'M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-4 M7 12l3 3 7-7',
   budget:'M20 8V5H5a2 2 0 0 1 0-4h13v4 M3 3v15a2 2 0 0 0 2 2h15v-5 M21 9h-6a3 3 0 0 0 0 6h6z M15 12h1',
   pause:'M7 4h3v16H7z M15 4h3v16h-3z',
@@ -31,7 +32,7 @@ const paths = {
 const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-const labels = {home:'Tổng quan',new:'Tạo sản phẩm',images:'Ảnh sản phẩm',script:'Kịch bản',queue:'Hàng đợi',budget:'Ngân sách',quick:'Tạo nhanh',voice:'Giọng và phụ đề',library:'Thư viện video',quality:'Kiểm tra AI',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
+const labels = {home:'Tổng quan',new:'Tạo sản phẩm',images:'Ảnh sản phẩm',script:'Kịch bản',queue:'Hàng đợi',budget:'Ngân sách',quick:'Tạo nhanh',voice:'Giọng và phụ đề',library:'Thư viện video',quality:'Kiểm tra AI',post:'Bộ đăng TikTok',calendar:'Lịch đăng',analytics:'Hiệu quả 48 giờ',drive:'Google Drive'};
 const names = {photo:'10s + 5s ảnh thật',extend:'10s + 5s Extend',full:'15s Flow · 360p',hd:'15s Flow · 720p'};
 const stats = {draft:'Bản nháp',planned:'Đã lên lịch',posted:'Đã đăng'};
 const variantNames = ['A','B','C','D','E'];
@@ -89,6 +90,7 @@ function scheduleRows(rows) {
     ${r.link?`<a class="btn" href="${esc(r.link)}" target="_blank" rel="noopener">TikTok ${icon('external')}</a>`:''}
     ${r.experiment?tag('Mở '+r.arm):''}
     ${r.status==='posted'?measureButton(r):''}
+    ${r.status==='planned'&&findRow(r.video)?.available?action('kitFromEvent',icon('post')+' Bộ đăng',r.id):''}
     ${action('edit','Chi tiết',r.id)}</div>`).join('');
 }
 const byTime = (a,b) => a.at.localeCompare(b.at);
@@ -213,6 +215,7 @@ function showVideos() {
       ${v.available?link('/api/video/'+v.id,icon('download')+' MP4'):''}
       ${v.available?voiceVideoActions(v):''}
       ${v.available?qualityButton(v.id):''}
+      ${v.available?action('openPostKit',icon('post')+' Bộ đăng',v.id):''}
       ${v.url?`<a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener">Drive ${icon('external')}</a>`:''}
       ${action('fromVideo','Lên lịch',v.id)}</div>`).join('');
 }
@@ -242,7 +245,7 @@ function upload(join,review=false) {
       ${action('fromVideo','Lên lịch',row.id,'primary')}</div></div>`);
   });
 }
-function schedule(r={}) {
+function schedule(r={},afterSave) {
   const code=r.code in products()?r.code:sel.code;
   popup(r.id?'Chi tiết lịch đăng':'Lên lịch đăng',`<form id="event" class="stack">
     <label>Tên bài đăng<input required maxlength="180" name="title" value="${esc(r.title)}" placeholder="Ví dụ, Phối áo đen đi tiệc"></label>
@@ -282,13 +285,14 @@ function schedule(r={}) {
     locked.forEach(k=>data[k]=r[k]);
     if (r.experiment) Object.assign(data,{experiment:r.experiment,arm:r.arm});
     data.actual=data.actual===''?null:Number(data.actual);
-    await saveEvent({...data,id:r.id,modified:r.modified});
+    await saveEvent({...data,id:r.id,modified:r.modified},afterSave);
   });
 }
-async function saveEvent(data) {
-  await api('event',data);
+async function saveEvent(data,afterSave) {
+  const saved=await api('event',data);
   modal.close();
   await refresh();
+  if(afterSave)return afterSave(saved);
   week=0;
   go('calendar');
   say(data.deleted?'Đã xóa lịch.':'Đã lưu lịch đăng.');
@@ -379,6 +383,10 @@ function go(key) {
 }
 function render() {
   const hash=location.hash.slice(1);
+  if(current==='post'&&!leavePostKit()){
+    history.replaceState(null,'','#post');
+    return;
+  }
   if(current==='new'&&newProductDraft&&!newProductDraft.leave()){
     history.replaceState(null,'','#new');
     return;
@@ -401,11 +409,12 @@ function render() {
   $('nav').innerHTML=Object.entries(labels).map(([k,v])=>
     `<a href="#${k}" ${current===k?'aria-current="page"':''}>${icon(k)}${v}</a>`).join('')+
     action('editor',icon('editor')+' Hậu kỳ AI '+icon('external'));
-  ({home,new:newProductPage,images:imagesPage,script:scriptPage,queue:queuePage,budget:budgetPage,voice:voicePage,quick:()=>quickPage(null,preparing),library,quality:qualityPage,calendar,analytics,drive})[current]();
+  ({home,new:newProductPage,images:imagesPage,script:scriptPage,queue:queuePage,budget:budgetPage,voice:voicePage,quick:()=>quickPage(null,preparing),library,quality:qualityPage,post:postKitPage,calendar,analytics,drive})[current]();
   if(!['queue','budget'].includes(current))syncCreditBar();
   window.scrollTo(0,0);
 }
 const actions = {
+  ...postKitActions,
   ...qualityActions,
   ...budgetActions,
   ...queueActions,
@@ -434,7 +443,7 @@ const actions = {
     sel={code,mode,variant};render();
   },
   copy:async id=>{await navigator.clipboard.writeText(plan.tasks[id].prompt);say('Đã sao chép prompt.');},
-  schedule:()=>schedule(),
+  schedule:()=>current==='post'&&postSession?.q?.ready?planForKit():schedule(),
   fromScript:()=>schedule({...sel,title:plan.tasks[0].title||sel.code+' · '+sel.variant}),
   fromVideo:id=>{
     const v=videos().find(v=>v.id===id);

@@ -177,7 +177,8 @@ function qualityReport(q){
       <div class="actions">${action('decideQuality',icon('check')+' Duyệt video','approved','primary')}
         ${action('decideQuality','Cần sửa','fix')}
         ${r.decision?action('decideQuality','Huỷ quyết định','','plain'):''}
-        ${r.decision==='approved'?action('qualitySchedule',icon('calendar')+' Lên lịch'):''}</div>
+        ${r.decision==='approved'?action('openPostKit',icon('post')+' Chuẩn bị đăng',q.video)+
+          action('qualitySchedule',icon('calendar')+' Lên lịch'):''}</div>
     </div>`;
 }
 

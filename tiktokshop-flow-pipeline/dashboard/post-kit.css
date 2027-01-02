@@ -1,0 +1,41 @@
+.kitPick,.kitSchedule,.kitDownload{display:flex;gap:15px;align-items:end;flex-wrap:wrap}
+.kitPick{padding:16px 22px}
+.kitPick label,.kitSchedule label,.kitDownload>div{flex:1 1 220px}
+.kitPick select,.kitSchedule select{width:100%;text-overflow:ellipsis}
+.kitGrid{display:grid;align-items:start;gap:20px;grid-template-columns:clamp(300px,30%,395px) minmax(0,1fr)}
+.kitCover{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;position:sticky;top:12px;padding:17px}
+.kitPicture{background:#112f2b;border-radius:13px;overflow:hidden;position:relative}
+.kitPicture img{display:block;width:100%;aspect-ratio:9/16;max-height:55vh;object-fit:contain;transition:opacity .18s}
+.kitPicture img.loading{opacity:.48}
+#kitPosition{accent-color:var(--green);margin:0;padding:0;min-height:18px;cursor:pointer}
+#kitTime{font-size:13px;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums}
+.kitFrames{margin:0}
+.kitFrames button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #b8f5c0}
+.kitEditor,.kitEditor section{gap:15px;grid-template-columns:minmax(0,1fr)}
+.kitEditor h2,.kitEditor .warning{overflow-wrap:anywhere}
+.kitEditor .actions{gap:8px}
+.kitEditor textarea{line-height:1.6}
+.kitIdeas{margin-bottom:14px}
+.kitIdeas button{font-size:13px;min-height:33px;padding:6px 12px}
+.kitIdeas button[aria-pressed=true]{background:var(--mint);border-color:#afdcca;color:#0c5742}
+.kitDownload{align-items:center;padding:14px 16px;background:var(--paper);border-radius:13px}
+.kitDownload .primary{white-space:nowrap}
+@media(max-width:1190px){
+  .kitGrid{gap:13px;grid-template-columns:265px minmax(0,1fr)}
+  .kitPick,.kitCover{padding:15px}
+}
+@media(max-width:800px){
+  .kitGrid{grid-template-columns:minmax(0,1fr)}
+  .kitCover{position:static;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;align-content:start}
+  .kitPicture{grid-area:1/1/7/2}
+  .kitCover .row{grid-column:2}
+  .kitCover .warning{grid-column:1/-1}
+}
+@media(max-width:540px){
+  .kitCover{grid-template-columns:minmax(0,1fr)}
+  .kitPicture{grid-area:auto}
+  .kitCover .row{grid-column:auto}
+  .kitCover img#kitImage{max-height:46vh}
+  .kitDownload .primary{width:100%}
+  .kitEditor section,.kitPick,.kitCover{padding:13px}
+}

@@ -17,6 +17,46 @@ Bấm đúp `FlowDashboard.cmd` hoặc chạy `python scripts/dashboard.py`. Gi�
 
 Nếu chỉ dùng thư mục Drive có sẵn, bạn có thể cài `python -m pip install -r requirements-studio.txt "Pillow>=10,<14"`. Nút **Hậu kỳ AI** mở [trình xử lý hàng loạt](FLOW_STUDIO.md) với cấu hình GPU của giai đoạn 1. Tính năng ghép ảnh chạy bằng FFmpeg và Pillow, không cần GPU.
 
+## Bộ đăng TikTok
+
+Lần đầu sử dụng, xem [storyboard S05-A và các bước thực hiện](STORYBOARD_S05.md).
+
+Giai đoạn 10 giúp bạn chuẩn bị bài đăng ngay trên máy. Mở **Bộ đăng TikTok** trên thanh bên, bấm `FlowDashboard.cmd --post-kit` hoặc chạy `python scripts/dashboard.py --post-kit`. Nếu bạn đã dùng giai đoạn 9, có thể dùng lại thư mục dữ liệu và các công cụ đã cài. Bước này dùng **0 credit Google Flow**.
+
+### Từ duyệt video đến tải ZIP
+
+1. Chọn một MP4 trên máy trong **Thư viện video**. Nếu chưa có video đã duyệt, mở [Kiểm tra AI](#kiểm-tra-ai), chọn đúng kịch bản A–E, quét và xem toàn bộ video. Bấm **Duyệt video** rồi **Chuẩn bị đăng**.
+2. **Chọn ảnh bìa** trên dải khung hình hoặc kéo thanh trượt tới thời điểm mong muốn. Studio gợi ý một mốc trong phần đã quét, ưu tiên tránh đoạn có cảnh báo. Ảnh JPG lấy trực tiếp từ MP4, giữ nguyên kích thước và cả phụ đề đã có ở khung đó. Nếu muốn ảnh không chữ, chọn lúc phụ đề chưa xuất hiện.
+3. **Soạn caption** bằng gợi ý theo kịch bản, bản ngắn hoặc câu hỏi tương tác. Các mẫu dùng tên sản phẩm và lời hiện hành của kịch bản. Nếu chưa có kịch bản, Studio dùng mẫu chung. Hãy đối chiếu lời với video thực tế, nhất là khi đã sửa kịch bản sau lúc dựng. Bạn có thể chỉnh lại từng chữ.
+4. **Chỉnh hashtag** theo nhu cầu. Dùng khoảng trắng để phân tách. Studio thêm dấu `#` nếu thiếu và bỏ thẻ trùng. **Sao chép caption và hashtag** đưa cả hai phần vào bộ nhớ tạm. Bộ kiểm tra từ ngữ của dự án chạy khi sao chép, lưu và xuất. Nếu có cảnh báo, chỉnh nội dung rồi thử lại. Giới hạn trong trình soạn là 1.200 ký tự cho caption và 12 thẻ, tối đa 48 ký tự mỗi thẻ.
+5. **Gắn lịch đăng** bằng cách chọn lịch chờ của đúng video và kịch bản, hoặc bấm **Tạo lịch**. Kiểm tra ngày, giờ Việt Nam và phương án sản xuất, chọn **Đã lên lịch** rồi lưu. Bạn cũng có thể mở **Bộ đăng** từ một mục trong **Lịch đăng**. Nếu để **Chưa gắn lịch**, ZIP chưa có tệp ICS.
+6. **Lưu bản nháp** để quay lại sau hoặc bấm **Tải bộ đăng ZIP** để lưu và tải ngay. Giải nén rồi tự đăng lên TikTok. Gắn đúng sản phẩm và bật **Nội dung do AI tạo** khi đăng video AI. Cập nhật trạng thái **Đã đăng** và liên kết trong lịch để theo dõi kết quả sau 48 giờ.
+
+### Các tệp trong bộ đăng
+
+| Tệp ví dụ | Nội dung |
+| --- | --- |
+| `S05-A.mp4` | Bản video đã duyệt, giữ nguyên từng byte và âm thanh. |
+| `anh-bia.jpg` | Khung hình vừa chọn từ video. |
+| `caption.txt` | Caption và dòng hashtag đã chuẩn hóa, có thể sao chép cùng lúc. |
+| `lich-dang.ics` | Một lịch hẹn đã chọn, chuyển từ giờ Việt Nam sang UTC. Mở tệp trong ứng dụng lịch để thêm lời nhắc. |
+| `huong-dan.txt` | Mốc ảnh bìa và các bước cần kiểm tra trước, sau khi đăng. |
+
+Mỗi video có một bản nháp ở thư mục `post-kits` trong thư mục dữ liệu Studio. Bản nháp nằm trên máy, tách khỏi đồng bộ Drive. Lịch đã lưu vẫn dùng cơ chế đồng bộ lịch hiện có. ZIP không chứa ghi chú duyệt, ghi chú lịch, số liệu credit, đường dẫn máy hoặc ảnh nguồn.
+
+Nếu đổi ảnh, sửa lịch, thu hồi duyệt hoặc mở cùng bản ở hai cửa sổ, Studio kiểm tra lại phiên bản trước khi giao tệp. Khi có thay đổi, hãy mở lại bộ đăng, kiểm tra nội dung và chọn lại lịch nếu cần. Các tệp ZIP đã tải về trước đó vẫn nằm trên máy. Việc tạo lịch và tải ZIP không tự đăng bài hay gửi tệp tới TikTok.
+
+### Kiểm thử bộ đăng
+
+Các bài thử dùng thư mục tạm và lịch giả lập. Bài Chrome cần Node.js, Playwright, Chrome, FFmpeg và một MP4 S05-A 1080 × 1920 dài 15 giây, có 5 giây ảnh kết. Không cần đăng nhập TikTok hoặc mở Google Flow.
+
+```powershell
+python -m unittest discover -s tests -p test_post_kit.py -v
+$env:TEST_QUALITY_MP4 = 'D:\Video\S05-A-15s.mp4'
+$env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+node tests/post_kit_browser.cjs
+```
+
 ## Kiểm tra AI
 
 **Giai đoạn 9** giúp bạn xem lại những đoạn đáng chú ý trước khi lên lịch đăng. Mỗi lần quét dùng **0 credit Google Flow**. Studio đọc tệp trên máy và giữ nguyên video gốc.
