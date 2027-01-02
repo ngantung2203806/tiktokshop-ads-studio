@@ -94,8 +94,12 @@ def publish(store, store_lock, code, variant, task, files, warnings):
         rows = store.read()
         for kind, video, info, label in files:
             title = f"{code}-{variant} · {task['title']} · {label}"
-            result[kind] = store.register_video(rows, video, code, title, warnings, info)["id"]
+            saved = store.register_video(rows, video, code, title, warnings, info,
+                                         variant=variant, photo_ending=kind == "ending")
+            result[kind] = saved["id"]
         store.write(rows)
+        if "ending" in result and store.on_export:
+            store.on_export(result["ending"], variant, True)
     return result
 
 

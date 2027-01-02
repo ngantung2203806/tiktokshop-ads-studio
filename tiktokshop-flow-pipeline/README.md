@@ -1,5 +1,7 @@
 # TikTok Shop với ChatGPT và Google Flow
 
+**[Kiểm tra AI · Giai đoạn 9](DASHBOARD.md#kiểm-tra-ai)** so video với ảnh của kịch bản A–E, tìm đoạn nghi sai màu, biến dạng mặt, đứng hình hoặc nhấp nháy. Chạy `SetupVideoQuality.cmd` một lần rồi mở `FlowDashboard.cmd --quality` để xem từng mốc và duyệt video trên máy.
+
 **[Ngân sách credit · Giai đoạn 8](DASHBOARD.md#ngân-sách-credit)** dùng chung cho Tạo nhanh và Hàng đợi. Chạy `FlowDashboard.cmd --budget` để đặt hạn mức, đối soát số đã trừ và xem chi phí bình quân. Có thể tạm dừng sản xuất và phục hồi hậu kỳ từ tệp trên máy.
 
 **[Hàng đợi sản xuất · Giai đoạn 7](DASHBOARD.md#hàng-đợi-sản-xuất)** hỗ trợ nhập nhiều thư mục ảnh, xếp A–E theo mã sản phẩm, dự toán credit và xử lý lần lượt các MP4 có sẵn. Mở `FlowDashboard.cmd --queue`. Bạn xác nhận riêng từng lần tạo trên Google Flow.

@@ -29,6 +29,13 @@ let browser;
   const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.goto(url);
   await page.waitForSelector('#voicePreview:enabled');
+  if(process.env.FLOW_TEST_AUTO_REVIEW){
+    await page.click('nav a[href="#quality"]');
+    await page.check('#autoQuality');
+    await page.waitForSelector('#autoQuality:enabled');
+    await page.click('nav a[href="#voice"]');
+    await page.waitForSelector('#voicePreview:enabled');
+  }
   assert.equal(await page.locator('#voiceSpeaker option').count(),5);
   await page.selectOption('#voiceVariant','D');
   await page.getByText(/Bản D giữ tiếng ASMR/).waitFor();
@@ -65,6 +72,16 @@ let browser;
   const result=await call('render','#voiceExport');
   assert.equal(first.key,result.key);
   await page.waitForSelector('#voiceOutput a');
+  assert.equal(await page.getAttribute('#voiceOutput [data-action=checkVideo]','data-id'),result.video);
+  if(process.env.FLOW_TEST_AUTO_REVIEW){
+    await page.waitForFunction(async id=>{
+      const q=await (await fetch('/api/quality?video='+id)).json();
+      return q.report?.samples===80&&q.report.decision===''&&q.ending&&q.variant==='A';
+    },result.video,{timeout:90000,polling:900});
+    console.log('PASS automatic local review of 15s voice export without auto-approval');
+  }
+  if(process.env.QA_SHOTS)fs.copyFileSync(join(temp,'data','media',result.video+'.mp4'),
+    join(process.env.QA_SHOTS,'voice-export.mp4'));
   await page.waitForFunction(()=>document.querySelector('video').readyState>=1);
   await page.evaluate(async()=>{
     const video=document.querySelector('video');

@@ -1,4 +1,4 @@
-# Flow Studio · Giai đoạn 2
+# Flow Studio · Bảng điều khiển
 
 **[Bản nâng cấp giai đoạn 3](ANALYTICS_48H.md)** bổ sung mục **Hiệu quả 48 giờ** trong cùng ứng dụng. Khi đồng bộ, dữ liệu quản lý gồm cả kết quả bán hàng và thử nghiệm A/B. Dùng bản mới trên tất cả máy tham gia đồng bộ.
 
@@ -16,6 +16,51 @@ python scripts/dashboard.py --check
 Bấm đúp `FlowDashboard.cmd` hoặc chạy `python scripts/dashboard.py`. Giữ cửa sổ lệnh khi làm việc. Nhấn Ctrl+C để dừng. Nếu không muốn tự mở trình duyệt, thêm `--no-open` rồi mở địa chỉ được in ra. Dùng `--data "D:\FlowData"` để chọn nơi lưu riêng. Chỉ chạy một phiên cho mỗi thư mục dữ liệu.
 
 Nếu chỉ dùng thư mục Drive có sẵn, bạn có thể cài `python -m pip install -r requirements-studio.txt "Pillow>=10,<14"`. Nút **Hậu kỳ AI** mở [trình xử lý hàng loạt](FLOW_STUDIO.md) với cấu hình GPU của giai đoạn 1. Tính năng ghép ảnh chạy bằng FFmpeg và Pillow, không cần GPU.
+
+## Kiểm tra AI
+
+**Giai đoạn 9** giúp bạn xem lại những đoạn đáng chú ý trước khi lên lịch đăng. Mỗi lần quét dùng **0 credit Google Flow**. Studio đọc tệp trên máy và giữ nguyên video gốc.
+
+### Quét và duyệt một video
+
+1. Sau khi cài [bảng điều khiển](#mở-trên-windows), chạy `SetupVideoQuality.cmd` một lần để cài CLIP và YuNet. Bước cài cần mạng và dùng lại các tệp CLIP đã có nếu đúng phiên bản. Nếu thiếu mô hình, phần tương ứng sẽ ghi **Chưa đủ dữ liệu**. Bạn vẫn có thể kiểm tra chuyển động, độ nét, độ sáng và âm thanh.
+2. Mở `FlowDashboard.cmd --quality` hoặc bấm **Kiểm tra AI** trong **Thư viện video**, kết quả **Tạo nhanh**, chi tiết **Hàng đợi** hoặc sau khi lồng tiếng. Với tệp bên ngoài, chọn **Thêm MP4**, chọn đúng mã sản phẩm và đặt tên. Dùng MP4 dọc 9:16 đã có trên máy, tối đa 500 MB, dài 1–120 giây, tối đa 4096 px mỗi chiều và 120 hình/giây.
+3. Chọn kịch bản A–E, bấm vào ảnh thu nhỏ để kiểm tra đúng bộ ảnh. Studio lấy cả ảnh đã thay cho kịch bản đó và loại ảnh người mẫu chung `MODEL_` khỏi phép so sản phẩm. Khi bản 15 giây có 10 giây chuyển động và 5 giây ảnh kết, bật **Bỏ qua 5 giây ảnh kết**. Studio tự đánh dấu cho bản mới do Studio ghép. Với 15 giây chuyển động liên tục, để trống ô này.
+4. Bấm **Quét video**. Chọn một cảnh báo hoặc một hình trên dải thời gian để tua đến đó. Chọn tốc độ **0,5×** hoặc **0,25×**, rồi bấm phát. Xem cả video, kể cả đoạn ảnh kết đã bỏ qua, và nghe lại âm thanh.
+5. Nhập ghi chú rồi bấm **Duyệt video** hoặc **Cần sửa**. Sau khi duyệt, bấm **Lên lịch** để mở biểu mẫu. Lịch hiển thị trạng thái duyệt và cảnh báo khi chưa có báo cáo khớp. Việc duyệt và lưu lịch không tự đăng TikTok. Khi đăng, nhớ bật **Nội dung do AI tạo**.
+
+Mỗi video có một báo cáo hiện hành. Thay bộ ảnh, kịch bản hoặc lựa chọn ảnh kết sẽ ẩn quyết định cũ nếu dữ liệu không khớp. **Quét lại** thay thế báo cáo và ghi chú cũ sau khi bạn xác nhận. Để sửa ghi chú, chỉnh nội dung rồi bấm lại nút quyết định. Báo cáo, ảnh xem trước, ghi chú và tuỳ chọn tự quét nằm trong thư mục `quality` bên trong thư mục dữ liệu Studio. Chúng không được đồng bộ lên Drive.
+
+### Khi xuất nhiều video
+
+**Tự quét bản 15 giây sau khi xuất** mặc định tắt. Khi bật, Studio lần lượt quét các bản mới do Tạo nhanh, Hàng đợi, Ghép ảnh kết hoặc Giọng và phụ đề xuất ra. Tệp nhập sẵn, bản gốc 360p và bản 10 giây vẫn quét thủ công được. Bản trùng nội dung đã có báo cáo sẽ giữ kết quả cũ. Tạm dừng sản xuất ở mục **Ngân sách** cho phép quét xong tệp đang chạy và giữ các lượt chờ tới khi tiếp tục. Giữ cửa sổ lệnh mở tới khi hoàn tất. Nếu đóng giữa chừng, hãy mở lại video trong thư viện và quét các bản còn thiếu.
+
+### Cách đọc kết quả
+
+| Mục | Dấu hiệu cần xem lại |
+| --- | --- |
+| Đúng sản phẩm | CLIP so độ tương đồng giữa ảnh gốc và tối đa 10 mẫu video. Điểm là độ tương đồng, không phải xác suất xác nhận đúng mã hàng. |
+| Màu sản phẩm | So màu chủ đạo ở giữa hình với các màu trên ảnh gốc. Ánh đèn, phông nền và nhiều sản phẩm cùng khung có thể ảnh hưởng kết quả. |
+| Khuôn mặt | YuNet tìm năm điểm ở mắt, mũi và miệng. Studio tìm tỷ lệ bất thường hoặc thay đổi đột ngột. Không xác định danh tính. Góc nghiêng, che khuất hoặc mặt nhỏ có thể làm thiếu dữ liệu. |
+| Chuyển động | Đánh dấu hình gần như tĩnh kéo dài, các khung hình nhảy rồi trở lại và thay đổi dồn dập. Chuyển cảnh có chủ ý có thể bị đánh dấu. |
+| Chất lượng hình | Tìm hình quá tối, quá sáng hoặc thiếu chi tiết. |
+| Định dạng và âm thanh | Hiện độ phân giải, tốc độ khung hình và kiểm tra có rãnh âm thanh. Người duyệt tự kiểm tra lời, âm lượng và đồng bộ. |
+
+Studio lấy tối đa 8 mẫu/giây và 240 khung hình, giảm độ phân giải để kiểm tra trên CPU. Lỗi thoáng qua giữa các mẫu có thể bị bỏ sót. **Chưa thấy lỗi** chỉ áp dụng cho mẫu đã đo. **Chưa đủ dữ liệu** nhắc bạn xem bằng mắt. **Không áp dụng** ở mục khuôn mặt có nghĩa là không có ảnh người mẫu chung và không đo được khuôn mặt nào. Báo cáo này không thay thế bước kiểm tra nội dung, bản quyền hoặc chính sách đăng bài.
+
+Chương trình cài đặt kiểm tra SHA-256 của mô hình trước khi sử dụng. Tham khảo [CLIP ViT-B/32 ONNX](https://huggingface.co/Xenova/clip-vit-base-patch32/tree/6b7c523703ae26e39be4b03774966f8571c7f523), [YuNet trong OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet) và [cách OpenCV trả về các điểm trên mặt](https://docs.opencv.org/4.x/d0/dd4/tutorial_dnn_face.html).
+
+### Kiểm thử cục bộ
+
+Lệnh đầu dùng dữ liệu giả lập. Để kiểm tra cả hai mô hình và thao tác trên Chrome, đặt `TEST_QUALITY_MP4` trỏ đến bản S05-A áo đen có 10 giây chuyển động, 5 giây ảnh kết và âm thanh. Bài này đối chiếu thêm với bộ ảnh S10 để thử phát hiện sai sản phẩm. Kết quả phụ thuộc video cụ thể. Bài trình duyệt cần Node.js, Playwright và Chrome, dùng thư mục tạm và chặn kết nối ngoài máy.
+
+```powershell
+python -m unittest discover -s tests -p test_video_quality.py -v
+$env:TEST_QUALITY_MP4 = 'D:\Video\S05-A-15s.mp4'
+$env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+python -m unittest discover -s tests -p test_video_quality.py -v
+node tests/quality_browser.cjs
+```
 
 ## Ngân sách credit
 

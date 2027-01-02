@@ -115,6 +115,7 @@ class Store:
         self.codes = CODES.copy()
         self.images = ProductImages(self.root, self.codes)
         self.writer = ScriptWriter(self.root)
+        self.on_export = None
         self.custom = {}
         for folder in sorted(self.images.root.glob("P*")):
             if not LOCAL_CODE.fullmatch(folder.name) or folder.is_symlink() or not (folder / "catalog.json").is_file():
@@ -249,6 +250,8 @@ class Store:
                     all(isinstance(t.get("prompt"), str) and isinstance(t.get("inputs"), list)
                         for t in row["tasks"]), "Thiếu nội dung kịch bản.")
         if row["kind"] == "video":
+            require(row.get("flowVariant", "A") in VARIANTS and type(row.get("photoEnding", False)) is bool,
+                    "Kiểm tra kịch bản và ảnh kết của video.")
             require(isinstance(row.get("warnings", []), list) and
                     all(isinstance(w, str) for w in row.get("warnings", [])), "Sai định dạng cảnh báo.")
             require(all(isinstance(row[k], (int, float)) and row[k] > 0
@@ -348,14 +351,23 @@ class Store:
         else:
             info = inspect(path)
         rows = self.read()
-        video = self.register_video(rows, path, code, title, warnings, info)
+        video = self.register_video(rows, path, code, title, warnings, info, variant=ending, photo_ending=bool(ending))
         self.write(rows)
+        if ending and self.on_export:
+            self.on_export(video["id"], ending, True)
         return video
 
-    def register_video(self, rows, path, code, title, warnings, info):
+    def register_video(self, rows, path, code, title, warnings, info, *, variant="", photo_ending=False,
+                       voice_track=None):
         key = sha256_file(path)
         record = dict(id=key, kind="video", code=code, modified=now(), title=title.strip() or code, warnings=warnings,
                       **{k: info[k] for k in ("width", "height", "duration_sec")})
+        metadata = {}
+        if variant:
+            metadata.update(flowVariant=variant, photoEnding=photo_ending)
+        if voice_track:
+            metadata.update(voiceTrack=voice_track, voiceVariant=variant)
+        record.update(metadata)
         self.validate(key, record)
         if key in rows:
             require(rows[key]["code"] == code, "Video này đã thuộc mã hàng khác.")
@@ -369,8 +381,12 @@ class Store:
                 tmp.unlink(missing_ok=True)
         else:
             require(sha256_file(dest) == key, "Tệp đã bị thay đổi trên máy.")
-        rows.setdefault(key, record)
-        return rows[key]
+        saved = rows.setdefault(key, record)
+        # Keep the first export's variant on duplicate MP4s. Backfill legacy records with a new Drive revision.
+        missing = {k: v for k, v in metadata.items() if k not in saved}
+        if missing:
+            saved.update(missing, modified=now(saved["modified"]))
+        return saved
 
     def render_test(self, values):
         from render_ab import render_pair

@@ -204,7 +204,8 @@ function queueInfo(id){
     ${sub(esc(products(true)[r.code])+' · '+r.estimate+' credit dự kiến nếu cần tạo mới')}
     ${sub((r.auto?'Tự nhận MP4':'Chọn MP4 thủ công')+' · '+(r.repair?'Kiểm tra dấu sao':'Giữ nguyên góc'))}
     ${r.error?`<p class="warning">${esc(r.error)}</p>`:''}${warnings(r)}
-    <div class="actions">${Object.entries(r.outputs).map(([kind,file])=>link('/api/video/'+file,icon('download')+downloads[kind])).join('')}</div>
+    <div class="actions">${Object.entries(r.outputs).map(([kind,file])=>link('/api/video/'+file,icon('download')+downloads[kind])).join('')}
+      ${qualityButton(r.outputs.voice||r.outputs.ending||r.outputs.full)}</div>
     <div class="actions">
       ${r.state==='ready'&&!running&&!quick&&!outOfBudget(board.data.budget)?action('queueStart','Chuẩn bị lượt này',id,'primary'):''}
       ${r.run&&!active?action('creditSettle','Đối soát credit',r.run):''}

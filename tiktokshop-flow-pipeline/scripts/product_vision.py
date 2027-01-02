@@ -147,7 +147,6 @@ def engine():
 
 
 def pixels(path):
-    import numpy as np
     from PIL import Image, ImageOps
     with Image.open(path) as src:
         src.thumbnail((672, 672))
@@ -160,10 +159,16 @@ def pixels(path):
         frames.append(ImageOps.pad(image, (224,224), method=Image.Resampling.BICUBIC, color="white"))
     center = ImageOps.fit(image, (448,448), method=Image.Resampling.BICUBIC)
     frames.append(center.crop((112,112,336,336)))
+    return clip_input(frames), frames[0], frames[-1]
+
+
+def clip_input(frames):
+    """Shared by the reference photo analyzer and in-memory RGB video frames."""
+    import numpy as np
     raw = np.asarray(frames, dtype=np.float32)/255
     x = (raw - np.array([.48145466,.4578275,.40821073], dtype=np.float32)) / np.array(
         [.26862954,.26130258,.27577711], dtype=np.float32)
-    return np.ascontiguousarray(x.transpose(0,3,1,2)), frames[0], frames[-1]
+    return np.ascontiguousarray(x.transpose(0,3,1,2))
 
 
 def scores(path):

@@ -106,6 +106,7 @@ function quickDisplay(j){
     ${sub(j.matched?'Đã xử lý dấu sao nhìn thấy trên bản xuất. Bản gốc được giữ riêng.':'Giữ nguyên vùng góc.')}
     ${warnings(j)}<p>Xem lại chuyển động và chi tiết sản phẩm. Khi đăng, hãy khai báo nội dung do AI tạo.</p>
     <div class="actions">${j.variant!=='D'&&!j.outputs.voice?action('voiceQuick',icon('voice')+' Lồng tiếng',j.outputs.full,'primary'):''}
+      ${qualityButton(j.outputs.voice||j.outputs.ending||j.outputs.full)}
       ${link('#library','Thư viện video')}${action('nextQuick','Chuẩn bị lượt mới')}</div>`:'';
   page.innerHTML=`<div class="two quickGrid"><section class="stack" id="quickSession" data-job="${esc(j.id)}">
     ${title(head,tag(j.code+'-'+j.variant))}<h3>${esc(j.title)}</h3>

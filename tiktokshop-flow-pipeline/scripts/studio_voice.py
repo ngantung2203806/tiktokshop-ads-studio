@@ -111,10 +111,13 @@ class Narration:
                     title = f"{draft['code']}-{draft['variant']} · {draft['name']} · {name}"
                     if data["captions"]:
                         title += " · Phụ đề"
+                    ending = bool(row.get("photoEnding") or abs(row["duration_sec"] - 10) <= .5)
                     saved = self.store.register_video(records, file, draft["code"], title,
-                                                      row.get("warnings", []), info)
-                    saved.update(voiceTrack=result["key"], voiceVariant=draft["variant"])
+                                                      row.get("warnings", []), info, variant=draft["variant"],
+                                                      photo_ending=ending, voice_track=result["key"])
                     self.store.write(records)
+                    if self.store.on_export:
+                        self.store.on_export(saved["id"], draft["variant"], ending)
                 return dict(**result, video=saved["id"], title=saved["title"])
         finally:
             self.worker.release()

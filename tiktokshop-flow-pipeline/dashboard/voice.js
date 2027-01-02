@@ -197,6 +197,7 @@ function voicePage(){
         screen(data.video,true);
         $('#voiceOutput').innerHTML=`<div class="actions">
           ${link('/api/video/'+data.video,icon('download')+' Tải MP4','primary')}
+          ${qualityButton(data.video)}
           ${action('fromVideo','Lên lịch',data.video)}</div>
           ${sub('Đã lưu một bản mới trong thư viện. Khi đăng TikTok, bật “Nội dung do AI tạo”.')}`;
         message('Đã ghép lời và lưu MP4. Video gốc được giữ nguyên.');

@@ -26,6 +26,7 @@ from credit_control import DuplicateVideo
 from scriptwriter import notes
 from local_writer import suggest
 from studio_voice import Narration, options as voice_options
+from studio_quality import Reviews
 
 STATIC = PIPELINE / "dashboard"
 ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
@@ -44,6 +45,8 @@ ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
           "/queue.css": ("queue.css", "text/css"),
           "/budget.css": ("budget.css", "text/css"),
           "/budget.js": ("budget.js", "text/javascript"),
+          "/quality.js": ("quality.js", "text/javascript"),
+          "/quality.css": ("quality.css", "text/css"),
           "/images.css": ("images.css", "text/css"),
           "/images.js": ("images.js", "text/javascript"),
           "/app.js": ("app.js", "text/javascript")}
@@ -64,6 +67,8 @@ class StudioServer(ThreadingHTTPServer):
         self.voice = Narration(self.store, self.lock)
         self.quick = QuickFlow(self.store, self.lock, downloads or Path.home() / "Downloads")
         self.queue = ProductionQueue(self.store, self.lock, self.quick, self.voice)
+        self.quality = Reviews(self.store, self.lock)
+        self.store.on_export = self.quality.exported
         self.google = None
         self.preview = None
         super().__init__(("127.0.0.1", port), Handler)
@@ -73,6 +78,7 @@ class StudioServer(ThreadingHTTPServer):
     def server_close(self):
         self.quick.stop.set()
         self.queue.close()
+        self.quality.close()
         super().server_close()
 
 
@@ -204,6 +210,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.send({**store.state(), "voice": voice_options(), "google": self.server.google is not None})
         if path == "/api/quick":
             return self.send(self.server.quick.view())
+        if path == "/api/quality":
+            with self.server.lock:
+                reviews = self.server.quality
+                if self.server.queue.owner:
+                    reviews.paused = self.server.queue.book.paused
+                if "video" in query:
+                    flag = query.get("ending")
+                    require(flag in (None, "0", "1"), "Kiểm tra tuỳ chọn ảnh kết.")
+                    result = reviews.view(query["video"], query.get("variant"), None if flag is None else flag == "1")
+                else:
+                    result = reviews.options()
+            return self.send(result)
+        if path == "/api/quality/strip":
+            with self.server.lock:
+                image = self.server.quality.sheet(query["video"], query["token"])
+            return self.stream(image, "image/jpeg")
         if path == "/api/budget":
             with self.server.lock:
                 queue = self.server.queue
@@ -324,7 +346,16 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/queue":
             return server.queue.command(data)
         if path == "/api/budget":
-            return server.queue.budget(data)
+            result = server.queue.budget(data)
+            server.quality.paused = server.queue.book.paused
+            server.quality.wake()
+            return result
+        if path == "/api/quality":
+            server.queue.open()
+            server.quality.paused = server.queue.book.paused
+            if data["op"] == "scan":
+                server.queue.book.running()
+            return server.quality.command(data)
         if path == "/api/writer/apply":
             code, variant = data["code"], data["variant"]
             server.queue.before_edit(code, variant)
@@ -411,6 +442,7 @@ def main():
     cli.add_argument("--voice", action="store_true", help="Mở mục Giọng và phụ đề")
     cli.add_argument("--queue", action="store_true", help="Mở hàng đợi sản xuất")
     cli.add_argument("--budget", action="store_true", help="Mở ngân sách credit")
+    cli.add_argument("--quality", action="store_true", help="Kiểm tra chất lượng video trên máy")
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
     if args.check:
@@ -420,7 +452,8 @@ def main():
         require(shutil.which("ffmpeg") and shutil.which("ffprobe"), "Cần FFmpeg và FFprobe.")
         return
     with StudioServer(args.data, args.port, args.downloads) as server:
-        page = ("budget" if args.budget else "queue" if args.queue else "voice" if args.voice else
+        page = ("quality" if args.quality else "budget" if args.budget else "queue" if args.queue else
+                "voice" if args.voice else
                 "script" if args.writer else "new" if args.new_product else
                 "images" if args.images else "quick" if args.quick else "")
         start_url = server.url + ("/#" + page if page else "")
